@@ -293,6 +293,10 @@ Our Court helps tennis enthusiasts locate tennis courts near them. It allows use
 
 ![Milestone 3](https://hackmd.io/_uploads/r1mQAnUaMg.png)
 
+##Progress Video for Demo Draft
+
+![Our Court Demo](Our_Court_Animated_Demo.gif)
+
 
 ## User Stories
 
@@ -369,7 +373,7 @@ Our Court helps tennis enthusiasts locate tennis courts near them. It allows use
 
   As a user, I want to select filters for distance, star rating, access type, and open/closed status so that I can customize my court search.
 
-- [ ] **Tennis Court RecyclerView**
+- [x] **Tennis Court RecyclerView**
 
   As a user, I want to view a list of nearby tennis courts so that I can discover places to play.
 
@@ -413,7 +417,7 @@ Our Court helps tennis enthusiasts locate tennis courts near them. It allows use
 
   As a user, I want to create and customize my personal profile so that other players can learn about my tennis experience and skill level.
 
-- [ ] **Persistent Application Data**
+- [x] **Persistent Application Data**
 
   As a user, I want my profile information and application activity to be saved so that my information remains available when I reopen the app.
   
@@ -429,7 +433,7 @@ Our Court helps tennis enthusiasts locate tennis courts near them. It allows use
 
 ### Issues In Progress
 
-- [ ] #16 — Create RecyclerView of tennis courts.
+- [x] #16 — Create RecyclerView of tennis courts.
 - [ ] #17 — Build Court Details screen with court specifications.
-- [ ] #18 — Implement basic search and filters.
+- [x] #18 — Implement basic search and filters.
 - [ ] #33 — Implement Global Theme, Color Tokens, and Main Navigation Shell.
