@@ -293,7 +293,7 @@ Our Court helps tennis enthusiasts locate tennis courts near them. It allows use
 
 ![Milestone 3](https://hackmd.io/_uploads/r1mQAnUaMg.png)
 
-##Progress Video for Demo Draft
+## Progress Video for Demo Draft
 
 ![Our Court Demo](Our_Court_Animated_Demo.gif)
 
