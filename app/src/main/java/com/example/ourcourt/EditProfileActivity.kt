@@ -4,6 +4,11 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -12,6 +17,14 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import com.example.ourcourt.data.model.LatLng
+import com.example.ourcourt.data.model.TennisCourtPlace
+import com.example.ourcourt.data.repository.CourtRepository
+import com.example.ourcourt.data.repository.LocalCourtRepositoryImpl
+import kotlinx.coroutines.launch
 
 class EditProfileActivity : AppCompatActivity() {
 
@@ -21,6 +34,9 @@ class EditProfileActivity : AppCompatActivity() {
     private lateinit var tvSelectedCourt: TextView
     private lateinit var etBio: EditText
     private lateinit var tvAvatarInitials: TextView
+
+    private lateinit var courtRepository: CourtRepository
+    private var allCourtsList = mutableListOf<TennisCourtPlace>()
 
     private val pickImageLauncher = registerForActivityResult(
         ActivityResultContracts.GetContent()
@@ -39,6 +55,8 @@ class EditProfileActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_edit_profile)
 
+        courtRepository = LocalCourtRepositoryImpl(this)
+
         // Back button
         findViewById<ImageButton>(R.id.btn_back).setOnClickListener {
             finish()
@@ -54,6 +72,9 @@ class EditProfileActivity : AppCompatActivity() {
 
         // Load saved profile data
         loadProfileData()
+
+        // Pre-load available courts asynchronously
+        loadAvailableCourts()
 
         // Change Photo action
         findViewById<TextView>(R.id.tv_change_photo).setOnClickListener {
@@ -84,20 +105,94 @@ class EditProfileActivity : AppCompatActivity() {
                 .show()
         }
 
-        // Home court selector
-        findViewById<FrameLayout>(R.id.layout_court_selector).setOnClickListener {
-            val courts = arrayOf("Dolores Park Courts", "Golden Gate Park Tennis Complex", "Stanyan Courts", "Mission Dolores Courts")
-            AlertDialog.Builder(this)
-                .setTitle("Select Home Court")
-                .setItems(courts) { _, which ->
-                    tvSelectedCourt.text = courts[which]
-                }
-                .show()
+        // Dynamic Home court selector
+        val courtClickListener = View.OnClickListener {
+            showCourtPickerBottomSheet()
         }
+        findViewById<FrameLayout>(R.id.layout_court_selector).setOnClickListener(courtClickListener)
+        tvSelectedCourt.setOnClickListener(courtClickListener)
 
         // Save Changes
         findViewById<Button>(R.id.btn_save_changes).setOnClickListener {
             saveProfileChanges()
+        }
+    }
+
+    private fun loadAvailableCourts() {
+        lifecycleScope.launch {
+            val dcCenter = LatLng(38.9072, -77.0369)
+            val result = courtRepository.getNearbyTennisCourts(dcCenter)
+            result.onSuccess { courts ->
+                val sorted = courts.sortedBy { it.name }
+                allCourtsList.clear()
+                allCourtsList.addAll(sorted)
+            }
+        }
+    }
+
+    private fun showCourtPickerBottomSheet() {
+        lifecycleScope.launch {
+            if (allCourtsList.isEmpty()) {
+                val dcCenter = LatLng(38.9072, -77.0369)
+                val result = courtRepository.getNearbyTennisCourts(dcCenter)
+                result.onSuccess { courts ->
+                    val sorted = courts.sortedBy { it.name }
+                    allCourtsList.clear()
+                    allCourtsList.addAll(sorted)
+                }
+            }
+
+            val dialogView = LayoutInflater.from(this@EditProfileActivity).inflate(R.layout.dialog_court_picker, null)
+            val dialog = AlertDialog.Builder(this@EditProfileActivity)
+                .setView(dialogView)
+                .create()
+
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+            val etSearch = dialogView.findViewById<EditText>(R.id.et_search_court)
+            val recyclerView = dialogView.findViewById<RecyclerView>(R.id.recycler_court_picker)
+            val tvEmpty = dialogView.findViewById<TextView>(R.id.tv_no_courts_found)
+
+            val displayList = mutableListOf<TennisCourtPlace>()
+            displayList.addAll(allCourtsList)
+
+            val pickerAdapter = CourtPickerAdapter(displayList) { selectedCourt ->
+                tvSelectedCourt.text = selectedCourt.name
+                dialog.dismiss()
+            }
+
+            recyclerView.layoutManager = LinearLayoutManager(this@EditProfileActivity)
+            recyclerView.adapter = pickerAdapter
+
+            etSearch.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    val query = s?.toString()?.trim() ?: ""
+                    val filtered = if (query.isBlank()) {
+                        allCourtsList
+                    } else {
+                        allCourtsList.filter {
+                            it.name.contains(query, ignoreCase = true) || (it.formattedAddress?.contains(query, ignoreCase = true) == true)
+                        }
+                    }
+
+                    displayList.clear()
+                    displayList.addAll(filtered)
+                    pickerAdapter.notifyDataSetChanged()
+
+                    if (filtered.isEmpty()) {
+                        recyclerView.visibility = View.GONE
+                        tvEmpty.visibility = View.VISIBLE
+                    } else {
+                        recyclerView.visibility = View.VISIBLE
+                        tvEmpty.visibility = View.GONE
+                    }
+                }
+
+                override fun afterTextChanged(s: Editable?) {}
+            })
+
+            dialog.show()
         }
     }
 
@@ -108,7 +203,8 @@ class EditProfileActivity : AppCompatActivity() {
         val name = prefs.getString("profile_display_name", defaultName) ?: defaultName
         val email = prefs.getString("account_email", defaultEmail) ?: defaultEmail
         val skill = prefs.getString("profile_skill", "NTRP 3.5 / UTR 5.2") ?: "NTRP 3.5 / UTR 5.2"
-        val court = prefs.getString("profile_court", "Dolores Park Courts") ?: "Dolores Park Courts"
+        val defaultCourt = "Banneker Recreation Center Courts"
+        val court = prefs.getString("profile_court", defaultCourt) ?: defaultCourt
         val bio = prefs.getString("profile_bio", "") ?: ""
 
         etDisplayName.setText(name)
@@ -151,4 +247,32 @@ class EditProfileActivity : AppCompatActivity() {
         Toast.makeText(this, "Profile updated successfully", Toast.LENGTH_SHORT).show()
         finish()
     }
+}
+
+class CourtPickerAdapter(
+    private val courts: List<TennisCourtPlace>,
+    private val onCourtSelected: (TennisCourtPlace) -> Unit
+) : RecyclerView.Adapter<CourtPickerAdapter.CourtViewHolder>() {
+
+    class CourtViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
+        val tvName: TextView = itemView.findViewById(R.id.tv_court_picker_name)
+        val tvAddress: TextView = itemView.findViewById(R.id.tv_court_picker_address)
+    }
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): CourtViewHolder {
+        val view = LayoutInflater.from(parent.context).inflate(R.layout.item_court_picker_row, parent, false)
+        return CourtViewHolder(view)
+    }
+
+    override fun onBindViewHolder(holder: CourtViewHolder, position: Int) {
+        val court = courts[position]
+        holder.tvName.text = court.name
+        holder.tvAddress.text = court.formattedAddress ?: "Washington, DC"
+
+        holder.itemView.setOnClickListener {
+            onCourtSelected(court)
+        }
+    }
+
+    override fun getItemCount(): Int = courts.size
 }
