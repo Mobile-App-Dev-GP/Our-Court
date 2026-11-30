@@ -55,6 +55,7 @@ class DiscoverFragment : Fragment() {
     private lateinit var courtRepository: CourtRepository
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
+<<<<<<< HEAD
     private var allCourtsList = mutableListOf<TennisCourtPlace>()
     private var courtList = mutableListOf<TennisCourtPlace>()
     private lateinit var adapter: CourtAdapter
@@ -64,6 +65,16 @@ class DiscoverFragment : Fragment() {
 
     // Default Washington, DC location
     private var currentLocation: LatLng = LatLng(38.9072, -77.0369)
+=======
+    private var masterCourtList = mutableListOf<TennisCourtPlace>()
+    private var courtList = mutableListOf<TennisCourtPlace>()
+    private lateinit var adapter: CourtAdapter
+
+    private var activeFilterCriteria = FilterCriteria()
+
+    // Default fallback user location (New York City)
+    private var currentLocation: LatLng = LatLng(40.7829, -73.9654)
+>>>>>>> origin/main
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -200,13 +211,20 @@ class DiscoverFragment : Fragment() {
 
         val btnFilter = view.findViewById<View>(R.id.btn_filter)
         btnFilter.setOnClickListener {
-            val sheet = FilterBottomSheetDialogFragment()
+            val sheet = FilterBottomSheetDialogFragment().apply {
+                currentCriteria = activeFilterCriteria
+                onFilterChangedListener = { newCriteria ->
+                    activeFilterCriteria = newCriteria
+                    applyFilterToCourtList()
+                }
+            }
             sheet.show(parentFragmentManager, "FilterBottomSheet")
         }
 
         return view
     }
 
+<<<<<<< HEAD
     private fun setupMapLibre() {
         mapView.getMapAsync { map ->
             mapLibreMap = map
@@ -223,6 +241,30 @@ class DiscoverFragment : Fragment() {
                         .commit()
                 }
                 true
+=======
+    private fun fetchUSLocationPredictions(query: String, adapter: ArrayAdapter<String>) {
+        val apiKey = BuildConfig.PLACES_API_KEY
+        if (Places.isInitialized() && apiKey.isNotBlank() && apiKey != "YOUR_DEMO_KEY") {
+            try {
+                val placesClient = Places.createClient(requireContext().applicationContext)
+                val request = FindAutocompletePredictionsRequest.builder()
+                    .setCountries("US")
+                    .setQuery(query)
+                    .build()
+
+                placesClient.findAutocompletePredictions(request)
+                    .addOnSuccessListener { response ->
+                        val predictions = response.autocompletePredictions.map { it.getFullText(null).toString() }
+                        adapter.clear()
+                        adapter.addAll(predictions)
+                        adapter.notifyDataSetChanged()
+                    }
+                    .addOnFailureListener {
+                        fetchUSGeocoderSuggestions(query, adapter)
+                    }
+            } catch (_: Exception) {
+                fetchUSGeocoderSuggestions(query, adapter)
+>>>>>>> origin/main
             }
         }
     }
@@ -450,6 +492,7 @@ class DiscoverFragment : Fragment() {
         lifecycleScope.launch {
             val result = courtRepository.getNearbyTennisCourts(location)
             result.onSuccess { courts ->
+<<<<<<< HEAD
                 allCourtsList.clear()
                 allCourtsList.addAll(courts)
                 courtList.clear()
@@ -457,10 +500,58 @@ class DiscoverFragment : Fragment() {
                 adapter.notifyDataSetChanged()
                 updateState()
                 updateMapMarkers()
+=======
+                masterCourtList.clear()
+                masterCourtList.addAll(courts)
+                applyFilterToCourtList()
+>>>>>>> origin/main
             }.onFailure {
-                updateState()
+                applyFilterToCourtList()
             }
         }
+    }
+
+    private fun applyFilterToCourtList() {
+        courtList.clear()
+        if (!activeFilterCriteria.isFiltersActive) {
+            courtList.addAll(masterCourtList)
+        } else {
+            val filtered = masterCourtList.filter { court ->
+                val distMiles = court.distanceMiles ?: 0.0
+                val matchesDist = distMiles <= activeFilterCriteria.maxDistanceMiles
+
+                val courtRating = court.rating ?: 0.0
+                val matchesRating = courtRating >= activeFilterCriteria.minRatingStars
+
+                val matchesOpenNow = if (activeFilterCriteria.isOpenNowChecked) court.isOpen != false else true
+
+                val isFreeSelected = activeFilterCriteria.isFreeChecked
+                val isPaidSelected = activeFilterCriteria.isPaidChecked
+                val isMembershipSelected = activeFilterCriteria.isMembershipChecked
+
+                val hasAccessFilter = (isFreeSelected || isPaidSelected || isMembershipSelected) &&
+                        !(isFreeSelected && isPaidSelected && isMembershipSelected)
+
+                val matchesAccess = if (!hasAccessFilter) {
+                    true
+                } else {
+                    val courtType = court.primaryType?.lowercase(Locale.ROOT) ?: ""
+                    val courtName = court.name.lowercase(Locale.ROOT)
+                    val isFreeCourt = courtType.contains("free") || courtType.contains("park") || courtName.contains("park") || courtName.contains("public")
+                    val isPaidCourt = courtType.contains("paid") || courtName.contains("center") || courtName.contains("club")
+                    val isMembershipCourt = courtType.contains("membership") || courtName.contains("club")
+
+                    (isFreeSelected && isFreeCourt) ||
+                    (isPaidSelected && isPaidCourt) ||
+                    (isMembershipSelected && isMembershipCourt)
+                }
+
+                matchesDist && matchesRating && matchesOpenNow && matchesAccess
+            }
+            courtList.addAll(filtered)
+        }
+        adapter.notifyDataSetChanged()
+        updateState()
     }
 
     private fun updateState() {

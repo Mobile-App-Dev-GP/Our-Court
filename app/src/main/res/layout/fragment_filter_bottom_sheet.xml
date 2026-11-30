@@ -289,19 +289,26 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Apply Filters Button -->
+    <!-- Two-State Apply / Disable Filters Toggle Button -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btn_apply_filters"
         android:layout_width="match_parent"
         android:layout_height="48dp"
+        android:layout_marginTop="8dp"
         android:backgroundTint="#272727"
+        android:fontFamily="sans-serif-medium"
+        android:gravity="center"
         android:insetTop="0dp"
         android:insetBottom="0dp"
+        android:letterSpacing="0"
         android:text="Apply Filters"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
-        android:textSize="15sp"
+        android:textSize="14sp"
         android:textStyle="bold"
-        app:cornerRadius="8dp" />
+        app:cornerRadius="8dp"
+        app:elevation="0dp"
+        app:strokeColor="#272727"
+        app:strokeWidth="0dp" />
 
 </LinearLayout>
