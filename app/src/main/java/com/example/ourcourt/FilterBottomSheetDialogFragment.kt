@@ -18,10 +18,10 @@ import com.google.android.material.chip.Chip
 data class FilterCriteria(
     val maxDistanceMiles: Int = 10,
     val minRatingStars: Int = 4,
-    val isFreeChecked: Boolean = true,
+    val isFreeChecked: Boolean = false,
     val isPaidChecked: Boolean = false,
     val isMembershipChecked: Boolean = false,
-    val isOpenNowChecked: Boolean = true,
+    val isOpenNowChecked: Boolean = false,
     val isFiltersActive: Boolean = false
 )
 
@@ -55,8 +55,7 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
     private lateinit var chipMembership: Chip
     private lateinit var switchOpenNow: SwitchCompat
 
-    private var tempDistance = 10
-    private var tempRating = 4
+    private var isInitializing = true
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -84,67 +83,124 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
             view.findViewById(R.id.btn_star_5)
         )
 
-        // Initialize with preserved criteria values
-        tempDistance = currentCriteria.maxDistanceMiles
-        tempRating = currentCriteria.minRatingStars
+        // Initialize view values with preserved criteria
+        isInitializing = true
 
-        seekBarDistance.progress = (tempDistance - 1).coerceAtLeast(0)
-        tvDistanceValue.text = "$tempDistance miles"
+        val dist = currentCriteria.maxDistanceMiles
+        seekBarDistance.progress = (dist - 1).coerceIn(0, 24)
+        updateDistanceLabel(dist)
 
         chipFree.isChecked = currentCriteria.isFreeChecked
         chipPaid.isChecked = currentCriteria.isPaidChecked
         chipMembership.isChecked = currentCriteria.isMembershipChecked
         switchOpenNow.isChecked = currentCriteria.isOpenNowChecked
 
+        updateStarSelection(currentCriteria.minRatingStars)
+        updateButtonVisualState(currentCriteria.isFiltersActive)
+
+        isInitializing = false
+
+        // 1. Distance SeekBar Live Listener
         seekBarDistance.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
-                tempDistance = progress + 1
-                tvDistanceValue.text = "$tempDistance miles"
+                val newDist = progress + 1
+                updateDistanceLabel(newDist)
+                if (!isInitializing) {
+                    onControlInteracted(newDist = newDist)
+                }
             }
             override fun onStartTrackingTouch(seekBar: SeekBar?) {}
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
+        // 2. Rating Star Buttons Live Listener
         starButtons.forEachIndexed { index, button ->
             val rating = index + 1
             button.setOnClickListener {
-                tempRating = rating
-                updateStarSelection(tempRating)
+                updateStarSelection(rating)
+                if (!isInitializing) {
+                    onControlInteracted(newRating = rating)
+                }
             }
         }
 
-        updateStarSelection(tempRating)
-        updateButtonVisualState(currentCriteria.isFiltersActive)
+        // 3. Facility Access Chips Live Listener
+        val chipListener = { _: View, _: Boolean ->
+            if (!isInitializing) {
+                onControlInteracted()
+            }
+        }
+        chipFree.setOnCheckedChangeListener(chipListener)
+        chipPaid.setOnCheckedChangeListener(chipListener)
+        chipMembership.setOnCheckedChangeListener(chipListener)
+
+        // 4. Open Now Switch Live Listener
+        switchOpenNow.setOnCheckedChangeListener { _, _ ->
+            if (!isInitializing) {
+                onControlInteracted()
+            }
+        }
 
         btnClose.setOnClickListener { dismiss() }
 
+        // 5. Apply / Disable Button Click Action
         btnApplyFilters.setOnClickListener {
             if (currentCriteria.isFiltersActive) {
-                // User clicked "Disable Filters": remove filter constraints, preserve selections
-                currentCriteria = currentCriteria.copy(
-                    isFiltersActive = false
-                )
-                onFilterChangedListener?.invoke(currentCriteria)
-                onFilterAppliedListener?.invoke(25, 1)
-                dismiss()
+                // Clicked "Disable Filters": disable filtering, keep selected control values
+                currentCriteria = currentCriteria.copy(isFiltersActive = false)
+                updateButtonVisualState(false)
+                notifyFilterUpdated()
             } else {
-                // User clicked "Apply Filters": enable all selected filter criteria
-                currentCriteria = currentCriteria.copy(
-                    maxDistanceMiles = tempDistance,
-                    minRatingStars = tempRating,
-                    isFreeChecked = chipFree.isChecked,
-                    isPaidChecked = chipPaid.isChecked,
-                    isMembershipChecked = chipMembership.isChecked,
-                    isOpenNowChecked = switchOpenNow.isChecked,
-                    isFiltersActive = true
-                )
-                onFilterChangedListener?.invoke(currentCriteria)
-                onFilterAppliedListener?.invoke(tempDistance, tempRating)
-                dismiss()
+                // Clicked "Apply Filters": enable filtering with current selections
+                currentCriteria = buildCurrentCriteria(active = true)
+                updateButtonVisualState(true)
+                notifyFilterUpdated()
             }
         }
 
         return view
+    }
+
+    private fun onControlInteracted(
+        newDist: Int = seekBarDistance.progress + 1,
+        newRating: Int = currentCriteria.minRatingStars
+    ) {
+        currentCriteria = buildCurrentCriteria(
+            active = true,
+            dist = newDist,
+            rating = newRating
+        )
+        updateButtonVisualState(true)
+        notifyFilterUpdated()
+    }
+
+    private fun buildCurrentCriteria(
+        active: Boolean,
+        dist: Int = seekBarDistance.progress + 1,
+        rating: Int = currentCriteria.minRatingStars
+    ): FilterCriteria {
+        return FilterCriteria(
+            maxDistanceMiles = dist,
+            minRatingStars = rating,
+            isFreeChecked = chipFree.isChecked,
+            isPaidChecked = chipPaid.isChecked,
+            isMembershipChecked = chipMembership.isChecked,
+            isOpenNowChecked = switchOpenNow.isChecked,
+            isFiltersActive = active
+        )
+    }
+
+    private fun notifyFilterUpdated() {
+        onFilterChangedListener?.invoke(currentCriteria)
+        if (currentCriteria.isFiltersActive) {
+            onFilterAppliedListener?.invoke(currentCriteria.maxDistanceMiles, currentCriteria.minRatingStars)
+        } else {
+            onFilterAppliedListener?.invoke(25, 1)
+        }
+    }
+
+    private fun updateDistanceLabel(miles: Int) {
+        tvDistanceValue.text = if (miles == 1) "1 mile" else "$miles miles"
     }
 
     private fun updateButtonVisualState(isFiltersActive: Boolean) {
@@ -164,7 +220,8 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
     }
 
     private fun updateStarSelection(rating: Int) {
-        tvRatingValue.text = "$rating stars & up"
+        currentCriteria = currentCriteria.copy(minRatingStars = rating)
+        tvRatingValue.text = if (rating == 1) "1 star & up" else "$rating stars & up"
         starButtons.forEachIndexed { index, button ->
             val starLevel = index + 1
             if (starLevel == rating) {

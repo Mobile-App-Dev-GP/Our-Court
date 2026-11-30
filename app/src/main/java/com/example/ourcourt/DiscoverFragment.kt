@@ -433,11 +433,34 @@ class DiscoverFragment : Fragment() {
             val filtered = masterCourtList.filter { court ->
                 val distMiles = court.distanceMiles ?: 0.0
                 val matchesDist = distMiles <= activeFilterCriteria.maxDistanceMiles
+
                 val courtRating = court.rating ?: 0.0
                 val matchesRating = courtRating >= activeFilterCriteria.minRatingStars
+
                 val matchesOpenNow = if (activeFilterCriteria.isOpenNowChecked) court.isOpen != false else true
 
-                matchesDist && matchesRating && matchesOpenNow
+                val isFreeSelected = activeFilterCriteria.isFreeChecked
+                val isPaidSelected = activeFilterCriteria.isPaidChecked
+                val isMembershipSelected = activeFilterCriteria.isMembershipChecked
+
+                val hasAccessFilter = (isFreeSelected || isPaidSelected || isMembershipSelected) &&
+                        !(isFreeSelected && isPaidSelected && isMembershipSelected)
+
+                val matchesAccess = if (!hasAccessFilter) {
+                    true
+                } else {
+                    val courtType = court.primaryType?.lowercase(Locale.ROOT) ?: ""
+                    val courtName = court.name.lowercase(Locale.ROOT)
+                    val isFreeCourt = courtType.contains("free") || courtType.contains("park") || courtName.contains("park") || courtName.contains("public")
+                    val isPaidCourt = courtType.contains("paid") || courtName.contains("center") || courtName.contains("club")
+                    val isMembershipCourt = courtType.contains("membership") || courtName.contains("club")
+
+                    (isFreeSelected && isFreeCourt) ||
+                    (isPaidSelected && isPaidCourt) ||
+                    (isMembershipSelected && isMembershipCourt)
+                }
+
+                matchesDist && matchesRating && matchesOpenNow && matchesAccess
             }
             courtList.addAll(filtered)
         }
