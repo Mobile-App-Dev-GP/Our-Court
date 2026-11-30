@@ -13,12 +13,17 @@ OVERPASS_ENDPOINTS = [
     "https://z.overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter"
 ]
-USER_AGENT = "OurCourt-DC-CourtFetcher/1.0 (https://github.com/Mobile-App-Dev-GP/Our-Court)"
 
-OVERPASS_QUERY = """[out:json][timeout:60];
+OVERPASS_QUERY = """[out:json][timeout:90];
 area["ISO3166-2"="US-DC"]->.dc;
-nwr["leisure"="pitch"]["sport"~"tennis"](area.dc);
+(
+  nwr["leisure"="pitch"]["sport"~"tennis"](area.dc);
+  nwr["leisure"~"park|recreation_ground"]["name"](area.dc);
+  nwr["amenity"="community_centre"]["name"](area.dc);
+);
 out tags center;"""
+
+NOMINATIM_USER_AGENT = "OurCourt-test/1.0 (contact@ourcourt.app)"
 
 def haversine_distance_meters(lat1, lon1, lat2, lon2):
     R = 6371000.0  # Earth radius in meters
@@ -31,14 +36,14 @@ def haversine_distance_meters(lat1, lon1, lat2, lon2):
     return R * c
 
 def fetch_overpass_data():
-    print("Fetching Washington, DC tennis courts from Overpass API...")
+    print("Fetching Washington, DC tennis courts and parks from Overpass API...")
     data = urllib.parse.urlencode({'data': OVERPASS_QUERY}).encode('utf-8')
     ctx = ssl._create_unverified_context()
 
     for endpoint in OVERPASS_ENDPOINTS:
         try:
             print(f"Connecting to {endpoint}...")
-            req = urllib.request.Request(endpoint, data=data, headers={'User-Agent': USER_AGENT})
+            req = urllib.request.Request(endpoint, data=data, headers={'User-Agent': NOMINATIM_USER_AGENT})
             with urllib.request.urlopen(req, context=ctx, timeout=60) as response:
                 result = json.loads(response.read().decode('utf-8'))
                 elements = result.get('elements', [])
@@ -50,8 +55,25 @@ def fetch_overpass_data():
 
     raise RuntimeError("All Overpass endpoints failed or returned empty response.")
 
+def reverse_geocode_nominatim(lat, lon):
+    url = f"https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat={lat}&lon={lon}"
+    req = urllib.request.Request(url, headers={'User-Agent': NOMINATIM_USER_AGENT})
+    ctx = ssl._create_unverified_context()
+    try:
+        with urllib.request.urlopen(req, context=ctx, timeout=10) as response:
+            data = json.loads(response.read().decode('utf-8'))
+            address = data.get('address', {})
+            road = address.get('road') or address.get('pedestrian') or address.get('footway')
+            display_name = data.get('display_name')
+            return road, display_name
+    except Exception as e:
+        print(f"Nominatim lookup failed for ({lat}, {lon}): {e}")
+        return None, None
+
 def process_elements(elements):
     raw_courts = []
+    parks = []
+
     for elem in elements:
         osm_type = elem.get('type')
         osm_id = elem.get('id')
@@ -66,35 +88,41 @@ def process_elements(elements):
         else:
             continue
 
-        raw_courts.append({
-            'osmId': f"{osm_type}/{osm_id}",
-            'lat': lat,
-            'lon': lon,
-            'name': tags.get('name'),
-            'operator': tags.get('operator'),
-            'surface': tags.get('surface'),
-            'lit': tags.get('lit'),
-            'access': tags.get('access'),
-            'fee': tags.get('fee'),
-            'opening_hours': tags.get('opening_hours'),
-            'addr_street': tags.get('addr:street'),
-            'addr_housenumber': tags.get('addr:housenumber')
-        })
+        is_pitch = tags.get('leisure') == 'pitch' and 'tennis' in tags.get('sport', '')
+        if is_pitch:
+            raw_courts.append({
+                'osmId': f"{osm_type}/{osm_id}",
+                'lat': lat,
+                'lon': lon,
+                'name': tags.get('name'),
+                'operator': tags.get('operator'),
+                'surface': tags.get('surface'),
+                'lit': tags.get('lit'),
+                'access': tags.get('access'),
+                'fee': tags.get('fee'),
+                'opening_hours': tags.get('opening_hours'),
+                'addr_street': tags.get('addr:street'),
+                'addr_housenumber': tags.get('addr:housenumber')
+            })
+        elif tags.get('name'):
+            parks.append({
+                'name': tags.get('name'),
+                'lat': lat,
+                'lon': lon
+            })
 
-    # Group courts by location name or proximity (~50m)
+    # Group nearby tennis courts (~50 meters)
     clusters = []
     for court in raw_courts:
         matched_cluster = None
-        court_name = court['name'] or court['operator']
+        court_explicit_name = court['name']
 
-        # Try matching by explicit name
-        if court_name:
+        if court_explicit_name:
             for cluster in clusters:
-                if cluster['park_name'] and cluster['park_name'].lower() == court_name.lower():
+                if cluster['explicit_name'] and cluster['explicit_name'].lower() == court_explicit_name.lower():
                     matched_cluster = cluster
                     break
 
-        # Try matching by distance (~50 meters)
         if not matched_cluster:
             for cluster in clusters:
                 dist = haversine_distance_meters(court['lat'], court['lon'], cluster['lat'], cluster['lon'])
@@ -106,11 +134,13 @@ def process_elements(elements):
             matched_cluster['courts'].append(court)
         else:
             clusters.append({
-                'park_name': court_name,
+                'explicit_name': court_explicit_name,
                 'lat': court['lat'],
                 'lon': court['lon'],
                 'courts': [court]
             })
+
+    print(f"Grouped {len(raw_courts)} courts into {len(clusters)} locations. Reverse geocoding via Nominatim...")
 
     formatted_locations = []
     for idx, cluster in enumerate(clusters):
@@ -125,28 +155,45 @@ def process_elements(elements):
         fee_values = list(set(c['fee'] for c in cluster['courts'] if c['fee']))
         hours_values = list(set(c['opening_hours'] for c in cluster['courts'] if c['opening_hours']))
 
-        # Address & naming
-        street = primary_court['addr_street']
-        location_name = cluster['park_name']
-        if not location_name:
-            if street:
-                location_name = f"Tennis courts near {street}"
-            else:
-                location_name = f"Tennis courts ({primary_court['lat']:.4f}, {primary_court['lon']:.4f})"
+        # Nominatim Reverse Geocoding (1 request per second strict compliance)
+        road_name, display_address = reverse_geocode_nominatim(cluster['lat'], cluster['lon'])
+        time.sleep(1.2)  # Strict Nominatim policy compliance
 
-        address_parts = []
-        if primary_court['addr_housenumber']:
-            address_parts.append(primary_court['addr_housenumber'])
-        if street:
-            address_parts.append(street)
-        address_parts.append("Washington, DC")
-        formatted_address = ", ".join(address_parts) if street else "Washington, DC"
+        # Priority 1: The court's own OSM name
+        court_name = cluster['explicit_name']
+
+        # Priority 2: Containing park/rec center name (within 50m)
+        if not court_name:
+            nearby_50m_parks = [p for p in parks if haversine_distance_meters(cluster['lat'], cluster['lon'], p['lat'], p['lon']) <= 50.0]
+            if nearby_50m_parks:
+                pname = nearby_50m_parks[0]['name']
+                court_name = pname if "tennis" in pname.lower() or "court" in pname.lower() else f"{pname} Tennis Courts"
+
+        # Priority 3: Nearest named park within ~150 meters
+        if not court_name:
+            nearby_150m_parks = []
+            for p in parks:
+                dist = haversine_distance_meters(cluster['lat'], cluster['lon'], p['lat'], p['lon'])
+                if dist <= 150.0:
+                    nearby_150m_parks.append((dist, p['name']))
+            if nearby_150m_parks:
+                nearby_150m_parks.sort(key=lambda x: x[0])
+                pname = nearby_150m_parks[0][1]
+                court_name = pname if "tennis" in pname.lower() or "court" in pname.lower() else f"{pname} Tennis Courts"
+
+        # Priority 4: "Tennis courts on [street]" using the street from Nominatim address lookup
+        if not court_name:
+            street = primary_court['addr_street'] or road_name
+            if street:
+                court_name = f"Tennis courts on {street}"
+            else:
+                court_name = "Unnamed tennis courts"
 
         formatted_locations.append({
             'courtId': f"dc_court_{idx + 1}",
             'osmIds': osm_ids,
-            'name': location_name,
-            'formattedAddress': formatted_address,
+            'name': court_name,
+            'formattedAddress': display_address,
             'latitude': cluster['lat'],
             'longitude': cluster['lon'],
             'courtCount': court_count,
@@ -160,9 +207,9 @@ def process_elements(elements):
 
 if __name__ == '__main__':
     elements = fetch_overpass_data()
-    print(f"Retrieved {len(elements)} raw elements from Overpass.")
+    print(f"Retrieved {len(elements)} elements from Overpass.")
     locations = process_elements(elements)
-    print(f"Grouped into {len(locations)} court locations.")
+    print(f"Processed {len(locations)} court locations.")
 
     output_dir = 'app/src/main/assets'
     os.makedirs(output_dir, exist_ok=True)

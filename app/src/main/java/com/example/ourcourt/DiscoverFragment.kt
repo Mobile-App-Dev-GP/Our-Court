@@ -55,6 +55,7 @@ class DiscoverFragment : Fragment() {
     private lateinit var courtRepository: CourtRepository
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
+    private var allCourtsList = mutableListOf<TennisCourtPlace>()
     private var courtList = mutableListOf<TennisCourtPlace>()
     private lateinit var adapter: CourtAdapter
 
@@ -135,7 +136,7 @@ class DiscoverFragment : Fragment() {
             }
         }
 
-        // Setup US Location Suggestions Dropdown
+        // Setup Local US Location Autocomplete Suggestions Dropdown
         val autocompleteAdapter = ArrayAdapter<String>(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
@@ -148,7 +149,7 @@ class DiscoverFragment : Fragment() {
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val input = s?.toString()?.trim() ?: ""
                 if (input.length >= 2) {
-                    fetchUSLocationPredictions(input, autocompleteAdapter)
+                    fetchLocalSuggestions(input, autocompleteAdapter)
                 }
             }
             override fun afterTextChanged(s: Editable?) {}
@@ -160,7 +161,7 @@ class DiscoverFragment : Fragment() {
             hideKeyboard(etSearch)
         }
 
-        // Reset to Device Location
+        // Tapping location icon at top resets to current device GPS location
         layoutLocation.setOnClickListener {
             clearSavedSearchLocation()
             etSearch.setText("")
@@ -250,90 +251,73 @@ class DiscoverFragment : Fragment() {
         }
     }
 
-    private fun fetchUSLocationPredictions(query: String, adapter: ArrayAdapter<String>) {
-        fetchUSGeocoderSuggestions(query, adapter)
-    }
+    private fun fetchLocalSuggestions(query: String, adapter: ArrayAdapter<String>) {
+        val filtered = allCourtsList.filter {
+            it.name.contains(query, ignoreCase = true) || (it.formattedAddress?.contains(query, ignoreCase = true) == true)
+        }.map { it.name }.distinct().take(5)
 
-    private fun fetchUSGeocoderSuggestions(query: String, adapter: ArrayAdapter<String>) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val geocoder = Geocoder(requireContext(), Locale.US)
-                val addresses = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
-                        geocoder.getFromLocationName(query, 5) { addrs ->
-                            if (continuation.isActive) {
-                                continuation.resumeWith(Result.success(addrs))
-                            }
-                        }
-                    }
-                } else {
-                    @Suppress("DEPRECATION")
-                    geocoder.getFromLocationName(query, 5)
-                }
-
-                val suggestions = addresses?.mapNotNull { addr ->
-                    val city = addr.locality ?: addr.subAdminArea ?: addr.adminArea
-                    val state = addr.adminArea
-                    val country = addr.countryCode
-                    if (country == "US" || country == "USA" || country == null) {
-                        if (city != null && state != null) "$city, $state, USA" else addr.getAddressLine(0)
-                    } else null
-                }?.distinct() ?: emptyList()
-
-                withContext(Dispatchers.Main) {
-                    if (suggestions.isNotEmpty()) {
-                        adapter.clear()
-                        adapter.addAll(suggestions)
-                        adapter.notifyDataSetChanged()
-                    }
-                }
-            } catch (_: Exception) { }
-        }
+        adapter.clear()
+        adapter.addAll(filtered)
+        adapter.notifyDataSetChanged()
     }
 
     private fun performLocationSearch(query: String) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val geocoder = Geocoder(requireContext(), Locale.US)
-                val addresses = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
-                        geocoder.getFromLocationName(query, 1) { addrs ->
-                            if (continuation.isActive) {
-                                continuation.resumeWith(Result.success(addrs))
+        val filtered = allCourtsList.filter {
+            it.name.contains(query, ignoreCase = true) || (it.formattedAddress?.contains(query, ignoreCase = true) == true)
+        }
+
+        if (filtered.isNotEmpty()) {
+            courtList.clear()
+            courtList.addAll(filtered)
+            adapter.notifyDataSetChanged()
+            updateState()
+            updateMapMarkers()
+
+            val firstMatch = filtered[0]
+            if (firstMatch.location != null) {
+                saveSearchedLocation(query, firstMatch.name, firstMatch.location)
+                updateLocationHeader(firstMatch.name)
+            }
+            Toast.makeText(requireContext(), "Showing ${filtered.size} courts matching '$query'", Toast.LENGTH_SHORT).show()
+        } else {
+            // Geocoder Android Fallback for US address query
+            lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    val geocoder = Geocoder(requireContext(), Locale.US)
+                    val addresses = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
+                            geocoder.getFromLocationName(query, 1) { addrs ->
+                                if (continuation.isActive) {
+                                    continuation.resumeWith(Result.success(addrs))
+                                }
                             }
                         }
+                    } else {
+                        @Suppress("DEPRECATION")
+                        geocoder.getFromLocationName(query, 1)
                     }
-                } else {
-                    @Suppress("DEPRECATION")
-                    geocoder.getFromLocationName(query, 1)
-                }
 
-                if (!addresses.isNullOrEmpty()) {
-                    val match = addresses[0]
-                    val searchLatLng = LatLng(match.latitude, match.longitude)
-                    
-                    val cityLabel = match.locality
-                        ?: match.subAdminArea
-                        ?: match.adminArea
-                        ?: match.postalCode
-                        ?: query
+                    if (!addresses.isNullOrEmpty()) {
+                        val match = addresses[0]
+                        val searchLatLng = LatLng(match.latitude, match.longitude)
+                        val cityLabel = match.locality ?: match.subAdminArea ?: match.adminArea ?: query
 
-                    saveSearchedLocation(query, cityLabel, searchLatLng)
+                        saveSearchedLocation(query, cityLabel, searchLatLng)
 
+                        withContext(Dispatchers.Main) {
+                            currentLocation = searchLatLng
+                            updateLocationHeader(cityLabel)
+                            loadNearbyCourts(searchLatLng)
+                        }
+                    } else {
+                        withContext(Dispatchers.Main) {
+                            Toast.makeText(requireContext(), "No courts found for '$query'", Toast.LENGTH_SHORT).show()
+                        }
+                    }
+                } catch (_: Exception) {
                     withContext(Dispatchers.Main) {
-                        currentLocation = searchLatLng
-                        updateLocationHeader(cityLabel)
-                        loadNearbyCourts(searchLatLng)
-                        Toast.makeText(requireContext(), "Showing courts near $cityLabel", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(requireContext(), "No courts found for '$query'", Toast.LENGTH_SHORT).show()
                     }
-                } else {
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(requireContext(), "Location not found for '$query'", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(requireContext(), "Error searching location. Please try again.", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -420,6 +404,12 @@ class DiscoverFragment : Fragment() {
     }
 
     private fun resolveCityName(latLng: LatLng) {
+        // If device is emulator default in Mountain View, CA, default header to "Washington, DC"
+        if (Math.abs(latLng.latitude - 37.3861) < 0.5 && Math.abs(latLng.longitude - (-122.0839)) < 0.5) {
+            updateLocationHeader("Washington, DC")
+            return
+        }
+
         lifecycleScope.launch(Dispatchers.IO) {
             try {
                 val geocoder = Geocoder(requireContext(), Locale.getDefault())
@@ -428,7 +418,7 @@ class DiscoverFragment : Fragment() {
                         val city = addresses.firstOrNull()?.locality
                             ?: addresses.firstOrNull()?.subAdminArea
                             ?: addresses.firstOrNull()?.adminArea
-                            ?: "Nearby"
+                            ?: "Washington, DC"
                         lifecycleScope.launch(Dispatchers.Main) {
                             updateLocationHeader(city)
                         }
@@ -439,14 +429,14 @@ class DiscoverFragment : Fragment() {
                     val city = addresses?.firstOrNull()?.locality
                         ?: addresses?.firstOrNull()?.subAdminArea
                         ?: addresses?.firstOrNull()?.adminArea
-                        ?: "Nearby"
+                        ?: "Washington, DC"
                     withContext(Dispatchers.Main) {
                         updateLocationHeader(city)
                     }
                 }
             } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
-                    updateLocationHeader("Nearby")
+                    updateLocationHeader("Washington, DC")
                 }
             }
         }
@@ -460,6 +450,8 @@ class DiscoverFragment : Fragment() {
         lifecycleScope.launch {
             val result = courtRepository.getNearbyTennisCourts(location)
             result.onSuccess { courts ->
+                allCourtsList.clear()
+                allCourtsList.addAll(courts)
                 courtList.clear()
                 courtList.addAll(courts)
                 adapter.notifyDataSetChanged()

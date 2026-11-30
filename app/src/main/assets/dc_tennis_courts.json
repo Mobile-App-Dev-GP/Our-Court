@@ -5,7 +5,7 @@
       "node/11906934907"
     ],
     "name": "Comet Ping Pong",
-    "formattedAddress": "Washington, DC",
+    "formattedAddress": "Comet Ping Pong, 5037, Connecticut Avenue Northwest, Chevy Chase, Ward 3, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9559139,
     "longitude": -77.070068,
     "courtCount": 1,
@@ -21,8 +21,8 @@
       "way/1436207330",
       "way/1436207331"
     ],
-    "name": "Tennis courts (38.9678, -77.0670)",
-    "formattedAddress": "Washington, DC",
+    "name": "Lafayette-Pointer Recreation Center Tennis Courts",
+    "formattedAddress": "33rd Street Northwest, Chevy Chase, Ward 4, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9678302,
     "longitude": -77.067025,
     "courtCount": 3,
@@ -36,8 +36,8 @@
     "osmIds": [
       "node/13900152458"
     ],
-    "name": "Tennis courts (38.9764, -77.0275)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Marketplace Plaza",
+    "formattedAddress": "Marketplace Plaza, Ward 4, Washington, District of Columbia, 20012, United States",
     "latitude": 38.9763655,
     "longitude": -77.0274605,
     "courtCount": 1,
@@ -54,8 +54,8 @@
       "way/1492284678",
       "way/1492284679"
     ],
-    "name": "Tennis courts (38.8378, -76.9958)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Oxon Run Trail",
+    "formattedAddress": "Oxon Run Trail, Congress Heights, Ward 8, Washington, District of Columbia, 20032, United States",
     "latitude": 38.8378029,
     "longitude": -76.9958333,
     "courtCount": 4,
@@ -69,8 +69,8 @@
     "osmIds": [
       "way/59918250"
     ],
-    "name": "Tennis courts (38.8422, -76.9974)",
-    "formattedAddress": "Washington, DC",
+    "name": "Congress Heights Recreation Center Tennis Courts",
+    "formattedAddress": "Savannah Street Southeast, Congress Heights, Ward 8, Washington, District of Columbia, 20032, United States",
     "latitude": 38.8422168,
     "longitude": -76.9974007,
     "courtCount": 1,
@@ -84,8 +84,8 @@
     "osmIds": [
       "way/66533690"
     ],
-    "name": "Tennis courts (38.8944, -77.0464)",
-    "formattedAddress": "Washington, DC",
+    "name": "Edward J. Kelly Park Tennis Courts",
+    "formattedAddress": "21st Street Northwest Cycletrack, Ward 2, Washington, District of Columbia, 20451, United States",
     "latitude": 38.8944366,
     "longitude": -77.0463692,
     "courtCount": 1,
@@ -99,8 +99,8 @@
     "osmIds": [
       "way/67341059"
     ],
-    "name": "Tennis courts (38.8276, -77.0210)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Magazine Road Southeast",
+    "formattedAddress": "Magazine Road Southeast, Ward 8, Washington, District of Columbia, 20332, United States",
     "latitude": 38.8275886,
     "longitude": -77.0209514,
     "courtCount": 1,
@@ -114,8 +114,8 @@
     "osmIds": [
       "way/71282841"
     ],
-    "name": "Tennis courts (38.9552, -77.0847)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Fessenden Street Northwest",
+    "formattedAddress": "Fessenden Street Northwest, American University Park, Friendship Heights, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9552048,
     "longitude": -77.0846961,
     "courtCount": 1,
@@ -129,8 +129,8 @@
     "osmIds": [
       "way/87502590"
     ],
-    "name": "Tennis courts (38.8701, -76.9450)",
-    "formattedAddress": "Washington, DC",
+    "name": "Fort Davis Recreation Center Tennis Courts",
+    "formattedAddress": "41st Street Southeast, Fort Davis Park, Ward 7, Washington, District of Columbia, 20020, United States",
     "latitude": 38.8700801,
     "longitude": -76.9450296,
     "courtCount": 1,
@@ -149,8 +149,8 @@
       "way/978274692",
       "way/978274693"
     ],
-    "name": "Tennis courts (38.9418, -77.0000)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Hawaii Avenue Northeast",
+    "formattedAddress": "Hawaii Avenue Northeast, Ward 5, Washington, District of Columbia, 20064, United States",
     "latitude": 38.9418013,
     "longitude": -76.9999932,
     "courtCount": 6,
@@ -165,8 +165,8 @@
       "way/134084698",
       "way/978870360"
     ],
-    "name": "Tennis courts (38.8962, -76.9605)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Anacostia Riverwalk Trail",
+    "formattedAddress": "Anacostia Riverwalk Trail, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.8961517,
     "longitude": -76.9604578,
     "courtCount": 2,
@@ -181,8 +181,8 @@
       "way/134175506",
       "way/1038899837"
     ],
-    "name": "Tennis courts (38.9447, -77.0293)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 13th Street Northwest",
+    "formattedAddress": "13th Street Northwest, Petworth, Ward 4, Washington, District of Columbia, 20542, United States",
     "latitude": 38.9446998,
     "longitude": -77.0292936,
     "courtCount": 2,
@@ -199,8 +199,8 @@
       "way/991053493",
       "way/991053494"
     ],
-    "name": "Tennis courts (38.9548, -77.0381)",
-    "formattedAddress": "Washington, DC",
+    "name": "Brightwood Recreation Center Tennis Courts",
+    "formattedAddress": "Morrow Drive Northwest, Ward 4, Washington, District of Columbia, 20012, United States",
     "latitude": 38.9547712,
     "longitude": -77.0380889,
     "courtCount": 4,
@@ -219,8 +219,8 @@
       "way/1412349235",
       "way/1412349236"
     ],
-    "name": "Tennis courts (38.9696, -77.0169)",
-    "formattedAddress": "Washington, DC",
+    "name": "Takoma Community Center Tennis Courts",
+    "formattedAddress": "Van Buren Street Northwest, Manor Park, Ward 4, Washington, District of Columbia, 20012, United States",
     "latitude": 38.9696414,
     "longitude": -77.0169214,
     "courtCount": 6,
@@ -235,7 +235,7 @@
       "way/134179178"
     ],
     "name": "Stadium Court",
-    "formattedAddress": "Washington, DC",
+    "formattedAddress": "Stadium Court, Grove 24 Trail, Ward 4, Washington, District of Columbia, 20542, United States",
     "latitude": 38.9541336,
     "longitude": -77.0382637,
     "courtCount": 1,
@@ -249,8 +249,8 @@
     "osmIds": [
       "way/134179184"
     ],
-    "name": "Tennis courts (38.9548, -77.0388)",
-    "formattedAddress": "Washington, DC",
+    "name": "Brightwood Recreation Center Tennis Courts",
+    "formattedAddress": "Practice court, Grove 24 Trail, Ward 4, Washington, District of Columbia, 20542, United States",
     "latitude": 38.9547735,
     "longitude": -77.0388026,
     "courtCount": 1,
@@ -265,8 +265,8 @@
       "way/134180150",
       "way/1442455509"
     ],
-    "name": "Tennis courts (38.8902, -76.9782)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on East Capitol Street",
+    "formattedAddress": "East Capitol Street, Hill East, Ward 7, Washington, District of Columbia, 20003, United States",
     "latitude": 38.8901904,
     "longitude": -76.9781756,
     "courtCount": 2,
@@ -282,8 +282,8 @@
       "way/537809937",
       "way/537809938"
     ],
-    "name": "Tennis courts (38.9262, -77.1055)",
-    "formattedAddress": "Washington, DC",
+    "name": "Palisades Park Tennis Courts",
+    "formattedAddress": "Palisades Trolley Trail, The Palisades, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9261805,
     "longitude": -77.1054985,
     "courtCount": 3,
@@ -298,8 +298,8 @@
       "way/147045401",
       "way/978279405"
     ],
-    "name": "Tennis courts (38.9428, -77.0888)",
-    "formattedAddress": "Washington, DC",
+    "name": "Friendship Recreation Center Tennis Courts",
+    "formattedAddress": "Van Ness Street Northwest, American University Park, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9428071,
     "longitude": -77.088776,
     "courtCount": 2,
@@ -320,8 +320,8 @@
       "way/149507410",
       "way/149507411"
     ],
-    "name": "Tennis courts (38.9228, -77.0238)",
-    "formattedAddress": "Washington, DC",
+    "name": "Banneker Recreation Center Tennis Courts",
+    "formattedAddress": "9th Street Northwest, Columbia Heights, Ward 1, Washington, District of Columbia, 20059, United States",
     "latitude": 38.9227625,
     "longitude": -77.023781,
     "courtCount": 8,
@@ -335,8 +335,8 @@
     "osmIds": [
       "way/151105223"
     ],
-    "name": "Tennis courts (38.9287, -77.0908)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Foxhall Road Northwest",
+    "formattedAddress": "Foxhall Road Northwest, Wesley Heights, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9287135,
     "longitude": -77.0908425,
     "courtCount": 1,
@@ -350,8 +350,8 @@
     "osmIds": [
       "way/153670788"
     ],
-    "name": "Tennis courts (38.8635, -77.0034)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Anacostia Riverwalk Trail",
+    "formattedAddress": "Anacostia Riverwalk Trail, Bridge District, Ward 8, Washington, District of Columbia, 20373, United States",
     "latitude": 38.8634929,
     "longitude": -77.0034409,
     "courtCount": 1,
@@ -368,8 +368,8 @@
       "way/167363448",
       "way/167363451"
     ],
-    "name": "Tennis courts (38.8729, -76.9820)",
-    "formattedAddress": "Washington, DC",
+    "name": "Anacostia Fitness Center Tennis Courts",
+    "formattedAddress": "Anacostia Freeway, Ward 8, Washington, District of Columbia, 20374, United States",
     "latitude": 38.8729381,
     "longitude": -76.9819778,
     "courtCount": 4,
@@ -387,8 +387,8 @@
       "way/167363447",
       "way/167363453"
     ],
-    "name": "Tennis courts (38.8734, -76.9810)",
-    "formattedAddress": "Washington, DC",
+    "name": "Anacostia Fitness Center Tennis Courts",
+    "formattedAddress": "Anacostia Freeway, Ward 8, Washington, District of Columbia, 20374, United States",
     "latitude": 38.8734167,
     "longitude": -76.9810253,
     "courtCount": 5,
@@ -402,8 +402,8 @@
     "osmIds": [
       "way/168224863"
     ],
-    "name": "Tennis courts (38.9283, -77.0242)",
-    "formattedAddress": "Washington, DC",
+    "name": "Bruce Monroe Park Tennis Courts",
+    "formattedAddress": "Columbia Road Northwest, Pleasant Plains, Ward 1, Washington, District of Columbia, 20010, United States",
     "latitude": 38.9282985,
     "longitude": -77.024171,
     "courtCount": 1,
@@ -417,8 +417,8 @@
     "osmIds": [
       "way/191382541"
     ],
-    "name": "Tennis courts (38.9208, -77.0689)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Observatory Lane Northwest",
+    "formattedAddress": "Observatory Lane Northwest, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9207665,
     "longitude": -77.0688961,
     "courtCount": 1,
@@ -432,8 +432,8 @@
     "osmIds": [
       "way/197099238"
     ],
-    "name": "Tennis courts (38.9092, -77.0210)",
-    "formattedAddress": "Washington, DC",
+    "name": "John F Kennedy Recreation Center Tennis Courts",
+    "formattedAddress": "P Street Northwest, Logan Circle/Shaw, Ward 2, Washington, District of Columbia, 20001, United States",
     "latitude": 38.9091873,
     "longitude": -77.0210102,
     "courtCount": 1,
@@ -447,8 +447,8 @@
     "osmIds": [
       "way/197099578"
     ],
-    "name": "Tennis courts (38.9366, -77.0259)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 9th Street Northwest",
+    "formattedAddress": "9th Street Northwest, Petworth, Ward 4, Washington, District of Columbia, 20010, United States",
     "latitude": 38.9366144,
     "longitude": -77.0259473,
     "courtCount": 1,
@@ -462,8 +462,8 @@
     "osmIds": [
       "way/224141061"
     ],
-    "name": "Tennis courts (38.9136, -77.0605)",
-    "formattedAddress": "Washington, DC",
+    "name": "Montrose Park Tennis Courts",
+    "formattedAddress": "Ropewalk, Georgetown, Ward 2, Washington, District of Columbia, 20007, United States",
     "latitude": 38.913601,
     "longitude": -77.0604996,
     "courtCount": 1,
@@ -478,8 +478,8 @@
       "way/230490175",
       "way/230490176"
     ],
-    "name": "Tennis courts (38.9184, -77.0414)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 18th Street Northwest",
+    "formattedAddress": "18th Street Northwest, Adams Morgan, Ward 1, Washington, District of Columbia, 20009, United States",
     "latitude": 38.9184483,
     "longitude": -77.0413667,
     "courtCount": 2,
@@ -493,8 +493,8 @@
     "osmIds": [
       "way/230590038"
     ],
-    "name": "Tennis courts (38.8851, -76.9839)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on C Street Southeast",
+    "formattedAddress": "C Street Southeast, Southeast, Capitol Hill, Ward 6, Washington, District of Columbia, 20003, United States",
     "latitude": 38.88509,
     "longitude": -76.9839321,
     "courtCount": 1,
@@ -508,8 +508,8 @@
     "osmIds": [
       "way/242848623"
     ],
-    "name": "Tennis courts (38.8797, -77.0191)",
-    "formattedAddress": "Washington, DC",
+    "name": "Town Center Park, Southwest Duck Pond Tennis Courts",
+    "formattedAddress": "I Street Southwest, Southwest Waterfront, Ward 6, Washington, District of Columbia, 20024, United States",
     "latitude": 38.8797322,
     "longitude": -77.0191085,
     "courtCount": 1,
@@ -523,8 +523,8 @@
     "osmIds": [
       "way/267914466"
     ],
-    "name": "Tennis courts (38.9864, -77.0375)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Kalmia Road Northwest",
+    "formattedAddress": "Kalmia Road Northwest, Colonial Village, Ward 4, Washington, District of Columbia, 20012, United States",
     "latitude": 38.9864401,
     "longitude": -77.0375064,
     "courtCount": 1,
@@ -541,8 +541,8 @@
       "way/274895431",
       "way/274895432"
     ],
-    "name": "Tennis courts (38.9462, -77.0657)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Yuma Street Northwest",
+    "formattedAddress": "Yuma Street Northwest, Ward 3, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9461777,
     "longitude": -77.0656877,
     "courtCount": 4,
@@ -556,8 +556,8 @@
     "osmIds": [
       "way/274895433"
     ],
-    "name": "Tennis courts (38.9456, -77.0655)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Windom Place Northwest",
+    "formattedAddress": "Windom Place Northwest, Van Ness, Ward 3, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9456078,
     "longitude": -77.0654893,
     "courtCount": 1,
@@ -574,8 +574,8 @@
       "way/965394409",
       "way/965394410"
     ],
-    "name": "Tennis courts (38.9083, -77.0556)",
-    "formattedAddress": "Washington, DC",
+    "name": "Rose Park Tennis Courts",
+    "formattedAddress": "O Street Northwest, Georgetown, Ward 2, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9083006,
     "longitude": -77.0556131,
     "courtCount": 4,
@@ -589,8 +589,8 @@
     "osmIds": [
       "way/295118428"
     ],
-    "name": "Tennis courts (38.9402, -77.0571)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Tilden Street Northwest",
+    "formattedAddress": "Tilden Street Northwest, Forest Hills, Northwest, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9402142,
     "longitude": -77.0570973,
     "courtCount": 1,
@@ -604,8 +604,8 @@
     "osmIds": [
       "way/296941570"
     ],
-    "name": "Tennis courts (38.9373, -76.9838)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Quincy Street Northeast",
+    "formattedAddress": "Quincy Street Northeast, Brookland, Ward 5, Washington, District of Columbia, 20017, United States",
     "latitude": 38.9373127,
     "longitude": -76.9838439,
     "courtCount": 1,
@@ -619,8 +619,8 @@
     "osmIds": [
       "way/297306424"
     ],
-    "name": "Tennis courts (38.9140, -77.0067)",
-    "formattedAddress": "Washington, DC",
+    "name": "Harry Thomas Senior Recreation Center Tennis Courts",
+    "formattedAddress": "1st Street Northeast, Eckington, Ward 5, Washington, District of Columbia, 20242, United States",
     "latitude": 38.9139574,
     "longitude": -77.0067451,
     "courtCount": 1,
@@ -634,8 +634,8 @@
     "osmIds": [
       "way/298818089"
     ],
-    "name": "Tennis courts (38.9143, -77.0503)",
-    "formattedAddress": "Washington, DC",
+    "name": "Mitchell Park Tennis Courts",
+    "formattedAddress": "S Street Northwest, Kalorama Heights, Ward 2, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9143095,
     "longitude": -77.0503011,
     "courtCount": 1,
@@ -658,8 +658,8 @@
       "way/991053506",
       "way/991053507"
     ],
-    "name": "Tennis courts (38.9539, -77.0369)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 16th Street Northwest",
+    "formattedAddress": "16th Street Northwest, Ward 4, Washington, District of Columbia, 20542, United States",
     "latitude": 38.9538799,
     "longitude": -77.0368617,
     "courtCount": 10,
@@ -673,8 +673,8 @@
     "osmIds": [
       "way/375977966"
     ],
-    "name": "Tennis courts (38.9474, -77.0620)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Albemarle Street Northwest",
+    "formattedAddress": "Albemarle Street Northwest, Forest Hills, Ward 3, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9473792,
     "longitude": -77.0620111,
     "courtCount": 1,
@@ -689,8 +689,8 @@
       "way/385750464",
       "way/385750467"
     ],
-    "name": "Tennis courts (38.8808, -77.0235)",
-    "formattedAddress": "Washington, DC",
+    "name": "Jefferson Field Tennis Courts",
+    "formattedAddress": "G Street Southwest, Southwest Waterfront, Ward 6, Washington, District of Columbia, 20414, United States",
     "latitude": 38.8808066,
     "longitude": -77.0235273,
     "courtCount": 2,
@@ -704,8 +704,8 @@
     "osmIds": [
       "way/501034375"
     ],
-    "name": "Tennis courts (38.9393, -77.0453)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Shepherd Street Northwest",
+    "formattedAddress": "Shepherd Street Northwest, Crestwood, Ward 4, Washington, District of Columbia, 20068, United States",
     "latitude": 38.9393077,
     "longitude": -77.0453296,
     "courtCount": 1,
@@ -719,8 +719,8 @@
     "osmIds": [
       "way/501034376"
     ],
-    "name": "Tennis courts (38.9414, -77.0556)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Tilden Street Northwest",
+    "formattedAddress": "Tilden Street Northwest, Forest Hills, Northwest, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9413981,
     "longitude": -77.0555627,
     "courtCount": 1,
@@ -734,8 +734,8 @@
     "osmIds": [
       "way/501034378"
     ],
-    "name": "Tennis courts (38.9427, -77.0606)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Van Ness Street Northwest",
+    "formattedAddress": "Van Ness Street Northwest, Forest Hills, Northwest, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9427228,
     "longitude": -77.060597,
     "courtCount": 1,
@@ -750,8 +750,8 @@
       "way/514017369",
       "way/514017370"
     ],
-    "name": "Tennis courts (38.8849, -76.9333)",
-    "formattedAddress": "Washington, DC",
+    "name": "Fletcher-Johnson Recreation Center Tennis Courts",
+    "formattedAddress": "Saint Louis Street Southeast, Marshall Heights, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.8848987,
     "longitude": -76.9332558,
     "courtCount": 2,
@@ -765,8 +765,8 @@
     "osmIds": [
       "way/740088573"
     ],
-    "name": "Tennis courts (38.9364, -77.0527)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Quebec Street Northwest",
+    "formattedAddress": "Quebec Street Northwest, Northwest, Cleveland Park, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9363929,
     "longitude": -77.0526787,
     "courtCount": 1,
@@ -780,8 +780,8 @@
     "osmIds": [
       "way/766687228"
     ],
-    "name": "Tennis courts (38.9083, -76.9953)",
-    "formattedAddress": "Washington, DC",
+    "name": "Brentwood Park Tennis Courts",
+    "formattedAddress": "Lincoln Circle, Union Market, Ward 5, Washington, District of Columbia, 20242, United States",
     "latitude": 38.9083401,
     "longitude": -76.9952842,
     "courtCount": 1,
@@ -795,8 +795,8 @@
     "osmIds": [
       "way/768775615"
     ],
-    "name": "Tennis courts (38.9220, -76.9615)",
-    "formattedAddress": "Washington, DC",
+    "name": "Dakota Park Tennis Courts",
+    "formattedAddress": "Channing Street Northeast, Gateway, Ward 5, Washington, District of Columbia, 20018, United States",
     "latitude": 38.9219838,
     "longitude": -76.9614959,
     "courtCount": 1,
@@ -810,8 +810,8 @@
     "osmIds": [
       "way/783218636"
     ],
-    "name": "Tennis courts (38.9360, -77.0689)",
-    "formattedAddress": "Washington, DC",
+    "name": "The Rosedale Conservancy Tennis Courts",
+    "formattedAddress": "Ordway Street Northwest, Cleveland Park, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9360083,
     "longitude": -77.0688551,
     "courtCount": 1,
@@ -825,8 +825,8 @@
     "osmIds": [
       "way/786571257"
     ],
-    "name": "Tennis courts (38.8579, -76.9798)",
-    "formattedAddress": "Washington, DC",
+    "name": "Fort Stanton Recreation Center Tennis Courts",
+    "formattedAddress": "Erie Street Southeast, Ward 8, Washington, District of Columbia, 20020, United States",
     "latitude": 38.8578808,
     "longitude": -76.9798254,
     "courtCount": 1,
@@ -841,8 +841,8 @@
       "way/828212022",
       "way/828212023"
     ],
-    "name": "Tennis courts (38.9253, -77.0023)",
-    "formattedAddress": "Washington, DC",
+    "name": "Edgewood Recreation Center Tennis Courts",
+    "formattedAddress": "Franklin Street Northeast, Edgewood, Ward 5, Washington, District of Columbia, 20052, United States",
     "latitude": 38.9252761,
     "longitude": -77.0022828,
     "courtCount": 2,
@@ -860,8 +860,8 @@
       "way/828528840",
       "way/828528841"
     ],
-    "name": "Tennis courts (38.9357, -76.9768)",
-    "formattedAddress": "Washington, DC",
+    "name": "Taft Recreation Center Tennis Courts",
+    "formattedAddress": "South Dakota Avenue Northeast, Ward 5, Washington, District of Columbia, 20011, United States",
     "latitude": 38.9357022,
     "longitude": -76.9768029,
     "courtCount": 5,
@@ -875,8 +875,8 @@
     "osmIds": [
       "way/849613872"
     ],
-    "name": "Tennis courts (38.9146, -77.0510)",
-    "formattedAddress": "Washington, DC",
+    "name": "Mitchell Park Tennis Courts",
+    "formattedAddress": "Bancroft Place Northwest, Kalorama Heights, Ward 2, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9145991,
     "longitude": -77.0509568,
     "courtCount": 1,
@@ -890,8 +890,8 @@
     "osmIds": [
       "way/903762902"
     ],
-    "name": "Tennis courts (38.9444, -77.0548)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Linnean Avenue Northwest",
+    "formattedAddress": "Linnean Avenue Northwest, Forest Hills, Northwest, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9443805,
     "longitude": -77.0548363,
     "courtCount": 1,
@@ -905,8 +905,8 @@
     "osmIds": [
       "way/926330147"
     ],
-    "name": "Tennis courts (38.9349, -77.0509)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Porter Street Northwest",
+    "formattedAddress": "Porter Street Northwest, Northwest, Ward 3, Washington, District of Columbia, 20068, United States",
     "latitude": 38.9349114,
     "longitude": -77.0509156,
     "courtCount": 1,
@@ -920,8 +920,8 @@
     "osmIds": [
       "way/930392438"
     ],
-    "name": "Tennis courts (38.9159, -77.0690)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 35th Street Northwest",
+    "formattedAddress": "35th Street Northwest, Georgetown, Ward 2, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9158618,
     "longitude": -77.0690268,
     "courtCount": 1,
@@ -937,8 +937,8 @@
       "way/965390259",
       "way/965390260"
     ],
-    "name": "Tennis courts (38.8803, -77.0095)",
-    "formattedAddress": "Washington, DC",
+    "name": "Randall Tennis Courts",
+    "formattedAddress": "South Capitol Street Southwest, Ward 6, Washington, District of Columbia, 20515, United States",
     "latitude": 38.8803461,
     "longitude": -77.0095374,
     "courtCount": 3,
@@ -952,8 +952,8 @@
     "osmIds": [
       "way/965393647"
     ],
-    "name": "Tennis courts (38.8756, -77.0124)",
-    "formattedAddress": "Washington, DC",
+    "name": "King-Greenleaf Recreation Center Tennis Courts",
+    "formattedAddress": "1st Street Southwest, Southwest Waterfront, Ward 6, Washington, District of Columbia, 20319, United States",
     "latitude": 38.8755738,
     "longitude": -77.0123947,
     "courtCount": 1,
@@ -972,8 +972,8 @@
       "way/965396083",
       "way/965396084"
     ],
-    "name": "Tennis courts (38.9170, -77.0906)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Whitehaven Parkway Northwest",
+    "formattedAddress": "Whitehaven Parkway Northwest, Ward 3, Washington, District of Columbia, 20057, United States",
     "latitude": 38.9170382,
     "longitude": -77.0906112,
     "courtCount": 6,
@@ -991,8 +991,8 @@
       "way/965396086",
       "way/965396087"
     ],
-    "name": "Tennis courts (38.9170, -77.0913)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Whitehaven Parkway Northwest",
+    "formattedAddress": "Whitehaven Parkway Northwest, Ward 3, Washington, District of Columbia, 20057, United States",
     "latitude": 38.9170373,
     "longitude": -77.0912891,
     "courtCount": 5,
@@ -1008,8 +1008,8 @@
       "way/966314097",
       "way/966314098"
     ],
-    "name": "Tennis courts (38.9476, -76.9859)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 13th Street Northeast",
+    "formattedAddress": "13th Street Northeast, North Michigan Park, Ward 5, Washington, District of Columbia, 20017, United States",
     "latitude": 38.9476405,
     "longitude": -76.9858535,
     "courtCount": 3,
@@ -1023,8 +1023,8 @@
     "osmIds": [
       "way/966314099"
     ],
-    "name": "Tennis courts (38.9470, -76.9856)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on South Dakota Avenue Northeast",
+    "formattedAddress": "South Dakota Avenue Northeast, North Michigan Park, Ward 5, Washington, District of Columbia, 20017, United States",
     "latitude": 38.9470023,
     "longitude": -76.9856441,
     "courtCount": 1,
@@ -1038,8 +1038,8 @@
     "osmIds": [
       "way/978280754"
     ],
-    "name": "Tennis courts (38.9424, -77.0851)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Van Ness Street Northwest",
+    "formattedAddress": "Van Ness Street Northwest, American University Park, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9423854,
     "longitude": -77.0851232,
     "courtCount": 1,
@@ -1053,8 +1053,8 @@
     "osmIds": [
       "way/978280755"
     ],
-    "name": "Tennis courts (38.9423, -77.0857)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Tindall Street Northwest",
+    "formattedAddress": "Tindall Street Northwest, American University Park, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9422869,
     "longitude": -77.0856949,
     "courtCount": 1,
@@ -1071,8 +1071,8 @@
       "way/979433388",
       "way/979433389"
     ],
-    "name": "Tennis courts (38.8607, -76.9626)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Bangor Street Southeast",
+    "formattedAddress": "Bangor Street Southeast, Hillcrest, Ward 7, Washington, District of Columbia, 20020, United States",
     "latitude": 38.8606955,
     "longitude": -76.962582,
     "courtCount": 4,
@@ -1091,8 +1091,8 @@
       "way/979435400",
       "way/979435401"
     ],
-    "name": "Tennis courts (38.8877, -76.9483)",
-    "formattedAddress": "Washington, DC",
+    "name": "Benning Stoddert Tennis Courts",
+    "formattedAddress": "Burns Place Southeast, Fort Dupont, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.8876936,
     "longitude": -76.9483473,
     "courtCount": 6,
@@ -1108,8 +1108,8 @@
       "way/979435403",
       "way/979435404"
     ],
-    "name": "Tennis courts (38.8884, -76.9486)",
-    "formattedAddress": "Washington, DC",
+    "name": "Benning Stoddert Tennis Courts",
+    "formattedAddress": "Stoddert Place, Fort Dupont, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.8883543,
     "longitude": -76.9485581,
     "courtCount": 3,
@@ -1128,8 +1128,8 @@
       "way/982098877",
       "way/982098878"
     ],
-    "name": "Tennis courts (38.9387, -76.9922)",
-    "formattedAddress": "Washington, DC",
+    "name": "Turkey Thicket Tennis Courts",
+    "formattedAddress": "11th Place Northeast, University Heights, Ward 5, Washington, District of Columbia, 20017, United States",
     "latitude": 38.9387259,
     "longitude": -76.9921734,
     "courtCount": 6,
@@ -1145,8 +1145,8 @@
       "way/991053496",
       "way/991053504"
     ],
-    "name": "Tennis courts (38.9542, -77.0375)",
-    "formattedAddress": "Washington, DC",
+    "name": "Brightwood Recreation Center Tennis Courts",
+    "formattedAddress": "16th Street Northwest, Ward 4, Washington, District of Columbia, 20542, United States",
     "latitude": 38.9542026,
     "longitude": -77.0375464,
     "courtCount": 3,
@@ -1163,8 +1163,8 @@
       "way/1545866788",
       "way/1545866790"
     ],
-    "name": "Tennis courts (38.9536, -77.0375)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 16th Street Northwest",
+    "formattedAddress": "16th Street Northwest, Ward 4, Washington, District of Columbia, 20542, United States",
     "latitude": 38.9535508,
     "longitude": -77.0375444,
     "courtCount": 4,
@@ -1181,8 +1181,8 @@
       "way/995447230",
       "way/995447231"
     ],
-    "name": "Tennis courts (38.9706, -77.0302)",
-    "formattedAddress": "Washington, DC",
+    "name": "Fort Stevens Recreation Center Tennis Courts",
+    "formattedAddress": "13th Street Northwest, Brightwood, Ward 4, Washington, District of Columbia, 20012, United States",
     "latitude": 38.970584,
     "longitude": -77.0301842,
     "courtCount": 4,
@@ -1199,8 +1199,8 @@
       "way/1033960057",
       "way/1033960058"
     ],
-    "name": "Tennis courts (38.9641, -77.0559)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Utah Avenue Northwest",
+    "formattedAddress": "Utah Avenue Northwest, Chevy Chase, Ward 4, Washington, District of Columbia, 20015, United States",
     "latitude": 38.964082,
     "longitude": -77.0559097,
     "courtCount": 4,
@@ -1215,8 +1215,8 @@
       "way/1109098658",
       "way/1109098659"
     ],
-    "name": "Tennis courts (38.9269, -77.0024)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Lincoln Road Northeast",
+    "formattedAddress": "Lincoln Road Northeast, Edgewood, Ward 5, Washington, District of Columbia, 20052, United States",
     "latitude": 38.9268739,
     "longitude": -77.0023764,
     "courtCount": 2,
@@ -1230,8 +1230,8 @@
     "osmIds": [
       "way/1109098660"
     ],
-    "name": "Tennis courts (38.9262, -77.0026)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Lincoln Road Northeast",
+    "formattedAddress": "Lincoln Road Northeast, Edgewood, Ward 5, Washington, District of Columbia, 20052, United States",
     "latitude": 38.9262198,
     "longitude": -77.0025868,
     "courtCount": 1,
@@ -1246,8 +1246,8 @@
       "way/1131808251",
       "way/1131808252"
     ],
-    "name": "Tennis courts (38.8486, -76.9806)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Stanton Road Southeast",
+    "formattedAddress": "Stanton Road Southeast, Douglass, Ward 8, Washington, District of Columbia, 20032, United States",
     "latitude": 38.8485704,
     "longitude": -76.9806002,
     "courtCount": 2,
@@ -1261,8 +1261,8 @@
     "osmIds": [
       "way/1134026767"
     ],
-    "name": "Tennis courts (38.8758, -76.9960)",
-    "formattedAddress": "Washington, DC",
+    "name": "West Leutze Park Tennis Courts",
+    "formattedAddress": "Warrington Avenue Southeast, Navy Yard, Ward 8, Washington, District of Columbia, 20388, United States",
     "latitude": 38.8757963,
     "longitude": -76.9959643,
     "courtCount": 1,
@@ -1278,8 +1278,8 @@
       "way/1509517680",
       "way/1509517681"
     ],
-    "name": "Tennis courts (38.8758, -76.9928)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Poor Street Southeast",
+    "formattedAddress": "Poor Street Southeast, Navy Yard, Ward 8, Washington, District of Columbia, 20374, United States",
     "latitude": 38.8758294,
     "longitude": -76.9928271,
     "courtCount": 3,
@@ -1293,8 +1293,8 @@
     "osmIds": [
       "way/1176304423"
     ],
-    "name": "Tennis courts (38.9310, -77.0688)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on South Road",
+    "formattedAddress": "South Road, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9309733,
     "longitude": -77.0688087,
     "courtCount": 1,
@@ -1313,8 +1313,8 @@
       "way/1176304437",
       "way/1176304438"
     ],
-    "name": "Tennis courts (38.9282, -77.0671)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Garfield Street Northwest",
+    "formattedAddress": "Garfield Street Northwest, Woodland-Normanstone, Northwest, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9281987,
     "longitude": -77.067127,
     "courtCount": 6,
@@ -1328,8 +1328,8 @@
     "osmIds": [
       "way/1176304439"
     ],
-    "name": "Tennis courts (38.9278, -77.0667)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Garfield Street Northwest",
+    "formattedAddress": "Garfield Street Northwest, Woodland-Normanstone, Northwest, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9278362,
     "longitude": -77.0667179,
     "courtCount": 1,
@@ -1346,8 +1346,8 @@
       "way/1191923451",
       "way/1191923452"
     ],
-    "name": "Tennis courts (38.9078, -77.0505)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 23rd Street Northwest",
+    "formattedAddress": "23rd Street Northwest, West End, Dupont Circle, Ward 2, Washington, District of Columbia, 20037, United States",
     "latitude": 38.9078195,
     "longitude": -77.0504563,
     "courtCount": 4,
@@ -1361,8 +1361,8 @@
     "osmIds": [
       "way/1275454012"
     ],
-    "name": "Tennis courts (38.9062, -77.0598)",
-    "formattedAddress": "Washington, DC",
+    "name": "Old Stone House Garden Tennis Courts",
+    "formattedAddress": "N Street Northwest, Georgetown, Ward 2, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9061531,
     "longitude": -77.0598392,
     "courtCount": 1,
@@ -1377,8 +1377,8 @@
       "way/1319020337",
       "way/1319020338"
     ],
-    "name": "Tennis courts (38.8175, -77.0100)",
-    "formattedAddress": "Washington, DC",
+    "name": "Bald Eagle Recreation Center Tennis Courts",
+    "formattedAddress": "Joliet Street Southwest, Bellevue, Ward 8, Washington, District of Columbia, 20375, United States",
     "latitude": 38.8175092,
     "longitude": -77.0100014,
     "courtCount": 2,
@@ -1392,8 +1392,8 @@
     "osmIds": [
       "way/1319021279"
     ],
-    "name": "Tennis courts (38.8986, -76.9935)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 9th Street Northeast",
+    "formattedAddress": "9th Street Northeast, Stanton Park, Ward 6, Washington, District of Columbia, 20002, United States",
     "latitude": 38.8985915,
     "longitude": -76.9934894,
     "courtCount": 1,
@@ -1408,8 +1408,8 @@
       "way/1319022155",
       "way/1319022156"
     ],
-    "name": "Tennis courts (38.8703, -76.9637)",
-    "formattedAddress": "Washington, DC",
+    "name": "Randle Highlands Recreation Center Tennis Courts",
+    "formattedAddress": "Pennsylvania Avenue Southeast, Ward 7, Washington, District of Columbia, 20020, United States",
     "latitude": 38.8703055,
     "longitude": -76.9636507,
     "courtCount": 2,
@@ -1423,8 +1423,8 @@
     "osmIds": [
       "way/1321663502"
     ],
-    "name": "Tennis courts (38.9467, -77.0598)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Audubon Terrace Northwest",
+    "formattedAddress": "Audubon Terrace Northwest, Forest Hills, Ward 3, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9467292,
     "longitude": -77.0598124,
     "courtCount": 1,
@@ -1438,8 +1438,8 @@
     "osmIds": [
       "way/1321668201"
     ],
-    "name": "Tennis courts (38.9074, -76.9320)",
-    "formattedAddress": "Washington, DC",
+    "name": "Deanwood Tennis Courts",
+    "formattedAddress": "49th Street Northeast, Deanwood, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.9074018,
     "longitude": -76.9319887,
     "courtCount": 1,
@@ -1453,8 +1453,8 @@
     "osmIds": [
       "way/1323292661"
     ],
-    "name": "Tennis courts (38.9510, -77.0626)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Grant Road Northwest",
+    "formattedAddress": "Grant Road Northwest, Forest Hills, Ward 3, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9510419,
     "longitude": -77.062626,
     "courtCount": 1,
@@ -1470,8 +1470,8 @@
       "way/1435299777",
       "way/1435299778"
     ],
-    "name": "Tennis courts (38.9337, -77.0835)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Embassy Park Drive Northwest",
+    "formattedAddress": "Embassy Park Drive Northwest, Cathedral Heights, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9336868,
     "longitude": -77.0835438,
     "courtCount": 3,
@@ -1485,8 +1485,8 @@
     "osmIds": [
       "way/1334548173"
     ],
-    "name": "Tennis courts (38.9596, -77.0569)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 28th Street Northwest",
+    "formattedAddress": "28th Street Northwest, Chevy Chase, Ward 4, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9596382,
     "longitude": -77.0568605,
     "courtCount": 1,
@@ -1500,8 +1500,8 @@
     "osmIds": [
       "way/1342286780"
     ],
-    "name": "Tennis courts (38.9266, -77.0633)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 32nd Street Northwest",
+    "formattedAddress": "32nd Street Northwest, Woodland-Normanstone, Northwest, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9266241,
     "longitude": -77.0633403,
     "courtCount": 1,
@@ -1518,8 +1518,8 @@
       "way/1343920766",
       "way/1343920767"
     ],
-    "name": "Tennis courts (38.9269, -76.9776)",
-    "formattedAddress": "Washington, DC",
+    "name": "Chuck Brown Park Tennis Courts",
+    "formattedAddress": "Hamlin Street Northeast, Langdon, Northeast, Ward 5, Washington, District of Columbia, 20018, United States",
     "latitude": 38.9268969,
     "longitude": -76.9775964,
     "courtCount": 4,
@@ -1533,8 +1533,8 @@
     "osmIds": [
       "way/1367336494"
     ],
-    "name": "Tennis courts (38.9400, -77.0692)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Springland Lane Northwest",
+    "formattedAddress": "Springland Lane Northwest, Northwest, Cleveland Park, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9399545,
     "longitude": -77.0692471,
     "courtCount": 1,
@@ -1548,8 +1548,8 @@
     "osmIds": [
       "way/1379282112"
     ],
-    "name": "Tennis courts (38.9233, -77.0606)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 30th Street Northwest",
+    "formattedAddress": "30th Street Northwest, Woodland-Normanstone, Ward 3, Washington, District of Columbia, 20008, United States",
     "latitude": 38.9232766,
     "longitude": -77.0606108,
     "courtCount": 1,
@@ -1566,8 +1566,8 @@
       "way/1388569290",
       "way/1388569291"
     ],
-    "name": "Tennis courts (38.9109, -77.0721)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Winfield Lane Northwest",
+    "formattedAddress": "Winfield Lane Northwest, Georgetown, Ward 2, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9109085,
     "longitude": -77.0720643,
     "courtCount": 4,
@@ -1581,8 +1581,8 @@
     "osmIds": [
       "way/1409155298"
     ],
-    "name": "Tennis courts (38.9193, -77.0632)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Observatory Court Northwest",
+    "formattedAddress": "Observatory Court Northwest, Ward 3, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9193243,
     "longitude": -77.0632246,
     "courtCount": 1,
@@ -1599,8 +1599,8 @@
       "way/1412404504",
       "way/1412404505"
     ],
-    "name": "Tennis courts (38.8834, -76.9548)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Ely Place Southeast",
+    "formattedAddress": "Ely Place Southeast, Fort Dupont, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.8833666,
     "longitude": -76.9547523,
     "courtCount": 4,
@@ -1614,8 +1614,8 @@
     "osmIds": [
       "way/1412640813"
     ],
-    "name": "Tennis courts (38.8346, -77.0189)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Tyndall Street Southwest",
+    "formattedAddress": "Tyndall Street Southwest, Ward 8, Washington, District of Columbia, 20332, United States",
     "latitude": 38.8346126,
     "longitude": -77.0189015,
     "courtCount": 1,
@@ -1629,8 +1629,8 @@
     "osmIds": [
       "way/1416534019"
     ],
-    "name": "Tennis courts (38.8800, -76.9292)",
-    "formattedAddress": "Washington, DC",
+    "name": "Benning Park Tennis Courts",
+    "formattedAddress": "Hanna Place Southeast, Marshall Heights, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.8800368,
     "longitude": -76.9292459,
     "courtCount": 1,
@@ -1644,8 +1644,8 @@
     "osmIds": [
       "way/1420062050"
     ],
-    "name": "Tennis courts (38.9112, -77.0611)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Avon Place Northwest",
+    "formattedAddress": "Avon Place Northwest, Georgetown, Ward 2, Washington, District of Columbia, 20007, United States",
     "latitude": 38.911161,
     "longitude": -77.0611089,
     "courtCount": 1,
@@ -1659,8 +1659,8 @@
     "osmIds": [
       "way/1425671326"
     ],
-    "name": "Tennis courts (38.9334, -77.1026)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Millwood Lane Northwest",
+    "formattedAddress": "Millwood Lane Northwest, The Palisades, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9333975,
     "longitude": -77.1025776,
     "courtCount": 1,
@@ -1675,8 +1675,8 @@
       "way/1436207328",
       "way/1436207329"
     ],
-    "name": "Tennis courts (38.9684, -77.0667)",
-    "formattedAddress": "Washington, DC",
+    "name": "Lafayette-Pointer Recreation Center Tennis Courts",
+    "formattedAddress": "Quesada Street Northwest, Chevy Chase, Ward 4, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9683521,
     "longitude": -77.0666667,
     "courtCount": 2,
@@ -1690,8 +1690,8 @@
     "osmIds": [
       "way/1441717021"
     ],
-    "name": "Tennis courts (38.9278, -77.0907)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Garfield Street Northwest",
+    "formattedAddress": "Garfield Street Northwest, Wesley Heights, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9278226,
     "longitude": -77.0907376,
     "courtCount": 1,
@@ -1705,8 +1705,8 @@
     "osmIds": [
       "way/1441756712"
     ],
-    "name": "Tennis courts (38.9243, -77.0916)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Foxhall Crescent Northwest",
+    "formattedAddress": "Foxhall Crescent Northwest, Foxhall Crescent, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9243322,
     "longitude": -77.0916152,
     "courtCount": 1,
@@ -1720,8 +1720,8 @@
     "osmIds": [
       "way/1443273665"
     ],
-    "name": "Tennis courts (38.9116, -77.0647)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Caton Place Northwest",
+    "formattedAddress": "Caton Place Northwest, Georgetown, Ward 2, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9116419,
     "longitude": -77.0647183,
     "courtCount": 1,
@@ -1735,8 +1735,8 @@
     "osmIds": [
       "way/1444727700"
     ],
-    "name": "Tennis courts (38.8961, -77.0371)",
-    "formattedAddress": "Washington, DC",
+    "name": "The White House and President's Park Tennis Courts",
+    "formattedAddress": "South Drive, Ward 2, Washington, District of Columbia, 20500, United States",
     "latitude": 38.8961371,
     "longitude": -77.037133,
     "courtCount": 1,
@@ -1753,8 +1753,8 @@
       "way/1446806153",
       "way/1446806154"
     ],
-    "name": "Tennis courts (38.8981, -76.9244)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Nannie Helen Burroughs Avenue Northeast",
+    "formattedAddress": "Nannie Helen Burroughs Avenue Northeast, Lincoln Heights, Northeast Boundary, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.8980523,
     "longitude": -76.924375,
     "courtCount": 4,
@@ -1770,8 +1770,8 @@
       "way/1447052698",
       "way/1447052699"
     ],
-    "name": "Tennis courts (38.8787, -77.0319)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on I 395",
+    "formattedAddress": "I 395, Ward 6, Washington, District of Columbia, 20228, United States",
     "latitude": 38.8787079,
     "longitude": -77.0318679,
     "courtCount": 3,
@@ -1791,8 +1791,8 @@
       "way/1447052711",
       "way/1447052712"
     ],
-    "name": "Tennis courts (38.8781, -77.0311)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Buckeye Drive Southwest",
+    "formattedAddress": "Buckeye Drive Southwest, Southwest, Ward 6, Washington, District of Columbia, 20228, United States",
     "latitude": 38.8780941,
     "longitude": -77.0311287,
     "courtCount": 7,
@@ -1811,8 +1811,8 @@
       "way/1447052717",
       "way/1447052718"
     ],
-    "name": "Tennis courts (38.8785, -77.0307)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Buckeye Drive Southwest",
+    "formattedAddress": "Buckeye Drive Southwest, Southwest, Ward 6, Washington, District of Columbia, 20228, United States",
     "latitude": 38.878474,
     "longitude": -77.0306801,
     "courtCount": 6,
@@ -1828,8 +1828,8 @@
       "way/1447052715",
       "way/1447052716"
     ],
-    "name": "Tennis courts (38.8790, -77.0307)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Ohio Drive Southwest",
+    "formattedAddress": "Ohio Drive Southwest, Southwest, Ward 6, Washington, District of Columbia, 20228, United States",
     "latitude": 38.8789651,
     "longitude": -77.0306791,
     "courtCount": 3,
@@ -1843,8 +1843,8 @@
     "osmIds": [
       "way/1463969675"
     ],
-    "name": "Tennis courts (38.9116, -77.0250)",
-    "formattedAddress": "Washington, DC",
+    "name": "Carter Godwin Woodson Memorial Park Tennis Courts",
+    "formattedAddress": "Rhode Island Avenue Northwest, Logan Circle/Shaw, Ward 2, Washington, District of Columbia, 20005, United States",
     "latitude": 38.9116235,
     "longitude": -77.0250398,
     "courtCount": 1,
@@ -1858,8 +1858,8 @@
     "osmIds": [
       "way/1467149088"
     ],
-    "name": "Tennis courts (38.9502, -77.0599)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Chesapeake Street Northwest",
+    "formattedAddress": "Chesapeake Street Northwest, Forest Hills, Ward 3, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9502358,
     "longitude": -77.0599165,
     "courtCount": 1,
@@ -1874,8 +1874,8 @@
       "way/1481004411",
       "way/1481004412"
     ],
-    "name": "Tennis courts (38.9500, -77.0654)",
-    "formattedAddress": "Washington, DC",
+    "name": "Forest Hills Park Tennis Courts",
+    "formattedAddress": "Brandywine Street Northwest, Forest Hills, Ward 3, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9500492,
     "longitude": -77.0653726,
     "courtCount": 2,
@@ -1890,8 +1890,8 @@
       "way/1486752039",
       "way/1486752040"
     ],
-    "name": "Tennis courts (38.9385, -77.0716)",
-    "formattedAddress": "Washington, DC",
+    "name": "Hearst Recreation Center Tennis Courts",
+    "formattedAddress": "Idaho Avenue Northwest, Cleveland Park, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9385163,
     "longitude": -77.0716137,
     "courtCount": 2,
@@ -1908,8 +1908,8 @@
       "way/1492284682",
       "way/1492284683"
     ],
-    "name": "Tennis courts (38.8383, -76.9954)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Mississippi Avenue Southeast",
+    "formattedAddress": "Mississippi Avenue Southeast, Congress Heights, Ward 8, Washington, District of Columbia, 20032, United States",
     "latitude": 38.8382624,
     "longitude": -76.9953603,
     "courtCount": 4,
@@ -1924,8 +1924,8 @@
       "way/1492284880",
       "way/1492284881"
     ],
-    "name": "Tennis courts (38.8411, -77.0098)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Westover Avenue Southwest",
+    "formattedAddress": "Westover Avenue Southwest, Ward 8, Washington, District of Columbia, 20332, United States",
     "latitude": 38.8410942,
     "longitude": -77.0098484,
     "courtCount": 2,
@@ -1940,8 +1940,8 @@
       "way/1492285039",
       "way/1492285040"
     ],
-    "name": "Tennis courts (38.8642, -77.0037)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Anacostia Riverwalk Trail",
+    "formattedAddress": "Anacostia Riverwalk Trail, Bridge District, Ward 8, Washington, District of Columbia, 20373, United States",
     "latitude": 38.8642388,
     "longitude": -77.003673,
     "courtCount": 2,
@@ -1958,8 +1958,8 @@
       "way/1492285129",
       "way/1492285130"
     ],
-    "name": "Tennis courts (38.8665, -77.0177)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on 2nd Avenue",
+    "formattedAddress": "2nd Avenue, Southwest, Ward 6, Washington, District of Columbia, 20319, United States",
     "latitude": 38.8665131,
     "longitude": -77.0177384,
     "courtCount": 4,
@@ -1974,8 +1974,8 @@
       "way/1495774295",
       "way/1495774296"
     ],
-    "name": "Tennis courts (38.9530, -77.0674)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Ellicott Street Northwest",
+    "formattedAddress": "Ellicott Street Northwest, Ward 3, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9530337,
     "longitude": -77.0673943,
     "courtCount": 2,
@@ -1989,8 +1989,8 @@
     "osmIds": [
       "way/1504736453"
     ],
-    "name": "Tennis courts (38.9071, -76.9334)",
-    "formattedAddress": "Washington, DC",
+    "name": "Deanwood Tennis Courts",
+    "formattedAddress": "48th Street Northeast, Deanwood, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.9071178,
     "longitude": -76.9334062,
     "courtCount": 1,
@@ -2005,8 +2005,8 @@
       "way/1509247394",
       "way/1509247395"
     ],
-    "name": "Tennis courts (38.9105, -77.0670)",
-    "formattedAddress": "Washington, DC",
+    "name": "Volta Park Tennis Courts",
+    "formattedAddress": "Q Street Northwest, Georgetown, Ward 2, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9105222,
     "longitude": -77.0670446,
     "courtCount": 2,
@@ -2021,8 +2021,8 @@
       "way/1509248318",
       "way/1509248319"
     ],
-    "name": "Tennis courts (38.9133, -77.0616)",
-    "formattedAddress": "Washington, DC",
+    "name": "Montrose Park Tennis Courts",
+    "formattedAddress": "R Street Northwest, Georgetown, Ward 2, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9133136,
     "longitude": -77.0616104,
     "courtCount": 2,
@@ -2037,8 +2037,8 @@
       "way/1509250748",
       "way/1509250749"
     ],
-    "name": "Tennis courts (38.9158, -77.0770)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Ivy Terrace Court Northwest",
+    "formattedAddress": "Ivy Terrace Court Northwest, Hillandale, Ward 2, Washington, District of Columbia, 20057, United States",
     "latitude": 38.9157664,
     "longitude": -77.077011,
     "courtCount": 2,
@@ -2053,8 +2053,8 @@
       "way/1509279475",
       "way/1509279476"
     ],
-    "name": "Tennis courts (38.9095, -77.0854)",
-    "formattedAddress": "Washington, DC",
+    "name": "Hardy Recreation Center Tennis Courts",
+    "formattedAddress": "Q Street Northwest, Foxhall Village, Ward 3, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9095131,
     "longitude": -77.085397,
     "courtCount": 2,
@@ -2070,8 +2070,8 @@
       "way/1509521462",
       "way/1509521463"
     ],
-    "name": "Tennis courts (38.9030, -76.9697)",
-    "formattedAddress": "Washington, DC",
+    "name": "Langston Playground Tennis Courts",
+    "formattedAddress": "26th Street Northeast, Langston, Ward 5, Washington, District of Columbia, 20002, United States",
     "latitude": 38.9029793,
     "longitude": -76.9697096,
     "courtCount": 3,
@@ -2086,8 +2086,8 @@
       "way/1509521693",
       "way/1509521694"
     ],
-    "name": "Tennis courts (38.9142, -76.9714)",
-    "formattedAddress": "Washington, DC",
+    "name": "Arboretum Recreation Center Tennis Courts",
+    "formattedAddress": "T Street Northeast, Arboretum, Ward 5, Washington, District of Columbia, 20018, United States",
     "latitude": 38.9141571,
     "longitude": -76.9713871,
     "courtCount": 2,
@@ -2104,8 +2104,8 @@
       "way/1509522460",
       "way/1509522461"
     ],
-    "name": "Tennis courts (38.9250, -76.9593)",
-    "formattedAddress": "Washington, DC",
+    "name": "Fort Lincoln Recreation Center Tennis Courts",
+    "formattedAddress": "Fort Lincoln Drive Northeast, Fort Lincoln, Ward 5, Washington, District of Columbia, 20018, United States",
     "latitude": 38.9249827,
     "longitude": -76.9593057,
     "courtCount": 4,
@@ -2122,8 +2122,8 @@
       "way/1509522464",
       "way/1509522465"
     ],
-    "name": "Tennis courts (38.9246, -76.9587)",
-    "formattedAddress": "Washington, DC",
+    "name": "Fort Lincoln Recreation Center Tennis Courts",
+    "formattedAddress": "Fort Lincoln Drive Northeast, Fort Lincoln, Ward 5, Washington, District of Columbia, 20018, United States",
     "latitude": 38.9246137,
     "longitude": -76.9587445,
     "courtCount": 4,
@@ -2140,8 +2140,8 @@
       "way/1509522854",
       "way/1509522855"
     ],
-    "name": "Tennis courts (38.9070, -76.9457)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Anacostia Avenue Northeast",
+    "formattedAddress": "Anacostia Avenue Northeast, Mayfair, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.9070034,
     "longitude": -76.9456968,
     "courtCount": 4,
@@ -2157,8 +2157,8 @@
       "way/1509523812",
       "way/1509523813"
     ],
-    "name": "Tennis courts (38.8930, -76.9313)",
-    "formattedAddress": "Washington, DC",
+    "name": "Kelly Miller Recreation Center Tennis Courts",
+    "formattedAddress": "Brooks Street Northeast, Ward 7, Washington, District of Columbia, 20019, United States",
     "latitude": 38.8930072,
     "longitude": -76.9312896,
     "courtCount": 3,
@@ -2173,8 +2173,8 @@
       "way/1512783344",
       "way/1512783345"
     ],
-    "name": "Tennis courts (38.9306, -77.0359)",
-    "formattedAddress": "Washington, DC",
+    "name": "Powell Recreation Center Tennis Courts",
+    "formattedAddress": "Pine Street Northwest, Columbia Heights, Ward 1, Washington, District of Columbia, 20010, United States",
     "latitude": 38.9306082,
     "longitude": -77.0359385,
     "courtCount": 2,
@@ -2189,8 +2189,8 @@
       "way/1512783530",
       "way/1512783531"
     ],
-    "name": "Tennis courts (38.9643, -77.0807)",
-    "formattedAddress": "Washington, DC",
+    "name": "Chevy Chase Dog Park Tennis Courts",
+    "formattedAddress": "Western Avenue Northwest, Friendship Heights, Ward 3, Washington, District of Columbia, 20015, United States",
     "latitude": 38.9643216,
     "longitude": -77.0806979,
     "courtCount": 2,
@@ -2204,8 +2204,8 @@
     "osmIds": [
       "way/1513111531"
     ],
-    "name": "Tennis courts (38.9349, -77.0842)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Westover Place Northwest",
+    "formattedAddress": "Westover Place Northwest, Cathedral Heights, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9349099,
     "longitude": -77.0841798,
     "courtCount": 1,
@@ -2220,8 +2220,8 @@
       "way/1513111532",
       "way/1513111533"
     ],
-    "name": "Tennis courts (38.9344, -77.0839)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Embassy Park Drive Northwest",
+    "formattedAddress": "Embassy Park Drive Northwest, Cathedral Heights, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9344327,
     "longitude": -77.08391,
     "courtCount": 2,
@@ -2235,8 +2235,8 @@
     "osmIds": [
       "way/1516742943"
     ],
-    "name": "Tennis courts (38.9900, -77.0408)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Redwood Terrace Northwest",
+    "formattedAddress": "Redwood Terrace Northwest, North Portal Estates, Ward 4, Washington, District of Columbia, 20012, United States",
     "latitude": 38.9900402,
     "longitude": -77.0407654,
     "courtCount": 1,
@@ -2251,8 +2251,8 @@
       "way/1529743218",
       "way/1529743219"
     ],
-    "name": "Tennis courts (38.8813, -77.0027)",
-    "formattedAddress": "Washington, DC",
+    "name": "Garfield Park Tennis Courts",
+    "formattedAddress": "Southeast Freeway, Ward 6, Washington, District of Columbia, 20590, United States",
     "latitude": 38.8812502,
     "longitude": -77.0027329,
     "courtCount": 2,
@@ -2266,8 +2266,8 @@
     "osmIds": [
       "way/1529747692"
     ],
-    "name": "Tennis courts (38.9337, -77.0939)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Rockwood Parkway Northwest",
+    "formattedAddress": "Rockwood Parkway Northwest, Spring Valley, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9337018,
     "longitude": -77.0938973,
     "courtCount": 1,
@@ -2283,8 +2283,8 @@
       "way/1529748399",
       "way/1529748400"
     ],
-    "name": "Tennis courts (38.9510, -77.0797)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Chesapeake Street Northwest",
+    "formattedAddress": "Chesapeake Street Northwest, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9510408,
     "longitude": -77.0796895,
     "courtCount": 3,
@@ -2299,8 +2299,8 @@
       "way/1529750023",
       "way/1529750024"
     ],
-    "name": "Tennis courts (38.9410, -77.0746)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Wisconsin Avenue Northwest",
+    "formattedAddress": "Wisconsin Avenue Northwest, City Ridge, Ward 3, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9409745,
     "longitude": -77.0745921,
     "courtCount": 2,
@@ -2317,8 +2317,8 @@
       "way/1529750027",
       "way/1529750028"
     ],
-    "name": "Tennis courts (38.9388, -77.0743)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Wisconsin Avenue Northwest",
+    "formattedAddress": "Wisconsin Avenue Northwest, City Ridge, Ward 3, Washington, District of Columbia, 20007, United States",
     "latitude": 38.9387857,
     "longitude": -77.0742678,
     "courtCount": 4,
@@ -2334,8 +2334,8 @@
       "way/1529750634",
       "way/1529750635"
     ],
-    "name": "Tennis courts (38.9346, -77.0762)",
-    "formattedAddress": "Washington, DC",
+    "name": "Newark Community Gardens Tennis Courts",
+    "formattedAddress": "39th Street Northwest, McLean Gardens, Ward 3, Washington, District of Columbia, 20016, United States",
     "latitude": 38.9346425,
     "longitude": -77.0762017,
     "courtCount": 3,
@@ -2351,8 +2351,8 @@
       "way/1529754901",
       "way/1529754902"
     ],
-    "name": "Tennis courts (38.8418, -77.0213)",
-    "formattedAddress": "Washington, DC",
+    "name": "JBAB Youth Center Tennis Courts",
+    "formattedAddress": "Arnold Avenue Southwest, Ward 8, Washington, District of Columbia, 20332, United States",
     "latitude": 38.8418176,
     "longitude": -77.0213293,
     "courtCount": 3,
@@ -2368,8 +2368,8 @@
       "way/1545866787",
       "way/1545866789"
     ],
-    "name": "Tennis courts (38.9534, -77.0385)",
-    "formattedAddress": "Washington, DC",
+    "name": "Tennis courts on Grove 24 Trail",
+    "formattedAddress": "Practice court, Grove 24 Trail, Ward 4, Washington, District of Columbia, 20542, United States",
     "latitude": 38.9534113,
     "longitude": -77.0385288,
     "courtCount": 3,
