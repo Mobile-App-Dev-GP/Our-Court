@@ -49,11 +49,18 @@ class DiscoverFragment : Fragment() {
     private lateinit var placesRepository: PlacesRepository
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
-    private var courtList = mutableListOf<TennisCourtPlace>()
+    private val allCourtList = mutableListOf<TennisCourtPlace>()
+    private val filteredCourtList = mutableListOf<TennisCourtPlace>()
     private lateinit var adapter: CourtAdapter
 
     // Default fallback user location (New York City)
     private var currentLocation: LatLng = LatLng(40.7829, -73.9654)
+
+    private var isFiltersActive = false
+    private var maxDistanceMiles: Double = 25.0
+    private var minRatingFilter: Int = 1
+    private var accessTypesFilter: Set<String> = emptySet()
+    private var openNowOnlyFilter: Boolean = false
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -86,20 +93,26 @@ class DiscoverFragment : Fragment() {
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
 
         var lastClickTime = 0L
-        adapter = CourtAdapter(courtList) { selectedCourt ->
+        adapter = CourtAdapter(filteredCourtList) { selectedCourt ->
             val now = System.currentTimeMillis()
             if (now - lastClickTime > 600L) {
                 lastClickTime = now
-                val detailsFragment = CourtDetailsFragment.newInstance(selectedCourt)
-                parentFragmentManager.beginTransaction()
-                    .replace(R.id.fragment_container, detailsFragment)
-                    .addToBackStack("CourtDetails")
-                    .commit()
+                openCourtDetails(selectedCourt)
             }
         }
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter
+
+        // Listen for filter results from FilterBottomSheetDialogFragment
+        parentFragmentManager.setFragmentResultListener("filter_result", this) { _, bundle ->
+            isFiltersActive = bundle.getBoolean("is_filters_active", false)
+            maxDistanceMiles = bundle.getDouble("max_distance", 25.0)
+            minRatingFilter = bundle.getInt("min_rating", 1)
+            accessTypesFilter = bundle.getStringArrayList("access_types")?.toSet() ?: emptySet()
+            openNowOnlyFilter = bundle.getBoolean("open_now", false)
+            applyFiltersAndRefresh()
+        }
 
         // Setup US Restricted Autocomplete Suggestions Dropdown
         val autocompleteAdapter = ArrayAdapter<String>(
@@ -166,11 +179,53 @@ class DiscoverFragment : Fragment() {
 
         val btnFilter = view.findViewById<View>(R.id.btn_filter)
         btnFilter.setOnClickListener {
-            val sheet = FilterBottomSheetDialogFragment()
+            val sheet = FilterBottomSheetDialogFragment().apply {
+                arguments = Bundle().apply {
+                    putBoolean("is_filters_active", isFiltersActive)
+                    putDouble("max_distance", maxDistanceMiles)
+                    putInt("min_rating", minRatingFilter)
+                    putBoolean("open_now", openNowOnlyFilter)
+                    putStringArrayList("access_types", ArrayList(accessTypesFilter))
+                }
+            }
             sheet.show(parentFragmentManager, "FilterBottomSheet")
         }
 
         return view
+    }
+
+    private fun openCourtDetails(court: TennisCourtPlace) {
+        val detailsFragment = CourtDetailsFragment.newInstance(court)
+        parentFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, detailsFragment)
+            .addToBackStack("CourtDetails")
+            .commit()
+    }
+
+    private fun applyFiltersAndRefresh() {
+        filteredCourtList.clear()
+        if (!isFiltersActive) {
+            filteredCourtList.addAll(allCourtList)
+        } else {
+            for (court in allCourtList) {
+                val matchesDistance = court.distanceMiles == null || court.distanceMiles <= maxDistanceMiles
+                val matchesRating = court.rating == null || court.rating >= minRatingFilter.toDouble()
+                // Open Now filter: Treat missing values as unknown. OPERATIONAL business status is NOT proof that court is open.
+                val matchesOpenNow = !openNowOnlyFilter || (court.isOpen == true)
+
+                val matchesAccess = accessTypesFilter.isEmpty() || accessTypesFilter.any { chipText ->
+                    court.types.any { it.contains(chipText, ignoreCase = true) } ||
+                            (court.primaryType?.contains(chipText, ignoreCase = true) == true)
+                }
+
+                if (matchesDistance && matchesRating && matchesOpenNow && matchesAccess) {
+                    filteredCourtList.add(court)
+                }
+            }
+        }
+
+        adapter.notifyDataSetChanged()
+        updateState()
     }
 
     private fun fetchUSLocationPredictions(query: String, adapter: ArrayAdapter<String>) {
@@ -407,20 +462,19 @@ class DiscoverFragment : Fragment() {
         lifecycleScope.launch {
             val result = placesRepository.getNearbyTennisCourts(location)
             result.onSuccess { courts ->
-                courtList.clear()
-                courtList.addAll(courts)
-                adapter.notifyDataSetChanged()
-                updateState()
+                allCourtList.clear()
+                allCourtList.addAll(courts)
+                applyFiltersAndRefresh()
             }.onFailure {
-                updateState()
+                applyFiltersAndRefresh()
             }
         }
     }
 
     private fun updateState() {
-        val count = courtList.size
+        val count = filteredCourtList.size
         tvCourtsSub.text = "$count courts · Sorted by distance"
-        if (courtList.isEmpty()) {
+        if (filteredCourtList.isEmpty()) {
             recyclerView.visibility = View.GONE
             layoutEmptyState.visibility = View.VISIBLE
         } else {
