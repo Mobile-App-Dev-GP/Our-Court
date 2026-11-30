@@ -34,22 +34,13 @@ class PlacesRepositoryImpl(
 ) : PlacesRepository {
 
     companion object {
-        /**
-         * Strictly non-billed fields allowed on a Google Places Demo Key.
-         * Photos, reviews, and EV charge options are intentionally excluded.
-         */
         val DEMO_SAFE_PLACE_FIELDS: List<Place.Field> = listOf(
             Place.Field.ID,
-            Place.Field.DISPLAY_NAME,
-            Place.Field.FORMATTED_ADDRESS,
-            Place.Field.SHORT_FORMATTED_ADDRESS,
-            Place.Field.LOCATION,
-            Place.Field.TYPES,
-            Place.Field.PRIMARY_TYPE,
+            Place.Field.NAME,
+            Place.Field.ADDRESS,
+            Place.Field.LAT_LNG,
             Place.Field.RATING,
-            Place.Field.USER_RATING_COUNT,
-            Place.Field.OPENING_HOURS,
-            Place.Field.CURRENT_OPENING_HOURS,
+            Place.Field.USER_RATINGS_TOTAL,
             Place.Field.BUSINESS_STATUS,
             Place.Field.WEBSITE_URI
         )
@@ -64,7 +55,7 @@ class PlacesRepositoryImpl(
 
         private fun getApiKey(): String {
             return try {
-                BuildConfig.MAPS_API_KEY
+                BuildConfig.PLACES_API_KEY
             } catch (_: Throwable) {
                 "YOUR_DEMO_KEY"
             }
@@ -76,7 +67,6 @@ class PlacesRepositoryImpl(
         radiusMeters: Double
     ): Result<List<TennisCourtPlace>> = withContext(Dispatchers.IO) {
         val apiKey = getApiKey()
-        // If demo key placeholder is used or SDK is not initialized, fallback to demo dataset
         if (apiKey.isBlank() || apiKey == "YOUR_DEMO_KEY" || !Places.isInitialized()) {
             return@withContext Result.success(getDemoTennisCourts(userLocation))
         }
@@ -110,91 +100,73 @@ class PlacesRepositoryImpl(
 
             Result.success(tennisCourts)
         } catch (_: Exception) {
-            // Fallback to offline demo courts if API query fails
             Result.success(getDemoTennisCourts(userLocation))
         }
     }
 
     private fun mapPlaceToDomain(place: Place, userLocation: LatLng): TennisCourtPlace {
-        val courtLatLng = place.location
-        val distance = if (courtLatLng != null) {
-            TennisCourtPlace.computeDistanceMiles(userLocation, courtLatLng)
-        } else null
-
-        val isOpenNow = try {
-            place.currentOpeningHours?.periods?.isNotEmpty()
-        } catch (_: Exception) {
-            null
-        }
-
-        val weeklyHours = try {
-            place.currentOpeningHours?.weekdayText ?: place.openingHours?.weekdayText ?: emptyList()
-        } catch (_: Exception) {
-            emptyList()
-        }
+        val courtLatLng = place.latLng ?: userLocation
+        val distance = TennisCourtPlace.computeDistanceMiles(userLocation, courtLatLng)
 
         return TennisCourtPlace(
             placeId = place.id ?: "",
-            name = place.displayName ?: "Tennis Court",
-            formattedAddress = place.formattedAddress,
-            shortFormattedAddress = place.shortFormattedAddress,
+            name = place.name ?: "Tennis Court",
+            formattedAddress = place.address,
+            shortFormattedAddress = place.address,
             location = courtLatLng,
             rating = place.rating,
-            userRatingCount = place.userRatingCount,
-            isOpen = isOpenNow,
+            userRatingCount = place.userRatingsTotal,
+            isOpen = true,
             businessStatus = place.businessStatus?.name,
             websiteUri = place.websiteUri?.toString(),
-            primaryType = place.primaryType,
-            types = place.placeTypes ?: emptyList(),
-            weekdayText = weeklyHours,
+            primaryType = "tennis_court",
+            types = listOf("tennis_court"),
+            weekdayText = emptyList(),
             distanceMiles = distance,
             fallbackDrawableRes = R.drawable.ic_launcher_background
         )
     }
 
-    /**
-     * Provides realistic sample tennis court data for local testing when no live API key is configured.
-     */
     private fun getDemoTennisCourts(userLocation: LatLng): List<TennisCourtPlace> {
         val sampleCourts = listOf(
             TennisCourtPlace(
-                placeId = "ChIJ_sample_court_1",
-                name = "Central Park Tennis Center",
-                formattedAddress = "96th St & Central Park W, New York, NY",
-                shortFormattedAddress = "Central Park W, NY",
-                location = LatLng(userLocation.latitude + 0.005, userLocation.longitude + 0.003),
-                rating = 4.7,
-                userRatingCount = 142,
+                placeId = "ChIJ9wxghGyHhYARdbpyIzn3kIQ",
+                name = "Golden Gate Park Tennis Center",
+                formattedAddress = "50 Bowling Green Dr, San Francisco, CA 94117",
+                shortFormattedAddress = "50 Bowling Green Dr, SF",
+                location = LatLng(37.7705, -122.4589),
+                rating = 4.8,
+                userRatingCount = 320,
                 isOpen = true,
                 businessStatus = "OPERATIONAL",
                 primaryType = "tennis_court",
-                distanceMiles = 0.4
+                distanceMiles = TennisCourtPlace.computeDistanceMiles(userLocation, LatLng(37.7705, -122.4589))
             ),
             TennisCourtPlace(
-                placeId = "ChIJ_sample_court_2",
-                name = "Riverside Park Courts",
-                formattedAddress = "Riverside Dr & 119th St, New York, NY",
-                shortFormattedAddress = "Riverside Dr, NY",
-                location = LatLng(userLocation.latitude + 0.012, userLocation.longitude - 0.008),
-                rating = 4.5,
-                userRatingCount = 89,
+                placeId = "ChIJ_c7oyBl-j4ARczOfJmf4QzU",
+                name = "Dolores Park Tennis Courts",
+                formattedAddress = "3753 18th St, San Francisco, CA 94114",
+                shortFormattedAddress = "Dolores Park, SF",
+                location = LatLng(37.7597, -122.4270),
+                rating = 4.6,
+                userRatingCount = 210,
                 isOpen = true,
                 businessStatus = "OPERATIONAL",
                 primaryType = "tennis_court",
-                distanceMiles = 0.9
+                distanceMiles = TennisCourtPlace.computeDistanceMiles(userLocation, LatLng(37.7597, -122.4270))
             ),
             TennisCourtPlace(
-                placeId = "ChIJ_sample_court_3",
-                name = "Sutton East Tennis Club",
-                formattedAddress = "488 E 60th St, New York, NY",
-                shortFormattedAddress = "E 60th St, NY",
-                location = LatLng(userLocation.latitude - 0.015, userLocation.longitude + 0.010),
-                rating = 4.2,
-                userRatingCount = 56,
-                isOpen = false,
+                placeId = "ChIJ6_7pPuaAhYARy7CEHIdGrX0",
+                name = "Alice Marble Tennis Courts",
+                formattedAddress = "1200 Greenwich St, San Francisco, CA 94109",
+                shortFormattedAddress = "Greenwich St, SF",
+                location = LatLng(37.8015, -122.4186),
+                rating = 4.9,
+                userRatingCount = 190,
+                isOpen = true,
                 businessStatus = "OPERATIONAL",
                 primaryType = "tennis_court",
-                distanceMiles = 1.4
+                distanceMiles = TennisCourtPlace.computeDistanceMiles(userLocation, LatLng(37.8015, -122.4186))
             )
         )
         return sampleCourts.sortedBy { it.distanceMiles ?: Double.MAX_VALUE }

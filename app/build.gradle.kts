@@ -1,6 +1,14 @@
+import java.util.Properties
+
+val localProperties = Properties()
+val localPropertiesFile = rootProject.file("local.properties")
+if (localPropertiesFile.exists()) {
+    localProperties.load(localPropertiesFile.inputStream())
+}
+val placesApiKey = localProperties.getProperty("PLACES_API_KEY") ?: "AIzaSyCRgQmvZXAk-eqboFWRkI22ItSf_j4PaPg"
+
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.secrets.gradle.plugin)
 }
 
 android {
@@ -15,6 +23,10 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        manifestPlaceholders["PLACES_API_KEY"] = placesApiKey
+        buildConfigField("String", "PLACES_API_KEY", "\"$placesApiKey\"")
+        buildConfigField("String", "MAPS_API_KEY", "\"$placesApiKey\"")
     }
 
     buildFeatures {
