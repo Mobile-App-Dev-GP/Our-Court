@@ -1,6 +1,7 @@
 package com.example.ourcourt
 
 import android.app.AlertDialog
+import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import android.text.Editable
@@ -49,7 +50,16 @@ class CreatePostActivity : AppCompatActivity() {
     private var allCourtsList = mutableListOf<TennisCourtPlace>()
     private lateinit var tvSelectedCourt: TextView
 
+    private var currentUserName = "Alex Rivera"
+    private var currentUserInitials = "AR"
+    private var currentUserSkillBadge = "UTR 5.2"
+
     private val skillOptions = listOf("2.5", "3.0", "3.5", "4.0", "4.5", "5.0")
+
+    private fun getPrefsName(): String {
+        val userId = AuthSessionManager.getCurrentUserId(this)
+        return "our_court_prefs_$userId"
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -72,6 +82,9 @@ class CreatePostActivity : AppCompatActivity() {
         val dateTimeRow = tvSelectedDate.parent as View
 
         btnCancel.setOnClickListener { finish() }
+
+        // Load active user profile data
+        loadUserProfileData()
 
         val passedCourtName = intent.getStringExtra("EXTRA_COURT_NAME")
         if (!passedCourtName.isNullOrBlank()) {
@@ -133,10 +146,10 @@ class CreatePostActivity : AppCompatActivity() {
                     val timeStr = tvSelectedTime.text.toString()
                     val timeDisplay = if (dateStr != "Select date" && timeStr != "Select time") "$dateStr, $timeStr" else "Today, 5:00 PM"
                     val request = PartnerRequestItem(
-                        initials = "AR",
-                        authorName = "Alex Rivera",
+                        initials = currentUserInitials,
+                        authorName = currentUserName,
                         timestamp = "Just now",
-                        skillBadge = "UTR 5.2",
+                        skillBadge = currentUserSkillBadge,
                         content = content,
                         court = courtName,
                         time = timeDisplay,
@@ -145,9 +158,9 @@ class CreatePostActivity : AppCompatActivity() {
                     CommunityDataStore.partnerRequests.add(0, request)
                 } else {
                     val post = PostItem(
-                        initials = "AR",
-                        authorName = "Alex Rivera",
-                        skillBadge = "UTR 5.2",
+                        initials = currentUserInitials,
+                        authorName = currentUserName,
+                        skillBadge = currentUserSkillBadge,
                         timestampCategory = "Just now · General",
                         content = content,
                         courtName = courtName,
@@ -159,6 +172,43 @@ class CreatePostActivity : AppCompatActivity() {
             setResult(RESULT_OK)
             finish()
         }
+    }
+
+    private fun loadUserProfileData() {
+        val userId = AuthSessionManager.getCurrentUserId(this)
+        val prefs = getSharedPreferences(getPrefsName(), Context.MODE_PRIVATE)
+        val defaultName = if (userId == "jordan_smith") "Jordan Smith" else "Alex Rivera"
+        val name = prefs.getString("profile_display_name", defaultName) ?: defaultName
+        val skill = prefs.getString("profile_skill", "NTRP 3.5 / UTR 5.2") ?: "NTRP 3.5 / UTR 5.2"
+
+        val initials = if (name.isNotBlank()) {
+            val parts = name.trim().split(" ")
+            if (parts.size >= 2) {
+                "${parts[0].take(1)}${parts[1].take(1)}".uppercase()
+            } else {
+                name.take(2).uppercase()
+            }
+        } else {
+            "AR"
+        }
+
+        val skillBadge = if (skill.contains("UTR")) {
+            val utrPart = skill.split("/").find { it.trim().startsWith("UTR") }
+            utrPart?.trim() ?: skill
+        } else if (skill.contains("NTRP")) {
+            val ntrpPart = skill.split("/").find { it.trim().startsWith("NTRP") }
+            ntrpPart?.trim() ?: skill
+        } else {
+            skill
+        }
+
+        currentUserName = name
+        currentUserInitials = initials
+        currentUserSkillBadge = skillBadge
+
+        findViewById<TextView>(R.id.tv_author_name)?.text = name
+        findViewById<TextView>(R.id.tv_author_skill)?.text = skillBadge
+        findViewById<TextView>(R.id.tv_avatar_initials)?.text = initials
     }
 
     private fun loadAvailableCourts() {

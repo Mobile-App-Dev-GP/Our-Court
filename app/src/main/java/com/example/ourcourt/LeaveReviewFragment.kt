@@ -1,5 +1,6 @@
 package com.example.ourcourt
 
+import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -89,8 +90,13 @@ class LeaveReviewFragment : Fragment() {
             val reviewText = etReviewText.text.toString().trim()
             val courtId = courtItem?.id ?: "default_court"
 
+            val userId = AuthSessionManager.getCurrentUserId(requireContext())
+            val prefs = requireContext().getSharedPreferences("our_court_prefs_$userId", Context.MODE_PRIVATE)
+            val defaultName = if (userId == "jordan_smith") "Jordan Smith" else "Alex Rivera"
+            val authorName = prefs.getString("profile_display_name", defaultName) ?: defaultName
+
             // Save review using team's shared review storage (ReviewDataStore)
-            ReviewDataStore.addReview(courtId, selectedRating, reviewText)
+            ReviewDataStore.addReview(courtId, selectedRating, reviewText, authorName)
 
             Toast.makeText(requireContext(), "Review submitted successfully!", Toast.LENGTH_SHORT).show()
 

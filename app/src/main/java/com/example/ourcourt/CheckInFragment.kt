@@ -85,8 +85,10 @@ class CheckInFragment : Fragment() {
             val rb = view.findViewById<RadioButton>(selectedRadioButtonId)
             val playReason = rb?.text?.toString() ?: "Looking for Partner"
 
-            val prefs = requireContext().getSharedPreferences("our_court_prefs", Context.MODE_PRIVATE)
-            val userName = prefs.getString("profile_display_name", "Alex Rivera") ?: "Alex Rivera"
+            val userId = AuthSessionManager.getCurrentUserId(requireContext())
+            val prefs = requireContext().getSharedPreferences("our_court_prefs_$userId", Context.MODE_PRIVATE)
+            val defaultName = if (userId == "jordan_smith") "Jordan Smith" else "Alex Rivera"
+            val userName = prefs.getString("profile_display_name", defaultName) ?: defaultName
             val userSkill = prefs.getString("profile_skill", "NTRP 3.5 / UTR 5.2") ?: "UTR 5.2"
             val initials = if (userName.isNotEmpty()) {
                 val parts = userName.trim().split(" ")

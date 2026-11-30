@@ -91,14 +91,15 @@ object ReviewDataStore {
         return reviewsMap[courtId] ?: emptyList()
     }
 
-    fun addReview(courtId: String, rating: Int, reviewText: String): CourtReview {
+    fun addReview(courtId: String, rating: Int, reviewText: String, authorName: String = "Alex Rivera"): CourtReview {
         cachedContext?.let { init(it) }
         val review = CourtReview(
             reviewId = System.currentTimeMillis().toString(),
             courtId = courtId,
             rating = rating,
             reviewText = reviewText,
-            timestamp = System.currentTimeMillis()
+            timestamp = System.currentTimeMillis(),
+            authorName = authorName
         )
         val list = reviewsMap.getOrPut(courtId) { mutableListOf() }
         list.add(0, review)
