@@ -1,26 +1,40 @@
 package com.example.ourcourt
 
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 
 class ProfileFragment : Fragment() {
 
     private lateinit var tvHitCount: TextView
     private lateinit var cardHitList: MaterialCardView
-    private lateinit var btnPublic: TextView
-    private lateinit var btnPrivate: TextView
-    private lateinit var layoutHitVisibility: View
-    private lateinit var dividerHitPreview: View
-    private lateinit var layoutHitPreview: View
-    private lateinit var tvPreviewCourtName: TextView
+    private lateinit var tvProfileName: TextView
+    private lateinit var tvAvatarInitials: TextView
+    private lateinit var tvUtrBadge: TextView
+    private lateinit var tvNtrpBadge: TextView
+    private lateinit var tvLocationJoin: TextView
+    private lateinit var tvProfileBio: TextView
+    private lateinit var layoutSignedOut: View
+    private lateinit var btnSignIn: MaterialButton
+
+    private lateinit var viewAvatarBg: View
+    private lateinit var layoutIdentityInfo: View
+    private lateinit var btnEditProfile: MaterialButton
+    private lateinit var cardSavedCourts: View
+    private lateinit var cardCourtHistory: View
+
+    private fun getPrefsName(): String {
+        val userId = AuthSessionManager.getCurrentUserId(requireContext())
+        return "our_court_prefs_$userId"
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -30,18 +44,26 @@ class ProfileFragment : Fragment() {
         val view = inflater.inflate(R.layout.fragment_profile, container, false)
         tvHitCount = view.findViewById(R.id.tv_hit_count)
         cardHitList = view.findViewById(R.id.card_hit_list)
-        btnPublic = view.findViewById(R.id.btn_visibility_public)
-        btnPrivate = view.findViewById(R.id.btn_visibility_private)
-        layoutHitVisibility = view.findViewById(R.id.layout_hit_visibility)
-        dividerHitPreview = view.findViewById(R.id.divider_hit_preview)
-        layoutHitPreview = view.findViewById(R.id.layout_hit_preview)
-        tvPreviewCourtName = view.findViewById(R.id.tv_preview_court_name)
+
+        tvProfileName = view.findViewById(R.id.tv_profile_name)
+        tvAvatarInitials = view.findViewById(R.id.tv_avatar_initials)
+        tvUtrBadge = view.findViewById(R.id.tv_utr_badge)
+        tvNtrpBadge = view.findViewById(R.id.tv_ntrp_badge)
+        tvLocationJoin = view.findViewById(R.id.tv_location_join)
+        tvProfileBio = view.findViewById(R.id.tv_profile_bio)
+        layoutSignedOut = view.findViewById(R.id.layout_signed_out)
+        btnSignIn = view.findViewById(R.id.btn_sign_in)
+
+        viewAvatarBg = view.findViewById(R.id.view_avatar_bg)
+        layoutIdentityInfo = view.findViewById(R.id.layout_identity_info)
+        btnEditProfile = view.findViewById(R.id.btn_edit_profile)
+        cardSavedCourts = view.findViewById(R.id.card_saved_courts)
+        cardCourtHistory = view.findViewById(R.id.card_court_history)
 
         cardHitList.setOnClickListener {
             (activity as? MainActivity)?.openHitList()
         }
 
-        val cardSavedCourts = view.findViewById<View>(R.id.card_saved_courts)
         cardSavedCourts?.setOnClickListener {
             parentFragmentManager.beginTransaction()
                 .replace(R.id.fragment_container, SavedCourtsFragment())
@@ -49,48 +71,124 @@ class ProfileFragment : Fragment() {
                 .commit()
         }
 
-        // Prevent visibility toggle clicks from opening Hit List
-        layoutHitVisibility.setOnClickListener { }
-        layoutHitVisibility.isClickable = true
-        layoutHitVisibility.isFocusable = true
-
-        btnPublic.setOnClickListener {
-            HitListDataStore.updateDefaultVisibility(true)
-            updateVisibilityUI(true)
+        btnSignIn.setOnClickListener {
+            showAccountSelectorDialog()
         }
 
-        btnPrivate.setOnClickListener {
-            HitListDataStore.updateDefaultVisibility(false)
-            updateVisibilityUI(false)
-        }
-
-        updateHitListCount()
-        updateSavedCourtsCount()
-        updateVisibilityUI(HitListDataStore.isPublicDefault)
+        updateAuthUi()
 
         return view
     }
 
     override fun onResume() {
         super.onResume()
-        updateHitListCount()
-        updateSavedCourtsCount()
-        updateVisibilityUI(HitListDataStore.isPublicDefault)
+        updateAuthUi()
+    }
+
+    private fun showAccountSelectorDialog() {
+        val accounts = arrayOf(
+            "Alex Rivera (alex.rivera@example.com)",
+            "Jordan Smith (jordan.smith@example.com)",
+            "Custom / New Account..."
+        )
+        AlertDialog.Builder(requireContext())
+            .setTitle("Sign In (Firebase Auth Not Configured)")
+            .setMessage("Select an account to sign in with (Demo Multi-Account Mode):")
+            .setItems(accounts) { _, which ->
+                when (which) {
+                    0 -> {
+                        AuthSessionManager.setCurrentUserId(requireContext(), "alex_rivera")
+                        AuthSessionManager.setLoggedIn(requireContext(), true)
+                        updateAuthUi()
+                    }
+                    1 -> {
+                        AuthSessionManager.setCurrentUserId(requireContext(), "jordan_smith")
+                        AuthSessionManager.setLoggedIn(requireContext(), true)
+                        updateAuthUi()
+                    }
+                    2 -> {
+                        val customId = "user_" + System.currentTimeMillis()
+                        AuthSessionManager.setCurrentUserId(requireContext(), customId)
+                        AuthSessionManager.setLoggedIn(requireContext(), true)
+                        updateAuthUi()
+                    }
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun updateAuthUi() {
+        val isLoggedIn = AuthSessionManager.isLoggedIn(requireContext())
+        if (isLoggedIn) {
+            layoutSignedOut.visibility = View.GONE
+            viewAvatarBg.visibility = View.VISIBLE
+            tvAvatarInitials.visibility = View.VISIBLE
+            layoutIdentityInfo.visibility = View.VISIBLE
+            btnEditProfile.visibility = View.VISIBLE
+            cardHitList.visibility = View.VISIBLE
+            cardSavedCourts.visibility = View.VISIBLE
+            cardCourtHistory.visibility = View.VISIBLE
+
+            updateHitListCount()
+            updateSavedCourtsCount()
+            loadProfileData()
+        } else {
+            layoutSignedOut.visibility = View.VISIBLE
+            viewAvatarBg.visibility = View.GONE
+            tvAvatarInitials.visibility = View.GONE
+            layoutIdentityInfo.visibility = View.GONE
+            btnEditProfile.visibility = View.GONE
+            cardHitList.visibility = View.GONE
+            cardSavedCourts.visibility = View.GONE
+            cardCourtHistory.visibility = View.GONE
+        }
+    }
+
+    private fun loadProfileData() {
+        val prefs = requireContext().getSharedPreferences(getPrefsName(), Context.MODE_PRIVATE)
+        val defaultName = if (AuthSessionManager.getCurrentUserId(requireContext()) == "jordan_smith") "Jordan Smith" else "Alex Rivera"
+        val name = prefs.getString("profile_display_name", defaultName) ?: defaultName
+        val skill = prefs.getString("profile_skill", "NTRP 3.5 / UTR 5.2") ?: "NTRP 3.5 / UTR 5.2"
+        val court = prefs.getString("profile_court", "Dolores Park Courts") ?: "Dolores Park Courts"
+        val bio = prefs.getString("profile_bio", "") ?: ""
+
+        tvProfileName.text = name
+        tvLocationJoin.text = "$court · Joined May 2026"
+
+        if (bio.isNotBlank()) {
+            tvProfileBio.visibility = View.VISIBLE
+            tvProfileBio.text = bio
+        } else {
+            tvProfileBio.visibility = View.GONE
+        }
+
+        if (skill.contains("UTR") || skill.contains("NTRP")) {
+            val parts = skill.split("/")
+            for (p in parts) {
+                val trimmed = p.trim()
+                if (trimmed.startsWith("UTR")) tvUtrBadge.text = trimmed
+                if (trimmed.startsWith("NTRP")) tvNtrpBadge.text = trimmed
+            }
+        } else {
+            tvUtrBadge.text = skill
+            tvNtrpBadge.text = court
+        }
+
+        if (name.isNotEmpty()) {
+            val parts = name.trim().split(" ")
+            val initials = if (parts.size >= 2) {
+                "${parts[0].take(1)}${parts[1].take(1)}".uppercase()
+            } else {
+                name.take(2).uppercase()
+            }
+            tvAvatarInitials.text = initials
+        }
     }
 
     private fun updateHitListCount() {
-        val visited = HitListDataStore.getVisitedCourts()
-        val count = visited.size
+        val count = HitListDataStore.getUniqueCount()
         tvHitCount.text = if (count == 1) "1 court" else "$count courts"
-
-        if (visited.isNotEmpty()) {
-            dividerHitPreview.visibility = View.VISIBLE
-            layoutHitPreview.visibility = View.VISIBLE
-            tvPreviewCourtName.text = visited.first().courtName
-        } else {
-            dividerHitPreview.visibility = View.GONE
-            layoutHitPreview.visibility = View.GONE
-        }
     }
 
     private fun updateSavedCourtsCount() {
@@ -106,26 +204,6 @@ class ProfileFragment : Fragment() {
             tvSavedEmpty?.text = "$count ${if (count == 1) "bookmarked court" else "bookmarked courts"} saved"
         } else {
             tvSavedEmpty?.text = "No saved courts yet."
-        }
-    }
-
-    private fun updateVisibilityUI(isPublic: Boolean) {
-        if (isPublic) {
-            btnPublic.setBackgroundResource(R.drawable.bg_segment_selected)
-            btnPublic.setTextColor(Color.parseColor("#272727"))
-            btnPublic.setTypeface(null, android.graphics.Typeface.BOLD)
-
-            btnPrivate.setBackgroundResource(android.R.color.transparent)
-            btnPrivate.setTextColor(Color.parseColor("#686868"))
-            btnPrivate.setTypeface(null, android.graphics.Typeface.NORMAL)
-        } else {
-            btnPrivate.setBackgroundResource(R.drawable.bg_segment_selected)
-            btnPrivate.setTextColor(Color.parseColor("#272727"))
-            btnPrivate.setTypeface(null, android.graphics.Typeface.BOLD)
-
-            btnPublic.setBackgroundResource(android.R.color.transparent)
-            btnPublic.setTextColor(Color.parseColor("#686868"))
-            btnPublic.setTypeface(null, android.graphics.Typeface.NORMAL)
         }
     }
 

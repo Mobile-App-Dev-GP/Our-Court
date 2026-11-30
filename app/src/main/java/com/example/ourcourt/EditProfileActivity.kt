@@ -30,6 +30,11 @@ class EditProfileActivity : AppCompatActivity() {
         }
     }
 
+    private fun getPrefsName(): String {
+        val userId = AuthSessionManager.getCurrentUserId(this)
+        return "our_court_prefs_$userId"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_edit_profile)
@@ -97,9 +102,11 @@ class EditProfileActivity : AppCompatActivity() {
     }
 
     private fun loadProfileData() {
-        val prefs = getSharedPreferences("our_court_prefs", Context.MODE_PRIVATE)
-        val name = prefs.getString("profile_display_name", "Alex Rivera") ?: "Alex Rivera"
-        val email = prefs.getString("account_email", "alex.rivera@example.com") ?: "alex.rivera@example.com"
+        val prefs = getSharedPreferences(getPrefsName(), Context.MODE_PRIVATE)
+        val defaultName = if (AuthSessionManager.getCurrentUserId(this) == "jordan_smith") "Jordan Smith" else "Alex Rivera"
+        val defaultEmail = if (AuthSessionManager.getCurrentUserId(this) == "jordan_smith") "jordan.smith@example.com" else "alex.rivera@example.com"
+        val name = prefs.getString("profile_display_name", defaultName) ?: defaultName
+        val email = prefs.getString("account_email", defaultEmail) ?: defaultEmail
         val skill = prefs.getString("profile_skill", "NTRP 3.5 / UTR 5.2") ?: "NTRP 3.5 / UTR 5.2"
         val court = prefs.getString("profile_court", "Dolores Park Courts") ?: "Dolores Park Courts"
         val bio = prefs.getString("profile_bio", "") ?: ""
@@ -110,7 +117,6 @@ class EditProfileActivity : AppCompatActivity() {
         tvSelectedCourt.text = court
         etBio.setText(bio)
 
-        // Set initials
         if (name.isNotEmpty()) {
             val parts = name.trim().split(" ")
             val initials = if (parts.size >= 2) {
@@ -134,7 +140,7 @@ class EditProfileActivity : AppCompatActivity() {
         val court = tvSelectedCourt.text.toString()
         val bio = etBio.text.toString()
 
-        val prefs = getSharedPreferences("our_court_prefs", Context.MODE_PRIVATE)
+        val prefs = getSharedPreferences(getPrefsName(), Context.MODE_PRIVATE)
         prefs.edit()
             .putString("profile_display_name", name)
             .putString("profile_skill", skill)

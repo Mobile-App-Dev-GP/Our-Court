@@ -19,6 +19,7 @@ class MainActivity : AppCompatActivity() {
 
         HitListDataStore.init(this)
         CommunityDataStore.init(this)
+        ReviewDataStore.init(this)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

@@ -193,6 +193,7 @@ class SettingsFragment : Fragment() {
             .setTitle("Log Out")
             .setMessage("Are you sure you want to log out?")
             .setPositiveButton("Log Out") { _, _ ->
+                AuthSessionManager.setLoggedIn(requireContext(), false)
                 Toast.makeText(requireContext(), "Logged out successfully", Toast.LENGTH_SHORT).show()
                 requireActivity().supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
                 requireActivity().supportFragmentManager.beginTransaction()
@@ -208,6 +209,7 @@ class SettingsFragment : Fragment() {
             .setTitle("Delete Account")
             .setMessage("This action is permanent and will delete all your account data, posts, and history. Are you sure you want to delete your account?")
             .setPositiveButton("Delete") { _, _ ->
+                AuthSessionManager.setLoggedIn(requireContext(), false)
                 Toast.makeText(requireContext(), "Account deleted successfully", Toast.LENGTH_SHORT).show()
                 requireActivity().supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
                 requireActivity().supportFragmentManager.beginTransaction()
