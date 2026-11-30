@@ -18,6 +18,9 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         SavedCourtsManager.cleanResetStaleData(this)
+        HitListDataStore.init(this)
+        CommunityDataStore.init(this)
+        ReviewDataStore.init(this)
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())

@@ -36,6 +36,7 @@ class CourtDetailsFragment : Fragment() {
     private lateinit var containerSignups: LinearLayout
     private lateinit var tvSignupSubtitle: TextView
     private lateinit var tvEmptySignups: TextView
+    private lateinit var tvRating: TextView
 
     companion object {
         private const val ARG_PLACE_ID = "arg_place_id"
@@ -88,11 +89,13 @@ class CourtDetailsFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_court_details, container, false)
 
+        ReviewDataStore.init(requireContext())
+
         // Bind Views
         val btnBack = view.findViewById<View>(R.id.btn_back)
         val btnShare = view.findViewById<View>(R.id.btn_share)
         val tvCourtTitle = view.findViewById<TextView>(R.id.tv_court_title)
-        val tvRating = view.findViewById<TextView>(R.id.tv_court_rating)
+        tvRating = view.findViewById(R.id.tv_court_rating)
         val tvAddressDistance = view.findViewById<TextView>(R.id.tv_court_address_distance)
         val tvHoursStatus = view.findViewById<TextView>(R.id.tv_court_hours_status)
         val tvBadgeSurface = view.findViewById<TextView>(R.id.tv_badge_surface)
@@ -107,7 +110,7 @@ class CourtDetailsFragment : Fragment() {
 
         // Set Text Data
         tvCourtTitle.text = courtName
-        tvRating.text = ratingStr
+        updateCourtRatingDisplay()
         
         val displayLoc = if (shortAddress.isNotBlank()) shortAddress else formattedAddress
         tvAddressDistance.text = "$distanceStr · $displayLoc"
@@ -167,7 +170,7 @@ class CourtDetailsFragment : Fragment() {
             layoutWebsite.visibility = View.GONE
         }
 
-        // Check In to Play Button -> Launches Kamran's CheckInFragment with dynamic API court info
+        // Check In to Play Button
         btnCheckInPlay.setOnClickListener {
             val courtItem = CourtItem(
                 id = placeId.ifEmpty { "default_court" },
@@ -198,7 +201,20 @@ class CourtDetailsFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        updateCourtRatingDisplay()
         loadCommunitySignups()
+    }
+
+    private fun updateCourtRatingDisplay() {
+        val reviewCount = ReviewDataStore.getReviewCount(placeId)
+        val avgRating = ReviewDataStore.getAverageRating(placeId)
+
+        val ratingDisplay = if (reviewCount > 0 && avgRating != null) {
+            String.format(Locale.US, "Google: %s | Our Court: %.1f ★ (%d)", ratingStr, avgRating, reviewCount)
+        } else {
+            String.format(Locale.US, "Google: %s | Our Court: Unrated", ratingStr)
+        }
+        tvRating.text = ratingDisplay
     }
 
     private fun isCourtSaved(): Boolean {
@@ -266,7 +282,6 @@ class CourtDetailsFragment : Fragment() {
 
         val todayFormatted = SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(Date())
         
-        // Retrieve check-ins from CheckInDataStore for this court
         val checkIns = CheckInDataStore.getCheckIns(requireContext(), placeId)
             .ifEmpty { CheckInDataStore.getCheckIns(requireContext(), courtName) }
 

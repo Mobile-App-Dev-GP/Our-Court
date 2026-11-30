@@ -1,0 +1,29 @@
+package com.example.ourcourt
+
+import android.content.Context
+
+object AuthSessionManager {
+    private const val PREF_NAME = "auth_session_prefs"
+    private const val KEY_IS_LOGGED_IN = "key_is_logged_in"
+    private const val KEY_CURRENT_USER_ID = "key_current_user_id"
+
+    fun isLoggedIn(context: Context): Boolean {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        return prefs.getBoolean(KEY_IS_LOGGED_IN, true)
+    }
+
+    fun setLoggedIn(context: Context, loggedIn: Boolean) {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putBoolean(KEY_IS_LOGGED_IN, loggedIn).apply()
+    }
+
+    fun getCurrentUserId(context: Context): String {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        return prefs.getString(KEY_CURRENT_USER_ID, "alex_rivera") ?: "alex_rivera"
+    }
+
+    fun setCurrentUserId(context: Context, userId: String) {
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        prefs.edit().putString(KEY_CURRENT_USER_ID, userId).apply()
+    }
+}
