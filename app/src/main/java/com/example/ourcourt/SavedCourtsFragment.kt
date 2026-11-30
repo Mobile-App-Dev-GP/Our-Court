@@ -40,7 +40,7 @@ class SavedCourtsFragment : Fragment() {
             items = emptyList(),
             onItemClick = { item ->
                 val place = TennisCourtPlace(
-                    placeId = item.placeId,
+                    courtId = item.placeId,
                     name = item.courtName,
                     formattedAddress = item.formattedAddress,
                     rating = null,

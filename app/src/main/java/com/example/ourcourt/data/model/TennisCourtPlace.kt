@@ -1,18 +1,15 @@
 package com.example.ourcourt.data.model
 
 import com.example.ourcourt.R
-import com.google.android.gms.maps.model.LatLng
 import java.util.Locale
 
 /**
- * In-memory domain model representing a Tennis Court place retrieved from Google Places API (New).
- *
- * Designed to strictly conform to Google Maps Platform Terms of Service:
- * - Only `placeId` is stored permanently in backend (Firebase Firestore).
- * - Rich place details remain in-memory and are populated at runtime.
+ * In-memory domain model representing a Tennis Court place.
+ * Powered by OpenStreetMap (OSM) data and local community check-ins.
  */
 data class TennisCourtPlace(
-    val placeId: String,
+    val courtId: String,
+    val osmIds: List<String> = emptyList(),
     val name: String,
     val formattedAddress: String? = null,
     val shortFormattedAddress: String? = null,
@@ -23,12 +20,20 @@ data class TennisCourtPlace(
     val businessStatus: String? = null,
     val websiteUri: String? = null,
     val googleMapsUri: String? = null,
-    val primaryType: String? = null,
+    val primaryType: String? = "Tennis court",
     val types: List<String> = emptyList(),
+    val surface: String? = null,
+    val hasLighting: Boolean? = null,
+    val courtCount: Int = 1,
+    val accessFee: String? = null,
+    val openHours: String? = null,
     val weekdayText: List<String> = emptyList(),
     val distanceMiles: Double? = null,
     val fallbackDrawableRes: Int = R.drawable.ic_launcher_background
 ) {
+    // Legacy getter for backwards compatibility with placeId references
+    val placeId: String get() = courtId
+
     /**
      * Formatted distance string (e.g., "0.6 mi" or "N/A").
      */
@@ -39,7 +44,7 @@ data class TennisCourtPlace(
         }
 
     /**
-     * Rating string representation (e.g., "4.8 (120)" or "No rating").
+     * Rating string representation (e.g., "4.8 (120)" or "Unrated").
      */
     val formattedRating: String
         get() = when {
@@ -52,16 +57,17 @@ data class TennisCourtPlace(
 
     companion object {
         /**
-         * Computes straight-line distance in miles between user LatLng and court LatLng.
+         * Computes straight-line distance in miles between user LatLng and court LatLng using Haversine formula.
          */
         fun computeDistanceMiles(userLocation: LatLng, courtLocation: LatLng): Double {
-            val results = FloatArray(1)
-            android.location.Location.distanceBetween(
-                userLocation.latitude, userLocation.longitude,
-                courtLocation.latitude, courtLocation.longitude,
-                results
-            )
-            return results[0] * 0.000621371
+            val earthRadiusMiles = 3958.8
+            val dLat = Math.toRadians(courtLocation.latitude - userLocation.latitude)
+            val dLon = Math.toRadians(courtLocation.longitude - userLocation.longitude)
+            val a = Math.sin(dLat / 2.0) * Math.sin(dLat / 2.0) +
+                    Math.cos(Math.toRadians(userLocation.latitude)) * Math.cos(Math.toRadians(courtLocation.latitude)) *
+                    Math.sin(dLon / 2.0) * Math.sin(dLon / 2.0)
+            val c = 2.0 * Math.atan2(Math.sqrt(a), Math.sqrt(1.0 - a))
+            return earthRadiusMiles * c
         }
     }
 }

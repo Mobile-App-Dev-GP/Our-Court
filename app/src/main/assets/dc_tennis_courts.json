@@ -1,0 +1,2381 @@
+[
+  {
+    "courtId": "dc_court_1",
+    "osmIds": [
+      "node/11906934907"
+    ],
+    "name": "Comet Ping Pong",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9559139,
+    "longitude": -77.070068,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": "yes",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_2",
+    "osmIds": [
+      "node/12183312745",
+      "way/1436207330",
+      "way/1436207331"
+    ],
+    "name": "Tennis courts (38.9678, -77.0670)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9678302,
+    "longitude": -77.067025,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "yes",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_3",
+    "osmIds": [
+      "node/13900152458"
+    ],
+    "name": "Tennis courts (38.9764, -77.0275)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9763655,
+    "longitude": -77.0274605,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_4",
+    "osmIds": [
+      "way/59918245",
+      "way/1492284677",
+      "way/1492284678",
+      "way/1492284679"
+    ],
+    "name": "Tennis courts (38.8378, -76.9958)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8378029,
+    "longitude": -76.9958333,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_5",
+    "osmIds": [
+      "way/59918250"
+    ],
+    "name": "Tennis courts (38.8422, -76.9974)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8422168,
+    "longitude": -76.9974007,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_6",
+    "osmIds": [
+      "way/66533690"
+    ],
+    "name": "Tennis courts (38.8944, -77.0464)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8944366,
+    "longitude": -77.0463692,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_7",
+    "osmIds": [
+      "way/67341059"
+    ],
+    "name": "Tennis courts (38.8276, -77.0210)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8275886,
+    "longitude": -77.0209514,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_8",
+    "osmIds": [
+      "way/71282841"
+    ],
+    "name": "Tennis courts (38.9552, -77.0847)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9552048,
+    "longitude": -77.0846961,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_9",
+    "osmIds": [
+      "way/87502590"
+    ],
+    "name": "Tennis courts (38.8701, -76.9450)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8700801,
+    "longitude": -76.9450296,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_10",
+    "osmIds": [
+      "way/95752323",
+      "way/978274689",
+      "way/978274690",
+      "way/978274691",
+      "way/978274692",
+      "way/978274693"
+    ],
+    "name": "Tennis courts (38.9418, -77.0000)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9418013,
+    "longitude": -76.9999932,
+    "courtCount": 6,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_11",
+    "osmIds": [
+      "way/134084698",
+      "way/978870360"
+    ],
+    "name": "Tennis courts (38.8962, -76.9605)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8961517,
+    "longitude": -76.9604578,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_12",
+    "osmIds": [
+      "way/134175506",
+      "way/1038899837"
+    ],
+    "name": "Tennis courts (38.9447, -77.0293)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9446998,
+    "longitude": -77.0292936,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_13",
+    "osmIds": [
+      "way/134179168",
+      "way/134179175",
+      "way/991053493",
+      "way/991053494"
+    ],
+    "name": "Tennis courts (38.9548, -77.0381)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9547712,
+    "longitude": -77.0380889,
+    "courtCount": 4,
+    "surface": "acrylic",
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_14",
+    "osmIds": [
+      "way/134179169",
+      "way/1412349232",
+      "way/1412349233",
+      "way/1412349234",
+      "way/1412349235",
+      "way/1412349236"
+    ],
+    "name": "Tennis courts (38.9696, -77.0169)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9696414,
+    "longitude": -77.0169214,
+    "courtCount": 6,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_15",
+    "osmIds": [
+      "way/134179178"
+    ],
+    "name": "Stadium Court",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9541336,
+    "longitude": -77.0382637,
+    "courtCount": 1,
+    "surface": "acrylic",
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_16",
+    "osmIds": [
+      "way/134179184"
+    ],
+    "name": "Tennis courts (38.9548, -77.0388)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9547735,
+    "longitude": -77.0388026,
+    "courtCount": 1,
+    "surface": "acrylic",
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_17",
+    "osmIds": [
+      "way/134180150",
+      "way/1442455509"
+    ],
+    "name": "Tennis courts (38.8902, -76.9782)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8901904,
+    "longitude": -76.9781756,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_18",
+    "osmIds": [
+      "way/134183711",
+      "way/537809937",
+      "way/537809938"
+    ],
+    "name": "Tennis courts (38.9262, -77.1055)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9261805,
+    "longitude": -77.1054985,
+    "courtCount": 3,
+    "surface": "concrete",
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_19",
+    "osmIds": [
+      "way/147045401",
+      "way/978279405"
+    ],
+    "name": "Tennis courts (38.9428, -77.0888)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9428071,
+    "longitude": -77.088776,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_20",
+    "osmIds": [
+      "way/149507404",
+      "way/149507405",
+      "way/149507406",
+      "way/149507407",
+      "way/149507408",
+      "way/149507409",
+      "way/149507410",
+      "way/149507411"
+    ],
+    "name": "Tennis courts (38.9228, -77.0238)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9227625,
+    "longitude": -77.023781,
+    "courtCount": 8,
+    "surface": "asphalt",
+    "hasLighting": true,
+    "accessFee": "yes",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_21",
+    "osmIds": [
+      "way/151105223"
+    ],
+    "name": "Tennis courts (38.9287, -77.0908)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9287135,
+    "longitude": -77.0908425,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_22",
+    "osmIds": [
+      "way/153670788"
+    ],
+    "name": "Tennis courts (38.8635, -77.0034)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8634929,
+    "longitude": -77.0034409,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_23",
+    "osmIds": [
+      "way/167363439",
+      "way/167363441",
+      "way/167363448",
+      "way/167363451"
+    ],
+    "name": "Tennis courts (38.8729, -76.9820)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8729381,
+    "longitude": -76.9819778,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_24",
+    "osmIds": [
+      "way/167363442",
+      "way/167363444",
+      "way/167363446",
+      "way/167363447",
+      "way/167363453"
+    ],
+    "name": "Tennis courts (38.8734, -76.9810)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8734167,
+    "longitude": -76.9810253,
+    "courtCount": 5,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_25",
+    "osmIds": [
+      "way/168224863"
+    ],
+    "name": "Tennis courts (38.9283, -77.0242)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9282985,
+    "longitude": -77.024171,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_26",
+    "osmIds": [
+      "way/191382541"
+    ],
+    "name": "Tennis courts (38.9208, -77.0689)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9207665,
+    "longitude": -77.0688961,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_27",
+    "osmIds": [
+      "way/197099238"
+    ],
+    "name": "Tennis courts (38.9092, -77.0210)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9091873,
+    "longitude": -77.0210102,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_28",
+    "osmIds": [
+      "way/197099578"
+    ],
+    "name": "Tennis courts (38.9366, -77.0259)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9366144,
+    "longitude": -77.0259473,
+    "courtCount": 1,
+    "surface": "acrylic",
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_29",
+    "osmIds": [
+      "way/224141061"
+    ],
+    "name": "Tennis courts (38.9136, -77.0605)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.913601,
+    "longitude": -77.0604996,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": false,
+    "accessFee": "yes",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_30",
+    "osmIds": [
+      "way/230490175",
+      "way/230490176"
+    ],
+    "name": "Tennis courts (38.9184, -77.0414)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9184483,
+    "longitude": -77.0413667,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_31",
+    "osmIds": [
+      "way/230590038"
+    ],
+    "name": "Tennis courts (38.8851, -76.9839)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.88509,
+    "longitude": -76.9839321,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_32",
+    "osmIds": [
+      "way/242848623"
+    ],
+    "name": "Tennis courts (38.8797, -77.0191)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8797322,
+    "longitude": -77.0191085,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_33",
+    "osmIds": [
+      "way/267914466"
+    ],
+    "name": "Tennis courts (38.9864, -77.0375)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9864401,
+    "longitude": -77.0375064,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_34",
+    "osmIds": [
+      "way/274895429",
+      "way/274895430",
+      "way/274895431",
+      "way/274895432"
+    ],
+    "name": "Tennis courts (38.9462, -77.0657)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9461777,
+    "longitude": -77.0656877,
+    "courtCount": 4,
+    "surface": "paved",
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_35",
+    "osmIds": [
+      "way/274895433"
+    ],
+    "name": "Tennis courts (38.9456, -77.0655)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9456078,
+    "longitude": -77.0654893,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_36",
+    "osmIds": [
+      "way/291701261",
+      "way/965394408",
+      "way/965394409",
+      "way/965394410"
+    ],
+    "name": "Tennis courts (38.9083, -77.0556)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9083006,
+    "longitude": -77.0556131,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_37",
+    "osmIds": [
+      "way/295118428"
+    ],
+    "name": "Tennis courts (38.9402, -77.0571)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9402142,
+    "longitude": -77.0570973,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_38",
+    "osmIds": [
+      "way/296941570"
+    ],
+    "name": "Tennis courts (38.9373, -76.9838)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9373127,
+    "longitude": -76.9838439,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_39",
+    "osmIds": [
+      "way/297306424"
+    ],
+    "name": "Tennis courts (38.9140, -77.0067)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9139574,
+    "longitude": -77.0067451,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": false,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_40",
+    "osmIds": [
+      "way/298818089"
+    ],
+    "name": "Tennis courts (38.9143, -77.0503)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9143095,
+    "longitude": -77.0503011,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_41",
+    "osmIds": [
+      "way/333483944",
+      "way/333483945",
+      "way/991053497",
+      "way/991053498",
+      "way/991053499",
+      "way/991053502",
+      "way/991053503",
+      "way/991053505",
+      "way/991053506",
+      "way/991053507"
+    ],
+    "name": "Tennis courts (38.9539, -77.0369)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9538799,
+    "longitude": -77.0368617,
+    "courtCount": 10,
+    "surface": "acrylic",
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_42",
+    "osmIds": [
+      "way/375977966"
+    ],
+    "name": "Tennis courts (38.9474, -77.0620)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9473792,
+    "longitude": -77.0620111,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_43",
+    "osmIds": [
+      "way/385750464",
+      "way/385750467"
+    ],
+    "name": "Tennis courts (38.8808, -77.0235)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8808066,
+    "longitude": -77.0235273,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_44",
+    "osmIds": [
+      "way/501034375"
+    ],
+    "name": "Tennis courts (38.9393, -77.0453)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9393077,
+    "longitude": -77.0453296,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_45",
+    "osmIds": [
+      "way/501034376"
+    ],
+    "name": "Tennis courts (38.9414, -77.0556)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9413981,
+    "longitude": -77.0555627,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_46",
+    "osmIds": [
+      "way/501034378"
+    ],
+    "name": "Tennis courts (38.9427, -77.0606)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9427228,
+    "longitude": -77.060597,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_47",
+    "osmIds": [
+      "way/514017369",
+      "way/514017370"
+    ],
+    "name": "Tennis courts (38.8849, -76.9333)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8848987,
+    "longitude": -76.9332558,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_48",
+    "osmIds": [
+      "way/740088573"
+    ],
+    "name": "Tennis courts (38.9364, -77.0527)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9363929,
+    "longitude": -77.0526787,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_49",
+    "osmIds": [
+      "way/766687228"
+    ],
+    "name": "Tennis courts (38.9083, -76.9953)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9083401,
+    "longitude": -76.9952842,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_50",
+    "osmIds": [
+      "way/768775615"
+    ],
+    "name": "Tennis courts (38.9220, -76.9615)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9219838,
+    "longitude": -76.9614959,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_51",
+    "osmIds": [
+      "way/783218636"
+    ],
+    "name": "Tennis courts (38.9360, -77.0689)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9360083,
+    "longitude": -77.0688551,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_52",
+    "osmIds": [
+      "way/786571257"
+    ],
+    "name": "Tennis courts (38.8579, -76.9798)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8578808,
+    "longitude": -76.9798254,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_53",
+    "osmIds": [
+      "way/828212022",
+      "way/828212023"
+    ],
+    "name": "Tennis courts (38.9253, -77.0023)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9252761,
+    "longitude": -77.0022828,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_54",
+    "osmIds": [
+      "way/828528837",
+      "way/828528838",
+      "way/828528839",
+      "way/828528840",
+      "way/828528841"
+    ],
+    "name": "Tennis courts (38.9357, -76.9768)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9357022,
+    "longitude": -76.9768029,
+    "courtCount": 5,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_55",
+    "osmIds": [
+      "way/849613872"
+    ],
+    "name": "Tennis courts (38.9146, -77.0510)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9145991,
+    "longitude": -77.0509568,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_56",
+    "osmIds": [
+      "way/903762902"
+    ],
+    "name": "Tennis courts (38.9444, -77.0548)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9443805,
+    "longitude": -77.0548363,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_57",
+    "osmIds": [
+      "way/926330147"
+    ],
+    "name": "Tennis courts (38.9349, -77.0509)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9349114,
+    "longitude": -77.0509156,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_58",
+    "osmIds": [
+      "way/930392438"
+    ],
+    "name": "Tennis courts (38.9159, -77.0690)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9158618,
+    "longitude": -77.0690268,
+    "courtCount": 1,
+    "surface": "tartan",
+    "hasLighting": false,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_59",
+    "osmIds": [
+      "way/965390258",
+      "way/965390259",
+      "way/965390260"
+    ],
+    "name": "Tennis courts (38.8803, -77.0095)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8803461,
+    "longitude": -77.0095374,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_60",
+    "osmIds": [
+      "way/965393647"
+    ],
+    "name": "Tennis courts (38.8756, -77.0124)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8755738,
+    "longitude": -77.0123947,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_61",
+    "osmIds": [
+      "way/965396077",
+      "way/965396078",
+      "way/965396079",
+      "way/965396080",
+      "way/965396083",
+      "way/965396084"
+    ],
+    "name": "Tennis courts (38.9170, -77.0906)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9170382,
+    "longitude": -77.0906112,
+    "courtCount": 6,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "customers",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_62",
+    "osmIds": [
+      "way/965396081",
+      "way/965396082",
+      "way/965396085",
+      "way/965396086",
+      "way/965396087"
+    ],
+    "name": "Tennis courts (38.9170, -77.0913)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9170373,
+    "longitude": -77.0912891,
+    "courtCount": 5,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "customers",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_63",
+    "osmIds": [
+      "way/966314096",
+      "way/966314097",
+      "way/966314098"
+    ],
+    "name": "Tennis courts (38.9476, -76.9859)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9476405,
+    "longitude": -76.9858535,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_64",
+    "osmIds": [
+      "way/966314099"
+    ],
+    "name": "Tennis courts (38.9470, -76.9856)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9470023,
+    "longitude": -76.9856441,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_65",
+    "osmIds": [
+      "way/978280754"
+    ],
+    "name": "Tennis courts (38.9424, -77.0851)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9423854,
+    "longitude": -77.0851232,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_66",
+    "osmIds": [
+      "way/978280755"
+    ],
+    "name": "Tennis courts (38.9423, -77.0857)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9422869,
+    "longitude": -77.0856949,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_67",
+    "osmIds": [
+      "way/979433386",
+      "way/979433387",
+      "way/979433388",
+      "way/979433389"
+    ],
+    "name": "Tennis courts (38.8607, -76.9626)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8606955,
+    "longitude": -76.962582,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_68",
+    "osmIds": [
+      "way/979435396",
+      "way/979435397",
+      "way/979435398",
+      "way/979435399",
+      "way/979435400",
+      "way/979435401"
+    ],
+    "name": "Tennis courts (38.8877, -76.9483)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8876936,
+    "longitude": -76.9483473,
+    "courtCount": 6,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_69",
+    "osmIds": [
+      "way/979435402",
+      "way/979435403",
+      "way/979435404"
+    ],
+    "name": "Tennis courts (38.8884, -76.9486)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8883543,
+    "longitude": -76.9485581,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_70",
+    "osmIds": [
+      "way/982098873",
+      "way/982098874",
+      "way/982098875",
+      "way/982098876",
+      "way/982098877",
+      "way/982098878"
+    ],
+    "name": "Tennis courts (38.9387, -76.9922)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9387259,
+    "longitude": -76.9921734,
+    "courtCount": 6,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_71",
+    "osmIds": [
+      "way/991053495",
+      "way/991053496",
+      "way/991053504"
+    ],
+    "name": "Tennis courts (38.9542, -77.0375)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9542026,
+    "longitude": -77.0375464,
+    "courtCount": 3,
+    "surface": "clay",
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_72",
+    "osmIds": [
+      "way/991053500",
+      "way/991053501",
+      "way/1545866788",
+      "way/1545866790"
+    ],
+    "name": "Tennis courts (38.9536, -77.0375)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9535508,
+    "longitude": -77.0375444,
+    "courtCount": 4,
+    "surface": "acrylic",
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_73",
+    "osmIds": [
+      "way/995447228",
+      "way/995447229",
+      "way/995447230",
+      "way/995447231"
+    ],
+    "name": "Tennis courts (38.9706, -77.0302)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.970584,
+    "longitude": -77.0301842,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_74",
+    "osmIds": [
+      "way/1033960055",
+      "way/1033960056",
+      "way/1033960057",
+      "way/1033960058"
+    ],
+    "name": "Tennis courts (38.9641, -77.0559)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.964082,
+    "longitude": -77.0559097,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_75",
+    "osmIds": [
+      "way/1109098658",
+      "way/1109098659"
+    ],
+    "name": "Tennis courts (38.9269, -77.0024)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9268739,
+    "longitude": -77.0023764,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_76",
+    "osmIds": [
+      "way/1109098660"
+    ],
+    "name": "Tennis courts (38.9262, -77.0026)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9262198,
+    "longitude": -77.0025868,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_77",
+    "osmIds": [
+      "way/1131808251",
+      "way/1131808252"
+    ],
+    "name": "Tennis courts (38.8486, -76.9806)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8485704,
+    "longitude": -76.9806002,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_78",
+    "osmIds": [
+      "way/1134026767"
+    ],
+    "name": "Tennis courts (38.8758, -76.9960)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8757963,
+    "longitude": -76.9959643,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_79",
+    "osmIds": [
+      "way/1134277419",
+      "way/1509517680",
+      "way/1509517681"
+    ],
+    "name": "Tennis courts (38.8758, -76.9928)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8758294,
+    "longitude": -76.9928271,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_80",
+    "osmIds": [
+      "way/1176304423"
+    ],
+    "name": "Tennis courts (38.9310, -77.0688)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9309733,
+    "longitude": -77.0688087,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_81",
+    "osmIds": [
+      "way/1176304433",
+      "way/1176304434",
+      "way/1176304435",
+      "way/1176304436",
+      "way/1176304437",
+      "way/1176304438"
+    ],
+    "name": "Tennis courts (38.9282, -77.0671)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9281987,
+    "longitude": -77.067127,
+    "courtCount": 6,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_82",
+    "osmIds": [
+      "way/1176304439"
+    ],
+    "name": "Tennis courts (38.9278, -77.0667)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9278362,
+    "longitude": -77.0667179,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_83",
+    "osmIds": [
+      "way/1191923449",
+      "way/1191923450",
+      "way/1191923451",
+      "way/1191923452"
+    ],
+    "name": "Tennis courts (38.9078, -77.0505)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9078195,
+    "longitude": -77.0504563,
+    "courtCount": 4,
+    "surface": "asphalt",
+    "hasLighting": false,
+    "accessFee": "yes",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_84",
+    "osmIds": [
+      "way/1275454012"
+    ],
+    "name": "Tennis courts (38.9062, -77.0598)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9061531,
+    "longitude": -77.0598392,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_85",
+    "osmIds": [
+      "way/1319020337",
+      "way/1319020338"
+    ],
+    "name": "Tennis courts (38.8175, -77.0100)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8175092,
+    "longitude": -77.0100014,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_86",
+    "osmIds": [
+      "way/1319021279"
+    ],
+    "name": "Tennis courts (38.8986, -76.9935)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8985915,
+    "longitude": -76.9934894,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_87",
+    "osmIds": [
+      "way/1319022155",
+      "way/1319022156"
+    ],
+    "name": "Tennis courts (38.8703, -76.9637)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8703055,
+    "longitude": -76.9636507,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_88",
+    "osmIds": [
+      "way/1321663502"
+    ],
+    "name": "Tennis courts (38.9467, -77.0598)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9467292,
+    "longitude": -77.0598124,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_89",
+    "osmIds": [
+      "way/1321668201"
+    ],
+    "name": "Tennis courts (38.9074, -76.9320)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9074018,
+    "longitude": -76.9319887,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_90",
+    "osmIds": [
+      "way/1323292661"
+    ],
+    "name": "Tennis courts (38.9510, -77.0626)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9510419,
+    "longitude": -77.062626,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_91",
+    "osmIds": [
+      "way/1333850315",
+      "way/1435299777",
+      "way/1435299778"
+    ],
+    "name": "Tennis courts (38.9337, -77.0835)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9336868,
+    "longitude": -77.0835438,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_92",
+    "osmIds": [
+      "way/1334548173"
+    ],
+    "name": "Tennis courts (38.9596, -77.0569)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9596382,
+    "longitude": -77.0568605,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_93",
+    "osmIds": [
+      "way/1342286780"
+    ],
+    "name": "Tennis courts (38.9266, -77.0633)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9266241,
+    "longitude": -77.0633403,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_94",
+    "osmIds": [
+      "way/1343920764",
+      "way/1343920765",
+      "way/1343920766",
+      "way/1343920767"
+    ],
+    "name": "Tennis courts (38.9269, -76.9776)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9268969,
+    "longitude": -76.9775964,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_95",
+    "osmIds": [
+      "way/1367336494"
+    ],
+    "name": "Tennis courts (38.9400, -77.0692)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9399545,
+    "longitude": -77.0692471,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_96",
+    "osmIds": [
+      "way/1379282112"
+    ],
+    "name": "Tennis courts (38.9233, -77.0606)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9232766,
+    "longitude": -77.0606108,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_97",
+    "osmIds": [
+      "way/1388569288",
+      "way/1388569289",
+      "way/1388569290",
+      "way/1388569291"
+    ],
+    "name": "Tennis courts (38.9109, -77.0721)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9109085,
+    "longitude": -77.0720643,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_98",
+    "osmIds": [
+      "way/1409155298"
+    ],
+    "name": "Tennis courts (38.9193, -77.0632)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9193243,
+    "longitude": -77.0632246,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_99",
+    "osmIds": [
+      "way/1412404502",
+      "way/1412404503",
+      "way/1412404504",
+      "way/1412404505"
+    ],
+    "name": "Tennis courts (38.8834, -76.9548)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8833666,
+    "longitude": -76.9547523,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_100",
+    "osmIds": [
+      "way/1412640813"
+    ],
+    "name": "Tennis courts (38.8346, -77.0189)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8346126,
+    "longitude": -77.0189015,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_101",
+    "osmIds": [
+      "way/1416534019"
+    ],
+    "name": "Tennis courts (38.8800, -76.9292)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8800368,
+    "longitude": -76.9292459,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_102",
+    "osmIds": [
+      "way/1420062050"
+    ],
+    "name": "Tennis courts (38.9112, -77.0611)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.911161,
+    "longitude": -77.0611089,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_103",
+    "osmIds": [
+      "way/1425671326"
+    ],
+    "name": "Tennis courts (38.9334, -77.1026)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9333975,
+    "longitude": -77.1025776,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_104",
+    "osmIds": [
+      "way/1436207328",
+      "way/1436207329"
+    ],
+    "name": "Tennis courts (38.9684, -77.0667)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9683521,
+    "longitude": -77.0666667,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "yes",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_105",
+    "osmIds": [
+      "way/1441717021"
+    ],
+    "name": "Tennis courts (38.9278, -77.0907)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9278226,
+    "longitude": -77.0907376,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_106",
+    "osmIds": [
+      "way/1441756712"
+    ],
+    "name": "Tennis courts (38.9243, -77.0916)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9243322,
+    "longitude": -77.0916152,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_107",
+    "osmIds": [
+      "way/1443273665"
+    ],
+    "name": "Tennis courts (38.9116, -77.0647)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9116419,
+    "longitude": -77.0647183,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_108",
+    "osmIds": [
+      "way/1444727700"
+    ],
+    "name": "Tennis courts (38.8961, -77.0371)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8961371,
+    "longitude": -77.037133,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_109",
+    "osmIds": [
+      "way/1446806151",
+      "way/1446806152",
+      "way/1446806153",
+      "way/1446806154"
+    ],
+    "name": "Tennis courts (38.8981, -76.9244)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8980523,
+    "longitude": -76.924375,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_110",
+    "osmIds": [
+      "way/1447052697",
+      "way/1447052698",
+      "way/1447052699"
+    ],
+    "name": "Tennis courts (38.8787, -77.0319)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8787079,
+    "longitude": -77.0318679,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_111",
+    "osmIds": [
+      "way/1447052703",
+      "way/1447052704",
+      "way/1447052705",
+      "way/1447052706",
+      "way/1447052710",
+      "way/1447052711",
+      "way/1447052712"
+    ],
+    "name": "Tennis courts (38.8781, -77.0311)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8780941,
+    "longitude": -77.0311287,
+    "courtCount": 7,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_112",
+    "osmIds": [
+      "way/1447052707",
+      "way/1447052708",
+      "way/1447052709",
+      "way/1447052713",
+      "way/1447052717",
+      "way/1447052718"
+    ],
+    "name": "Tennis courts (38.8785, -77.0307)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.878474,
+    "longitude": -77.0306801,
+    "courtCount": 6,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_113",
+    "osmIds": [
+      "way/1447052714",
+      "way/1447052715",
+      "way/1447052716"
+    ],
+    "name": "Tennis courts (38.8790, -77.0307)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8789651,
+    "longitude": -77.0306791,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_114",
+    "osmIds": [
+      "way/1463969675"
+    ],
+    "name": "Tennis courts (38.9116, -77.0250)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9116235,
+    "longitude": -77.0250398,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_115",
+    "osmIds": [
+      "way/1467149088"
+    ],
+    "name": "Tennis courts (38.9502, -77.0599)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9502358,
+    "longitude": -77.0599165,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_116",
+    "osmIds": [
+      "way/1481004411",
+      "way/1481004412"
+    ],
+    "name": "Tennis courts (38.9500, -77.0654)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9500492,
+    "longitude": -77.0653726,
+    "courtCount": 2,
+    "surface": "acrylic",
+    "hasLighting": null,
+    "accessFee": "yes",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_117",
+    "osmIds": [
+      "way/1486752039",
+      "way/1486752040"
+    ],
+    "name": "Tennis courts (38.9385, -77.0716)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9385163,
+    "longitude": -77.0716137,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_118",
+    "osmIds": [
+      "way/1492284680",
+      "way/1492284681",
+      "way/1492284682",
+      "way/1492284683"
+    ],
+    "name": "Tennis courts (38.8383, -76.9954)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8382624,
+    "longitude": -76.9953603,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_119",
+    "osmIds": [
+      "way/1492284880",
+      "way/1492284881"
+    ],
+    "name": "Tennis courts (38.8411, -77.0098)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8410942,
+    "longitude": -77.0098484,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_120",
+    "osmIds": [
+      "way/1492285039",
+      "way/1492285040"
+    ],
+    "name": "Tennis courts (38.8642, -77.0037)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8642388,
+    "longitude": -77.003673,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_121",
+    "osmIds": [
+      "way/1492285127",
+      "way/1492285128",
+      "way/1492285129",
+      "way/1492285130"
+    ],
+    "name": "Tennis courts (38.8665, -77.0177)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8665131,
+    "longitude": -77.0177384,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_122",
+    "osmIds": [
+      "way/1495774295",
+      "way/1495774296"
+    ],
+    "name": "Tennis courts (38.9530, -77.0674)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9530337,
+    "longitude": -77.0673943,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_123",
+    "osmIds": [
+      "way/1504736453"
+    ],
+    "name": "Tennis courts (38.9071, -76.9334)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9071178,
+    "longitude": -76.9334062,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_124",
+    "osmIds": [
+      "way/1509247394",
+      "way/1509247395"
+    ],
+    "name": "Tennis courts (38.9105, -77.0670)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9105222,
+    "longitude": -77.0670446,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_125",
+    "osmIds": [
+      "way/1509248318",
+      "way/1509248319"
+    ],
+    "name": "Tennis courts (38.9133, -77.0616)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9133136,
+    "longitude": -77.0616104,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_126",
+    "osmIds": [
+      "way/1509250748",
+      "way/1509250749"
+    ],
+    "name": "Tennis courts (38.9158, -77.0770)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9157664,
+    "longitude": -77.077011,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_127",
+    "osmIds": [
+      "way/1509279475",
+      "way/1509279476"
+    ],
+    "name": "Tennis courts (38.9095, -77.0854)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9095131,
+    "longitude": -77.085397,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_128",
+    "osmIds": [
+      "way/1509521461",
+      "way/1509521462",
+      "way/1509521463"
+    ],
+    "name": "Tennis courts (38.9030, -76.9697)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9029793,
+    "longitude": -76.9697096,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_129",
+    "osmIds": [
+      "way/1509521693",
+      "way/1509521694"
+    ],
+    "name": "Tennis courts (38.9142, -76.9714)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9141571,
+    "longitude": -76.9713871,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": false,
+    "accessFee": "yes",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_130",
+    "osmIds": [
+      "way/1509522458",
+      "way/1509522459",
+      "way/1509522460",
+      "way/1509522461"
+    ],
+    "name": "Tennis courts (38.9250, -76.9593)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9249827,
+    "longitude": -76.9593057,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_131",
+    "osmIds": [
+      "way/1509522462",
+      "way/1509522463",
+      "way/1509522464",
+      "way/1509522465"
+    ],
+    "name": "Tennis courts (38.9246, -76.9587)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9246137,
+    "longitude": -76.9587445,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_132",
+    "osmIds": [
+      "way/1509522852",
+      "way/1509522853",
+      "way/1509522854",
+      "way/1509522855"
+    ],
+    "name": "Tennis courts (38.9070, -76.9457)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9070034,
+    "longitude": -76.9456968,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_133",
+    "osmIds": [
+      "way/1509523811",
+      "way/1509523812",
+      "way/1509523813"
+    ],
+    "name": "Tennis courts (38.8930, -76.9313)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8930072,
+    "longitude": -76.9312896,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_134",
+    "osmIds": [
+      "way/1512783344",
+      "way/1512783345"
+    ],
+    "name": "Tennis courts (38.9306, -77.0359)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9306082,
+    "longitude": -77.0359385,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "yes",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_135",
+    "osmIds": [
+      "way/1512783530",
+      "way/1512783531"
+    ],
+    "name": "Tennis courts (38.9643, -77.0807)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9643216,
+    "longitude": -77.0806979,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": false,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_136",
+    "osmIds": [
+      "way/1513111531"
+    ],
+    "name": "Tennis courts (38.9349, -77.0842)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9349099,
+    "longitude": -77.0841798,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_137",
+    "osmIds": [
+      "way/1513111532",
+      "way/1513111533"
+    ],
+    "name": "Tennis courts (38.9344, -77.0839)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9344327,
+    "longitude": -77.08391,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_138",
+    "osmIds": [
+      "way/1516742943"
+    ],
+    "name": "Tennis courts (38.9900, -77.0408)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9900402,
+    "longitude": -77.0407654,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_139",
+    "osmIds": [
+      "way/1529743218",
+      "way/1529743219"
+    ],
+    "name": "Tennis courts (38.8813, -77.0027)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8812502,
+    "longitude": -77.0027329,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": "yes",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_140",
+    "osmIds": [
+      "way/1529747692"
+    ],
+    "name": "Tennis courts (38.9337, -77.0939)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9337018,
+    "longitude": -77.0938973,
+    "courtCount": 1,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": "private",
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_141",
+    "osmIds": [
+      "way/1529748398",
+      "way/1529748399",
+      "way/1529748400"
+    ],
+    "name": "Tennis courts (38.9510, -77.0797)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9510408,
+    "longitude": -77.0796895,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_142",
+    "osmIds": [
+      "way/1529750023",
+      "way/1529750024"
+    ],
+    "name": "Tennis courts (38.9410, -77.0746)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9409745,
+    "longitude": -77.0745921,
+    "courtCount": 2,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_143",
+    "osmIds": [
+      "way/1529750025",
+      "way/1529750026",
+      "way/1529750027",
+      "way/1529750028"
+    ],
+    "name": "Tennis courts (38.9388, -77.0743)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9387857,
+    "longitude": -77.0742678,
+    "courtCount": 4,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_144",
+    "osmIds": [
+      "way/1529750633",
+      "way/1529750634",
+      "way/1529750635"
+    ],
+    "name": "Tennis courts (38.9346, -77.0762)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9346425,
+    "longitude": -77.0762017,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": null,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_145",
+    "osmIds": [
+      "way/1529754900",
+      "way/1529754901",
+      "way/1529754902"
+    ],
+    "name": "Tennis courts (38.8418, -77.0213)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.8418176,
+    "longitude": -77.0213293,
+    "courtCount": 3,
+    "surface": null,
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  },
+  {
+    "courtId": "dc_court_146",
+    "osmIds": [
+      "way/1545866786",
+      "way/1545866787",
+      "way/1545866789"
+    ],
+    "name": "Tennis courts (38.9534, -77.0385)",
+    "formattedAddress": "Washington, DC",
+    "latitude": 38.9534113,
+    "longitude": -77.0385288,
+    "courtCount": 3,
+    "surface": "acrylic",
+    "hasLighting": true,
+    "accessFee": null,
+    "openingHours": null
+  }
+]

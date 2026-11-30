@@ -212,7 +212,7 @@ class CourtDetailsFragment : Fragment() {
             SavedCourtsManager.removeCourt(context, placeId)
         } else {
             val dummyCourt = TennisCourtPlace(
-                placeId = placeId,
+                courtId = placeId,
                 name = courtName,
                 formattedAddress = formattedAddress,
                 shortFormattedAddress = shortAddress,
