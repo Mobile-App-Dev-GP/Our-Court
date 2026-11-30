@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="San Francisco"
+            android:text="Washington, DC"
             android:textColor="#686868"
             android:textSize="12sp" />
     </LinearLayout>

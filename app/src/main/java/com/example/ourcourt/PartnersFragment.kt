@@ -26,7 +26,7 @@ class PartnersFragment : Fragment() {
     private lateinit var tvSelectedLocation: TextView
     private lateinit var fabCreatePost: FloatingActionButton
 
-    private var currentSelectedLocation = "San Francisco"
+    private var currentSelectedLocation = "Washington, DC"
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -40,6 +40,8 @@ class PartnersFragment : Fragment() {
         cardLocationDropdown = view.findViewById(R.id.card_location_dropdown)
         tvSelectedLocation = view.findViewById(R.id.tv_selected_location)
         fabCreatePost = view.findViewById(R.id.fab_create_post)
+
+        tvSelectedLocation.text = currentSelectedLocation
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         updateState(0)
@@ -85,7 +87,7 @@ class PartnersFragment : Fragment() {
         val tvZipError = popupView.findViewById<TextView>(R.id.tv_zip_error)
 
         layoutLocalBoard.setOnClickListener {
-            currentSelectedLocation = "San Francisco"
+            currentSelectedLocation = "Washington, DC"
             tvSelectedLocation.text = currentSelectedLocation
             popupWindow.dismiss()
             updateState(tabLayout.selectedTabPosition)
@@ -109,20 +111,47 @@ class PartnersFragment : Fragment() {
     }
 
     private fun updateState(tabPosition: Int) {
-        val posts = CommunityDataStore.allPosts
-        val requests = CommunityDataStore.partnerRequests
+        val allPostsList = CommunityDataStore.allPosts
+        val allRequestsList = CommunityDataStore.partnerRequests
+
+        val isDefaultLocation = currentSelectedLocation == "Washington, DC"
+        val zipFilter = if (currentSelectedLocation.startsWith("ZIP ")) currentSelectedLocation.removePrefix("ZIP ").trim() else null
+
+        val posts = if (isDefaultLocation) {
+            allPostsList
+        } else if (zipFilter != null) {
+            allPostsList.filter {
+                it.courtName.contains(zipFilter, ignoreCase = true) || it.content.contains(zipFilter, ignoreCase = true) || it.timestampCategory.contains(zipFilter, ignoreCase = true)
+            }
+        } else {
+            allPostsList.filter {
+                it.courtName.contains(currentSelectedLocation, ignoreCase = true) || it.content.contains(currentSelectedLocation, ignoreCase = true)
+            }
+        }
+
+        val requests = if (isDefaultLocation) {
+            allRequestsList
+        } else if (zipFilter != null) {
+            allRequestsList.filter {
+                it.court.contains(zipFilter, ignoreCase = true) || it.content.contains(zipFilter, ignoreCase = true) || it.time.contains(zipFilter, ignoreCase = true)
+            }
+        } else {
+            allRequestsList.filter {
+                it.court.contains(currentSelectedLocation, ignoreCase = true) || it.content.contains(currentSelectedLocation, ignoreCase = true)
+            }
+        }
 
         if (tabPosition == 0) {
             recyclerView.setBackgroundColor(Color.parseColor("#F7F7F7"))
             recyclerView.adapter = CombinedCommunityAdapter(posts, requests)
             val isEmpty = posts.isEmpty() && requests.isEmpty()
-            tvEmptyState.text = "No posts in this area yet"
+            tvEmptyState.text = "No posts in $currentSelectedLocation yet"
             tvEmptyState.visibility = if (isEmpty) View.VISIBLE else View.GONE
             recyclerView.visibility = if (isEmpty) View.GONE else View.VISIBLE
         } else {
             recyclerView.setBackgroundColor(Color.parseColor("#FFFFFF"))
             recyclerView.adapter = PartnerRequestAdapter(requests)
-            tvEmptyState.text = "No partner requests in this area yet"
+            tvEmptyState.text = "No partner requests in $currentSelectedLocation yet"
             tvEmptyState.visibility = if (requests.isEmpty()) View.VISIBLE else View.GONE
             recyclerView.visibility = if (requests.isEmpty()) View.GONE else View.VISIBLE
         }
@@ -213,7 +242,7 @@ class CombinedCommunityAdapter(
         val authorName: TextView = itemView.findViewById(R.id.tv_author_name)
         val timestamp: TextView = itemView.findViewById(R.id.tv_timestamp)
         val skillBadge: TextView = itemView.findViewById(R.id.tv_skill_badge)
-        val content: TextView = itemView.findViewById(R.id.tv_post_content)
+        val content:TextView = itemView.findViewById(R.id.tv_post_content)
         val court: TextView = itemView.findViewById(R.id.tv_req_court)
         val time: TextView = itemView.findViewById(R.id.tv_req_time)
         val playType: TextView = itemView.findViewById(R.id.tv_req_playtype)

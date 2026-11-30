@@ -1,16 +1,16 @@
 package com.example.ourcourt
 
+import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.AbsListView
-import android.widget.BaseAdapter
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.GridView
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -18,9 +18,15 @@ import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.LinearSnapHelper
 import androidx.recyclerview.widget.RecyclerView
+import com.example.ourcourt.data.model.LatLng
+import com.example.ourcourt.data.model.TennisCourtPlace
+import com.example.ourcourt.data.repository.CourtRepository
+import com.example.ourcourt.data.repository.LocalCourtRepositoryImpl
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -39,11 +45,18 @@ class CreatePostActivity : AppCompatActivity() {
     private var timePopup: PopupWindow? = null
     private var skillPopup: PopupWindow? = null
 
+    private lateinit var courtRepository: CourtRepository
+    private var allCourtsList = mutableListOf<TennisCourtPlace>()
+    private lateinit var tvSelectedCourt: TextView
+
     private val skillOptions = listOf("2.5", "3.0", "3.5", "4.0", "4.5", "5.0")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_create_post)
+
+        courtRepository = LocalCourtRepositoryImpl(this)
+        loadAvailableCourts()
 
         val btnCancel = findViewById<ImageButton>(R.id.btn_cancel)
         val switchPartner = findViewById<SwitchCompat>(R.id.switch_partner_toggle)
@@ -54,9 +67,26 @@ class CreatePostActivity : AppCompatActivity() {
         val tvSelectedTime = findViewById<TextView>(R.id.tv_selected_time)
         val tvMinSkill = findViewById<TextView>(R.id.tv_min_skill)
         val tvMaxSkill = findViewById<TextView>(R.id.tv_max_skill)
+        tvSelectedCourt = findViewById(R.id.tv_selected_court)
+        val layoutCourtSelector = findViewById<View>(R.id.layout_court_selector)
         val dateTimeRow = tvSelectedDate.parent as View
 
         btnCancel.setOnClickListener { finish() }
+
+        val passedCourtName = intent.getStringExtra("EXTRA_COURT_NAME")
+        if (!passedCourtName.isNullOrBlank()) {
+            tvSelectedCourt.text = passedCourtName
+            tvSelectedCourt.setTextColor(Color.parseColor("#272727"))
+        } else {
+            tvSelectedCourt.text = "Banneker Recreation Center Courts"
+            tvSelectedCourt.setTextColor(Color.parseColor("#272727"))
+        }
+
+        val courtClickListener = View.OnClickListener {
+            showCourtPickerBottomSheet()
+        }
+        layoutCourtSelector.setOnClickListener(courtClickListener)
+        tvSelectedCourt.setOnClickListener(courtClickListener)
 
         switchPartner.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
@@ -92,11 +122,10 @@ class CreatePostActivity : AppCompatActivity() {
             showSkillPopup(tvMaxSkill, false)
         }
 
-        val selectedCourtName = intent.getStringExtra("EXTRA_COURT_NAME") ?: "Dolores Park Courts"
-
         btnPost.setOnClickListener {
             val content = findViewById<EditText>(R.id.et_post_content).text.toString().trim()
             val isPartner = switchPartner.isChecked
+            val courtName = tvSelectedCourt.text.toString().ifBlank { "Banneker Recreation Center Courts" }
 
             if (content.isNotEmpty()) {
                 if (isPartner) {
@@ -109,7 +138,7 @@ class CreatePostActivity : AppCompatActivity() {
                         timestamp = "Just now",
                         skillBadge = "UTR 5.2",
                         content = content,
-                        court = selectedCourtName,
+                        court = courtName,
                         time = timeDisplay,
                         playType = "Casual Rally / Match"
                     )
@@ -121,7 +150,7 @@ class CreatePostActivity : AppCompatActivity() {
                         skillBadge = "UTR 5.2",
                         timestampCategory = "Just now · General",
                         content = content,
-                        courtName = selectedCourtName,
+                        courtName = courtName,
                         commentsCount = "0 comments"
                     )
                     CommunityDataStore.allPosts.add(0, post)
@@ -129,6 +158,85 @@ class CreatePostActivity : AppCompatActivity() {
             }
             setResult(RESULT_OK)
             finish()
+        }
+    }
+
+    private fun loadAvailableCourts() {
+        lifecycleScope.launch {
+            val dcCenter = LatLng(38.9072, -77.0369)
+            val result = courtRepository.getNearbyTennisCourts(dcCenter)
+            result.onSuccess { courts ->
+                val sorted = courts.sortedBy { it.name }
+                allCourtsList.clear()
+                allCourtsList.addAll(sorted)
+            }
+        }
+    }
+
+    private fun showCourtPickerBottomSheet() {
+        lifecycleScope.launch {
+            if (allCourtsList.isEmpty()) {
+                val dcCenter = LatLng(38.9072, -77.0369)
+                val result = courtRepository.getNearbyTennisCourts(dcCenter)
+                result.onSuccess { courts ->
+                    val sorted = courts.sortedBy { it.name }
+                    allCourtsList.clear()
+                    allCourtsList.addAll(sorted)
+                }
+            }
+
+            val dialogView = LayoutInflater.from(this@CreatePostActivity).inflate(R.layout.dialog_court_picker, null)
+            val dialog = AlertDialog.Builder(this@CreatePostActivity)
+                .setView(dialogView)
+                .create()
+
+            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
+
+            val etSearch = dialogView.findViewById<EditText>(R.id.et_search_court)
+            val recyclerView = dialogView.findViewById<RecyclerView>(R.id.recycler_court_picker)
+            val tvEmpty = dialogView.findViewById<TextView>(R.id.tv_no_courts_found)
+
+            val displayList = mutableListOf<TennisCourtPlace>()
+            displayList.addAll(allCourtsList)
+
+            val pickerAdapter = CourtPickerAdapter(displayList) { selectedCourt ->
+                tvSelectedCourt.text = selectedCourt.name
+                tvSelectedCourt.setTextColor(Color.parseColor("#272727"))
+                dialog.dismiss()
+            }
+
+            recyclerView.layoutManager = LinearLayoutManager(this@CreatePostActivity)
+            recyclerView.adapter = pickerAdapter
+
+            etSearch.addTextChangedListener(object : TextWatcher {
+                override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+                override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                    val query = s?.toString()?.trim() ?: ""
+                    val filtered = if (query.isBlank()) {
+                        allCourtsList
+                    } else {
+                        allCourtsList.filter {
+                            it.name.contains(query, ignoreCase = true) || (it.formattedAddress?.contains(query, ignoreCase = true) == true)
+                        }
+                    }
+
+                    displayList.clear()
+                    displayList.addAll(filtered)
+                    pickerAdapter.notifyDataSetChanged()
+
+                    if (filtered.isEmpty()) {
+                        recyclerView.visibility = View.GONE
+                        tvEmpty.visibility = View.VISIBLE
+                    } else {
+                        recyclerView.visibility = View.VISIBLE
+                        tvEmpty.visibility = View.GONE
+                    }
+                }
+
+                override fun afterTextChanged(s: Editable?) {}
+            })
+
+            dialog.show()
         }
     }
 
