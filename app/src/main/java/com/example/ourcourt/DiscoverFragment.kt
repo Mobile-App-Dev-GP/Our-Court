@@ -55,26 +55,17 @@ class DiscoverFragment : Fragment() {
     private lateinit var courtRepository: CourtRepository
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
-<<<<<<< HEAD
     private var allCourtsList = mutableListOf<TennisCourtPlace>()
     private var courtList = mutableListOf<TennisCourtPlace>()
     private lateinit var adapter: CourtAdapter
+
+    private var filterCriteria = FilterCriteria()
 
     private var mapLibreMap: MapLibreMap? = null
     private var isMapViewActive = false
 
     // Default Washington, DC location
     private var currentLocation: LatLng = LatLng(38.9072, -77.0369)
-=======
-    private var masterCourtList = mutableListOf<TennisCourtPlace>()
-    private var courtList = mutableListOf<TennisCourtPlace>()
-    private lateinit var adapter: CourtAdapter
-
-    private var activeFilterCriteria = FilterCriteria()
-
-    // Default fallback user location (New York City)
-    private var currentLocation: LatLng = LatLng(40.7829, -73.9654)
->>>>>>> origin/main
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -147,7 +138,7 @@ class DiscoverFragment : Fragment() {
             }
         }
 
-        // Setup Local US Location Autocomplete Suggestions Dropdown
+        // Setup US Location Suggestions Dropdown
         val autocompleteAdapter = ArrayAdapter<String>(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
@@ -172,7 +163,7 @@ class DiscoverFragment : Fragment() {
             hideKeyboard(etSearch)
         }
 
-        // Tapping location icon at top resets to current device GPS location
+        // Reset to Current Location
         layoutLocation.setOnClickListener {
             clearSavedSearchLocation()
             etSearch.setText("")
@@ -197,6 +188,36 @@ class DiscoverFragment : Fragment() {
             }
         }
 
+        // Setup Filter Bottom Sheet Listener
+        val btnFilter = view.findViewById<View>(R.id.btn_filter)
+        btnFilter.setOnClickListener {
+            val sheet = FilterBottomSheetDialogFragment().apply {
+                currentCriteria = this@DiscoverFragment.filterCriteria
+                onFilterChangedListener = { newCriteria ->
+                    this@DiscoverFragment.filterCriteria = newCriteria
+                    applyLiveFiltering()
+                }
+            }
+            sheet.show(parentFragmentManager, "FilterBottomSheet")
+        }
+
+        parentFragmentManager.setFragmentResultListener("filter_result", viewLifecycleOwner) { _, bundle ->
+            val active = bundle.getBoolean("is_filters_active", false)
+            val maxDist = bundle.getDouble("max_distance", 25.0).toInt()
+            val minRating = bundle.getInt("min_rating", 1)
+            val openNow = bundle.getBoolean("open_now", false)
+            val access = bundle.getStringArrayList("access_types") ?: arrayListOf()
+
+            filterCriteria = FilterCriteria(
+                maxDistanceMiles = maxDist,
+                minRatingStars = minRating,
+                isOpenNowChecked = openNow,
+                isFiltersActive = active,
+                accessTypes = access
+            )
+            applyLiveFiltering()
+        }
+
         updateState()
 
         val savedSearch = getSavedSearchLocation()
@@ -209,22 +230,43 @@ class DiscoverFragment : Fragment() {
             checkLocationPermissionAndFetch()
         }
 
-        val btnFilter = view.findViewById<View>(R.id.btn_filter)
-        btnFilter.setOnClickListener {
-            val sheet = FilterBottomSheetDialogFragment().apply {
-                currentCriteria = activeFilterCriteria
-                onFilterChangedListener = { newCriteria ->
-                    activeFilterCriteria = newCriteria
-                    applyFilterToCourtList()
-                }
-            }
-            sheet.show(parentFragmentManager, "FilterBottomSheet")
-        }
-
         return view
     }
 
-<<<<<<< HEAD
+    private fun applyLiveFiltering() {
+        if (!filterCriteria.isFiltersActive) {
+            courtList.clear()
+            courtList.addAll(allCourtsList)
+        } else {
+            val filtered = allCourtsList.filter { court ->
+                val distMatch = court.distanceMiles == null || court.distanceMiles <= filterCriteria.maxDistanceMiles
+                val ratingMatch = filterCriteria.minRatingStars <= 1 || (court.rating != null && court.rating >= filterCriteria.minRatingStars)
+                val openMatch = !filterCriteria.isOpenNowChecked || court.isOpen == true || court.businessStatus == "OPERATIONAL"
+
+                val accessMatch = if (filterCriteria.accessTypes.isEmpty()) {
+                    true
+                } else {
+                    filterCriteria.accessTypes.any { access ->
+                        when (access) {
+                            "Lit", "Lighting" -> court.hasLighting == true
+                            "Free", "Public" -> court.accessFee == null || court.accessFee == "no" || court.accessFee == "free"
+                            else -> court.surface?.contains(access, ignoreCase = true) == true || court.primaryType?.contains(access, ignoreCase = true) == true
+                        }
+                    }
+                }
+
+                distMatch && ratingMatch && openMatch && accessMatch
+            }
+
+            courtList.clear()
+            courtList.addAll(filtered)
+        }
+
+        adapter.notifyDataSetChanged()
+        updateState()
+        updateMapMarkers()
+    }
+
     private fun setupMapLibre() {
         mapView.getMapAsync { map ->
             mapLibreMap = map
@@ -241,30 +283,6 @@ class DiscoverFragment : Fragment() {
                         .commit()
                 }
                 true
-=======
-    private fun fetchUSLocationPredictions(query: String, adapter: ArrayAdapter<String>) {
-        val apiKey = BuildConfig.PLACES_API_KEY
-        if (Places.isInitialized() && apiKey.isNotBlank() && apiKey != "YOUR_DEMO_KEY") {
-            try {
-                val placesClient = Places.createClient(requireContext().applicationContext)
-                val request = FindAutocompletePredictionsRequest.builder()
-                    .setCountries("US")
-                    .setQuery(query)
-                    .build()
-
-                placesClient.findAutocompletePredictions(request)
-                    .addOnSuccessListener { response ->
-                        val predictions = response.autocompletePredictions.map { it.getFullText(null).toString() }
-                        adapter.clear()
-                        adapter.addAll(predictions)
-                        adapter.notifyDataSetChanged()
-                    }
-                    .addOnFailureListener {
-                        fetchUSGeocoderSuggestions(query, adapter)
-                    }
-            } catch (_: Exception) {
-                fetchUSGeocoderSuggestions(query, adapter)
->>>>>>> origin/main
             }
         }
     }
@@ -322,7 +340,6 @@ class DiscoverFragment : Fragment() {
             }
             Toast.makeText(requireContext(), "Showing ${filtered.size} courts matching '$query'", Toast.LENGTH_SHORT).show()
         } else {
-            // Geocoder Android Fallback for US address query
             lifecycleScope.launch(Dispatchers.IO) {
                 try {
                     val geocoder = Geocoder(requireContext(), Locale.US)
@@ -418,6 +435,8 @@ class DiscoverFragment : Fragment() {
     }
 
     private fun fetchDeviceLocationAndCourts() {
+        val dcCenter = LatLng(38.9072, -77.0369)
+
         if (ContextCompat.checkSelfPermission(
                 requireContext(),
                 Manifest.permission.ACCESS_FINE_LOCATION
@@ -426,6 +445,7 @@ class DiscoverFragment : Fragment() {
                 Manifest.permission.ACCESS_COARSE_LOCATION
             ) != PackageManager.PERMISSION_GRANTED
         ) {
+            currentLocation = dcCenter
             updateLocationHeader("Washington, DC")
             loadNearbyCourts(currentLocation)
             return
@@ -433,20 +453,24 @@ class DiscoverFragment : Fragment() {
 
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
             if (location != null) {
-                currentLocation = LatLng(location.latitude, location.longitude)
+                val gpsLoc = LatLng(location.latitude, location.longitude)
+                val distFromDC = TennisCourtPlace.computeDistanceMiles(gpsLoc, dcCenter)
+                // Use actual GPS if within 100 miles of DC; otherwise fallback to DC center so local distances are accurate
+                currentLocation = if (distFromDC <= 100.0) gpsLoc else dcCenter
                 resolveCityName(currentLocation)
             } else {
+                currentLocation = dcCenter
                 updateLocationHeader("Washington, DC")
             }
             loadNearbyCourts(currentLocation)
         }.addOnFailureListener {
+            currentLocation = dcCenter
             updateLocationHeader("Washington, DC")
             loadNearbyCourts(currentLocation)
         }
     }
 
     private fun resolveCityName(latLng: LatLng) {
-        // If device is emulator default in Mountain View, CA, default header to "Washington, DC"
         if (Math.abs(latLng.latitude - 37.3861) < 0.5 && Math.abs(latLng.longitude - (-122.0839)) < 0.5) {
             updateLocationHeader("Washington, DC")
             return
@@ -492,66 +516,13 @@ class DiscoverFragment : Fragment() {
         lifecycleScope.launch {
             val result = courtRepository.getNearbyTennisCourts(location)
             result.onSuccess { courts ->
-<<<<<<< HEAD
                 allCourtsList.clear()
                 allCourtsList.addAll(courts)
-                courtList.clear()
-                courtList.addAll(courts)
-                adapter.notifyDataSetChanged()
-                updateState()
-                updateMapMarkers()
-=======
-                masterCourtList.clear()
-                masterCourtList.addAll(courts)
-                applyFilterToCourtList()
->>>>>>> origin/main
+                applyLiveFiltering()
             }.onFailure {
-                applyFilterToCourtList()
+                updateState()
             }
         }
-    }
-
-    private fun applyFilterToCourtList() {
-        courtList.clear()
-        if (!activeFilterCriteria.isFiltersActive) {
-            courtList.addAll(masterCourtList)
-        } else {
-            val filtered = masterCourtList.filter { court ->
-                val distMiles = court.distanceMiles ?: 0.0
-                val matchesDist = distMiles <= activeFilterCriteria.maxDistanceMiles
-
-                val courtRating = court.rating ?: 0.0
-                val matchesRating = courtRating >= activeFilterCriteria.minRatingStars
-
-                val matchesOpenNow = if (activeFilterCriteria.isOpenNowChecked) court.isOpen != false else true
-
-                val isFreeSelected = activeFilterCriteria.isFreeChecked
-                val isPaidSelected = activeFilterCriteria.isPaidChecked
-                val isMembershipSelected = activeFilterCriteria.isMembershipChecked
-
-                val hasAccessFilter = (isFreeSelected || isPaidSelected || isMembershipSelected) &&
-                        !(isFreeSelected && isPaidSelected && isMembershipSelected)
-
-                val matchesAccess = if (!hasAccessFilter) {
-                    true
-                } else {
-                    val courtType = court.primaryType?.lowercase(Locale.ROOT) ?: ""
-                    val courtName = court.name.lowercase(Locale.ROOT)
-                    val isFreeCourt = courtType.contains("free") || courtType.contains("park") || courtName.contains("park") || courtName.contains("public")
-                    val isPaidCourt = courtType.contains("paid") || courtName.contains("center") || courtName.contains("club")
-                    val isMembershipCourt = courtType.contains("membership") || courtName.contains("club")
-
-                    (isFreeSelected && isFreeCourt) ||
-                    (isPaidSelected && isPaidCourt) ||
-                    (isMembershipSelected && isMembershipCourt)
-                }
-
-                matchesDist && matchesRating && matchesOpenNow && matchesAccess
-            }
-            courtList.addAll(filtered)
-        }
-        adapter.notifyDataSetChanged()
-        updateState()
     }
 
     private fun updateState() {

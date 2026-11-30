@@ -14,15 +14,17 @@ import androidx.appcompat.widget.SwitchCompat
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 
 data class FilterCriteria(
-    val maxDistanceMiles: Int = 10,
-    val minRatingStars: Int = 4,
+    val maxDistanceMiles: Int = 25,
+    val minRatingStars: Int = 1,
     val isFreeChecked: Boolean = false,
     val isPaidChecked: Boolean = false,
     val isMembershipChecked: Boolean = false,
     val isOpenNowChecked: Boolean = false,
-    val isFiltersActive: Boolean = false
+    val isFiltersActive: Boolean = false,
+    val accessTypes: List<String> = emptyList()
 )
 
 class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
@@ -30,11 +32,10 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
     var currentCriteria = FilterCriteria()
     var onFilterChangedListener: ((FilterCriteria) -> Unit)? = null
 
-    // Backward compatibility properties if referenced elsewhere
-    var distanceMiles: Int
-        get() = currentCriteria.maxDistanceMiles
+    var distanceMiles: Double
+        get() = currentCriteria.maxDistanceMiles.toDouble()
         set(value) {
-            currentCriteria = currentCriteria.copy(maxDistanceMiles = value)
+            currentCriteria = currentCriteria.copy(maxDistanceMiles = value.toInt())
         }
 
     var selectedRating: Int
@@ -53,9 +54,28 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
     private lateinit var chipFree: Chip
     private lateinit var chipPaid: Chip
     private lateinit var chipMembership: Chip
+    private lateinit var chipGroupAccess: ChipGroup
     private lateinit var switchOpenNow: SwitchCompat
 
     private var isInitializing = true
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        arguments?.let {
+            val dist = it.getDouble("max_distance", 25.0).toInt()
+            val rating = it.getInt("min_rating", 1)
+            val openNow = it.getBoolean("open_now", false)
+            val active = it.getBoolean("is_filters_active", false)
+            val access = it.getStringArrayList("access_types") ?: arrayListOf()
+            currentCriteria = FilterCriteria(
+                maxDistanceMiles = dist,
+                minRatingStars = rating,
+                isOpenNowChecked = openNow,
+                isFiltersActive = active,
+                accessTypes = access
+            )
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -73,6 +93,7 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
         chipFree = view.findViewById(R.id.chip_free)
         chipPaid = view.findViewById(R.id.chip_paid)
         chipMembership = view.findViewById(R.id.chip_membership)
+        chipGroupAccess = view.findViewById(R.id.chip_group_access)
         switchOpenNow = view.findViewById(R.id.switch_open_now)
 
         starButtons = listOf(
@@ -83,16 +104,15 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
             view.findViewById(R.id.btn_star_5)
         )
 
-        // Initialize view values with preserved criteria
         isInitializing = true
 
         val dist = currentCriteria.maxDistanceMiles
         seekBarDistance.progress = (dist - 1).coerceIn(0, 24)
         updateDistanceLabel(dist)
 
-        chipFree.isChecked = currentCriteria.isFreeChecked
-        chipPaid.isChecked = currentCriteria.isPaidChecked
-        chipMembership.isChecked = currentCriteria.isMembershipChecked
+        chipFree.isChecked = currentCriteria.isFreeChecked || currentCriteria.accessTypes.contains("Free")
+        chipPaid.isChecked = currentCriteria.isPaidChecked || currentCriteria.accessTypes.contains("Paid")
+        chipMembership.isChecked = currentCriteria.isMembershipChecked || currentCriteria.accessTypes.contains("Membership")
         switchOpenNow.isChecked = currentCriteria.isOpenNowChecked
 
         updateStarSelection(currentCriteria.minRatingStars)
@@ -100,12 +120,11 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
         isInitializing = false
 
-        // 1. Distance SeekBar Live Listener
         seekBarDistance.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 val newDist = progress + 1
                 updateDistanceLabel(newDist)
-                if (!isInitializing) {
+                if (fromUser && !isInitializing) {
                     onControlInteracted(newDist = newDist)
                 }
             }
@@ -113,7 +132,6 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
             override fun onStopTrackingTouch(seekBar: SeekBar?) {}
         })
 
-        // 2. Rating Star Buttons Live Listener
         starButtons.forEachIndexed { index, button ->
             val rating = index + 1
             button.setOnClickListener {
@@ -124,7 +142,6 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
             }
         }
 
-        // 3. Facility Access Chips Live Listener
         val chipListener = { _: View, _: Boolean ->
             if (!isInitializing) {
                 onControlInteracted()
@@ -134,7 +151,6 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
         chipPaid.setOnCheckedChangeListener(chipListener)
         chipMembership.setOnCheckedChangeListener(chipListener)
 
-        // 4. Open Now Switch Live Listener
         switchOpenNow.setOnCheckedChangeListener { _, _ ->
             if (!isInitializing) {
                 onControlInteracted()
@@ -143,15 +159,12 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
 
         btnClose.setOnClickListener { dismiss() }
 
-        // 5. Apply / Disable Button Click Action
         btnApplyFilters.setOnClickListener {
             if (currentCriteria.isFiltersActive) {
-                // Clicked "Disable Filters": disable filtering, keep selected control values
                 currentCriteria = currentCriteria.copy(isFiltersActive = false)
                 updateButtonVisualState(false)
                 notifyFilterUpdated()
             } else {
-                // Clicked "Apply Filters": enable filtering with current selections
                 currentCriteria = buildCurrentCriteria(active = true)
                 updateButtonVisualState(true)
                 notifyFilterUpdated()
@@ -179,6 +192,11 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
         dist: Int = seekBarDistance.progress + 1,
         rating: Int = currentCriteria.minRatingStars
     ): FilterCriteria {
+        val access = mutableListOf<String>()
+        if (chipFree.isChecked) access.add("Free")
+        if (chipPaid.isChecked) access.add("Paid")
+        if (chipMembership.isChecked) access.add("Membership")
+
         return FilterCriteria(
             maxDistanceMiles = dist,
             minRatingStars = rating,
@@ -186,7 +204,8 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
             isPaidChecked = chipPaid.isChecked,
             isMembershipChecked = chipMembership.isChecked,
             isOpenNowChecked = switchOpenNow.isChecked,
-            isFiltersActive = active
+            isFiltersActive = active,
+            accessTypes = access
         )
     }
 
@@ -197,6 +216,15 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
         } else {
             onFilterAppliedListener?.invoke(25, 1)
         }
+
+        val resultBundle = Bundle().apply {
+            putBoolean("is_filters_active", currentCriteria.isFiltersActive)
+            putDouble("max_distance", currentCriteria.maxDistanceMiles.toDouble())
+            putInt("min_rating", currentCriteria.minRatingStars)
+            putBoolean("open_now", currentCriteria.isOpenNowChecked)
+            putStringArrayList("access_types", ArrayList(currentCriteria.accessTypes))
+        }
+        parentFragmentManager.setFragmentResult("filter_result", resultBundle)
     }
 
     private fun updateDistanceLabel(miles: Int) {
@@ -206,22 +234,18 @@ class FilterBottomSheetDialogFragment : BottomSheetDialogFragment() {
     private fun updateButtonVisualState(isFiltersActive: Boolean) {
         if (isFiltersActive) {
             btnApplyFilters.text = "Disable Filters"
-            btnApplyFilters.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#FFFFFF"))
+            btnApplyFilters.setBackgroundColor(Color.parseColor("#FFFFFF"))
             btnApplyFilters.setTextColor(Color.parseColor("#272727"))
-            btnApplyFilters.strokeColor = ColorStateList.valueOf(Color.parseColor("#272727"))
-            btnApplyFilters.strokeWidth = (1 * resources.displayMetrics.density).toInt()
         } else {
             btnApplyFilters.text = "Apply Filters"
-            btnApplyFilters.backgroundTintList = ColorStateList.valueOf(Color.parseColor("#272727"))
+            btnApplyFilters.setBackgroundColor(Color.parseColor("#272727"))
             btnApplyFilters.setTextColor(Color.parseColor("#FFFFFF"))
-            btnApplyFilters.strokeColor = ColorStateList.valueOf(Color.TRANSPARENT)
-            btnApplyFilters.strokeWidth = 0
         }
     }
 
     private fun updateStarSelection(rating: Int) {
         currentCriteria = currentCriteria.copy(minRatingStars = rating)
-        tvRatingValue.text = if (rating == 1) "1 star & up" else "$rating stars & up"
+        tvRatingValue.text = if (rating <= 1) "Any rating" else "$rating stars & up"
         starButtons.forEachIndexed { index, button ->
             val starLevel = index + 1
             if (starLevel == rating) {

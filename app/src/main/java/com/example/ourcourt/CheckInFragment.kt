@@ -1,6 +1,8 @@
 package com.example.ourcourt
 
 import android.app.DatePickerDialog
+import android.app.TimePickerDialog
+import android.content.Context
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -12,22 +14,22 @@ import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
+import com.example.ourcourt.data.model.TennisCourtPlace
 import java.util.Calendar
+import java.util.Locale
 
 class CheckInFragment : Fragment() {
 
+    private var courtPlace: TennisCourtPlace? = null
     private var courtItem: CourtItem? = null
 
-    private var selectedDateOption: String = "Today"
-    private var selectedTimeOfDay: String = "Evening"
+    private var selectedDateOption: String = "Tomorrow"
+    private var selectedExactTime: String = "06:30 PM"
 
     private lateinit var btnDateToday: MaterialButton
     private lateinit var btnDateTomorrow: MaterialButton
     private lateinit var btnDateCustom: MaterialButton
-
-    private lateinit var btnTimeMorning: MaterialButton
-    private lateinit var btnTimeAfternoon: MaterialButton
-    private lateinit var btnTimeEvening: MaterialButton
+    private lateinit var btnExactTime: MaterialButton
 
     private lateinit var rgPlayReason: RadioGroup
     private lateinit var switchMatchSimilar: SwitchCompat
@@ -35,6 +37,7 @@ class CheckInFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        courtPlace = arguments?.getSerializable("court_place") as? TennisCourtPlace
         courtItem = arguments?.getSerializable("court_item") as? CourtItem
     }
 
@@ -51,10 +54,9 @@ class CheckInFragment : Fragment() {
         btnDateToday = view.findViewById(R.id.btn_date_today)
         btnDateTomorrow = view.findViewById(R.id.btn_date_tomorrow)
         btnDateCustom = view.findViewById(R.id.btn_date_custom)
+        btnExactTime = view.findViewById(R.id.btn_time_evening)
 
-        btnTimeMorning = view.findViewById(R.id.btn_time_morning)
-        btnTimeAfternoon = view.findViewById(R.id.btn_time_afternoon)
-        btnTimeEvening = view.findViewById(R.id.btn_time_evening)
+        btnExactTime.text = selectedExactTime
 
         rgPlayReason = view.findViewById(R.id.rg_play_reason)
         switchMatchSimilar = view.findViewById(R.id.switch_match_similar)
@@ -64,27 +66,16 @@ class CheckInFragment : Fragment() {
             parentFragmentManager.popBackStack()
         }
 
-        courtItem?.let { court ->
-            tvCourtName.text = court.name
-        }
+        val courtNameStr = courtPlace?.name ?: courtItem?.name ?: "Randall Tennis Courts"
+        tvCourtName.text = courtNameStr
 
         setupDateButtons()
-        setupTimeButtons()
+        setupTimePicker()
 
         btnConfirmCheckIn.setOnClickListener {
-            val court = courtItem ?: CourtItem(
-                id = "default_dolores",
-                name = "Dolores Park Courts",
-                rating = "4.8",
-                distance = "0.5 mi",
-                details = "Dolores St & 18th St · San Francisco",
-                surface = "Hard",
-                isOpen = true,
-                address = "Dolores St & 18th St",
-                hours = "Open now · Closes 10 PM",
-                lighting = "Lit",
-                courtCount = "6 courts"
-            )
+            val cId = courtPlace?.placeId ?: courtItem?.id ?: "randall_tennis"
+            val cName = courtPlace?.name ?: courtItem?.name ?: "Randall Tennis Courts"
+            val cLocation = courtPlace?.shortFormattedAddress ?: courtPlace?.formattedAddress ?: courtItem?.address ?: "Washington, DC"
 
             val selectedRadioButtonId = rgPlayReason.checkedRadioButtonId
             if (selectedRadioButtonId == -1) {
@@ -92,49 +83,59 @@ class CheckInFragment : Fragment() {
                 return@setOnClickListener
             }
             val rb = view.findViewById<RadioButton>(selectedRadioButtonId)
-            val playReason = rb?.text?.toString() ?: "Casual Play"
+            val playReason = rb?.text?.toString() ?: "Looking for Partner"
 
-            val userName = "You" // Current user
-            val userSkill = "UTR 6.0"
-            val initials = "YO"
+            val prefs = requireContext().getSharedPreferences("our_court_prefs", Context.MODE_PRIVATE)
+            val userName = prefs.getString("profile_display_name", "Alex Rivera") ?: "Alex Rivera"
+            val userSkill = prefs.getString("profile_skill", "NTRP 3.5 / UTR 5.2") ?: "UTR 5.2"
+            val initials = if (userName.isNotEmpty()) {
+                val parts = userName.trim().split(" ")
+                if (parts.size >= 2) "${parts[0].take(1)}${parts[1].take(1)}".uppercase() else userName.take(2).uppercase()
+            } else "AR"
 
-            // Prevent duplicate entries for same date & court
-            if (CheckInDataStore.hasCheckedInForDate(requireContext(), court.id, selectedDateOption, userName)) {
-                Toast.makeText(requireContext(), "You have already checked in for $selectedDateOption at this court!", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-
-            // Save check-in
-            CheckInDataStore.addCheckIn(
+            // 1. Upsert check-in in Daily Sign-Up Sheet (Allow one check-in per user, court, and date; update time if changed)
+            CheckInDataStore.addOrUpdateCheckIn(
                 context = requireContext(),
-                courtId = court.id,
-                courtName = court.name,
+                courtId = cId,
+                courtName = cName,
                 userName = userName,
                 userSkill = userSkill,
                 avatarInitials = initials,
                 dateSelection = selectedDateOption,
-                timeOfDay = selectedTimeOfDay,
+                timeOfDay = selectedExactTime,
                 playReason = playReason,
                 matchSimilar = switchMatchSimilar.isChecked
             )
 
-            // Also record to Court History and Hit List
+            // 2. Record to Court History and Hit List (added once)
             val now = System.currentTimeMillis()
-            val dateFormat = java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault())
+            val dateFormat = java.text.SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
             val dateStr = dateFormat.format(java.util.Date(now))
-            CourtHistoryManager.recordCourtView(requireContext(), court.id, court.name)
+            CourtHistoryManager.recordCourtView(requireContext(), cId, cName)
             HitListDataStore.recordVisit(
-                courtId = court.id,
-                courtName = court.name,
-                location = court.address ?: court.details,
+                courtId = cId,
+                courtName = cName,
+                location = cLocation,
                 dateStr = dateStr,
                 timestamp = now
             )
 
-            Toast.makeText(requireContext(), "Check-in confirmed successfully!", Toast.LENGTH_SHORT).show()
+            // 3. Upsert Community Post (update existing post for user/court without duplicates)
+            val communityPost = PostItem(
+                initials = initials,
+                authorName = userName,
+                skillBadge = userSkill,
+                timestampCategory = "$selectedDateOption at $selectedExactTime",
+                content = "Checked in for $playReason at $cName.",
+                courtName = cName,
+                commentsCount = "0"
+            )
+            CommunityDataStore.addOrUpdatePost(requireContext(), communityPost)
 
-            // Report about shared storage / backend
-            // "Check-ins are stored in CheckInDataStore (local in-memory/runtime storage). Cross-device sharing across different physical devices requires a cloud backend like Firebase Firestore."
+            Toast.makeText(requireContext(), "Check-in confirmed and shared!", Toast.LENGTH_SHORT).show()
+
+            // Report on cross-device visibility:
+            // "Check-ins and posts are stored locally/shared via SharedPreferences on device. Cross-device synchronization across different physical devices requires a cloud backend like Firebase Firestore."
 
             parentFragmentManager.popBackStack()
         }
@@ -182,7 +183,7 @@ class CheckInFragment : Fragment() {
                 requireContext(),
                 { _, year, month, dayOfMonth ->
                     val cal = Calendar.getInstance().apply { set(year, month, dayOfMonth) }
-                    val sdf = java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault())
+                    val sdf = java.text.SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
                     val formatted = sdf.format(cal.time)
                     btnDateCustom.text = formatted
                     updateDateUi(formatted)
@@ -192,39 +193,38 @@ class CheckInFragment : Fragment() {
                 calendar.get(Calendar.DAY_OF_MONTH)
             ).show()
         }
-        updateDateUi("Today")
+        updateDateUi("Tomorrow")
     }
 
-    private fun setupTimeButtons() {
-        val selectedBg = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#272727"))
-        val selectedText = android.graphics.Color.parseColor("#FFFFFF")
-        val unselectedBg = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#FFFFFF"))
-        val unselectedText = android.graphics.Color.parseColor("#272727")
-        val strokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#D4D4D4"))
-        val transparentStroke = android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+    private fun setupTimePicker() {
+        val btnMorning = view?.findViewById<MaterialButton>(R.id.btn_time_morning)
+        val btnAfternoon = view?.findViewById<MaterialButton>(R.id.btn_time_afternoon)
+        btnMorning?.visibility = View.GONE
+        btnAfternoon?.visibility = View.GONE
 
-        fun updateTimeUi(selected: String) {
-            selectedTimeOfDay = selected
-            val buttons = listOf(btnTimeMorning, btnTimeAfternoon, btnTimeEvening)
-            val names = listOf("Morning", "Afternoon", "Evening")
-            buttons.forEachIndexed { index, btn ->
-                if (names[index] == selected) {
-                    btn.backgroundTintList = selectedBg
-                    btn.setTextColor(selectedText)
-                    btn.strokeColor = transparentStroke
-                    btn.strokeWidth = 0
-                } else {
-                    btn.backgroundTintList = unselectedBg
-                    btn.setTextColor(unselectedText)
-                    btn.strokeColor = strokeColor
-                    btn.strokeWidth = 2
-                }
-            }
+        btnExactTime.text = selectedExactTime
+        btnExactTime.layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT
+
+        btnExactTime.setOnClickListener {
+            val cal = Calendar.getInstance()
+            val hour = cal.get(Calendar.HOUR_OF_DAY)
+            val minute = cal.get(Calendar.MINUTE)
+
+            TimePickerDialog(
+                requireContext(),
+                { _, hourOfDay, minuteOfHour ->
+                    val c = Calendar.getInstance().apply {
+                        set(Calendar.HOUR_OF_DAY, hourOfDay)
+                        set(Calendar.MINUTE, minuteOfHour)
+                    }
+                    val sdf = java.text.SimpleDateFormat("hh:mm a", Locale.getDefault())
+                    selectedExactTime = sdf.format(c.time)
+                    btnExactTime.text = selectedExactTime
+                },
+                hour,
+                minute,
+                false
+            ).show()
         }
-
-        btnTimeMorning.setOnClickListener { updateTimeUi("Morning") }
-        btnTimeAfternoon.setOnClickListener { updateTimeUi("Afternoon") }
-        btnTimeEvening.setOnClickListener { updateTimeUi("Evening") }
-        updateTimeUi("Evening")
     }
 }

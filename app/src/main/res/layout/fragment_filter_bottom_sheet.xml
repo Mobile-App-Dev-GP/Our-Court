@@ -84,7 +84,7 @@
                     android:id="@+id/tv_distance_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="10 miles"
+                    android:text="25 miles"
                     android:textColor="#686868"
                     android:textSize="14sp" />
             </LinearLayout>
@@ -95,7 +95,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:max="24"
-                android:progress="9" />
+                android:progress="24" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -140,7 +140,7 @@
                     android:id="@+id/tv_rating_value"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="4 stars &amp; up"
+                    android:text="Any rating"
                     android:textColor="#686868"
                     android:textSize="14sp" />
             </LinearLayout>
@@ -187,15 +187,14 @@
 
                 <Button
                     android:id="@+id/btn_star_4"
-                    style="@style/Widget.MaterialComponents.Button"
+                    style="@style/Widget.MaterialComponents.Button.OutlinedButton"
                     android:layout_width="0dp"
                     android:layout_height="40dp"
                     android:layout_marginHorizontal="2dp"
                     android:layout_weight="1"
-                    android:backgroundTint="#272727"
                     android:text="4 ☆"
-                    android:textColor="#FFFFFF"
-                    android:textSize="12sp" />
+                    android:textSize="12sp"
+                    app:strokeColor="#D4D4D4" />
 
                 <Button
                     android:id="@+id/btn_star_5"
@@ -231,7 +230,6 @@
                     style="@style/Widget.MaterialComponents.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="true"
                     android:text="Free" />
 
                 <com.google.android.material.chip.Chip
@@ -283,7 +281,7 @@
                     android:id="@+id/switch_open_now"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:checked="true" />
+                    android:checked="false" />
             </LinearLayout>
 
         </LinearLayout>

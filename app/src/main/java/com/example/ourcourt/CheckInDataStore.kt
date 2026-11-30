@@ -1,7 +1,6 @@
 package com.example.ourcourt
 
 import android.content.Context
-import android.content.SharedPreferences
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -9,7 +8,7 @@ object CheckInDataStore {
     private const val PREF_NAME = "check_ins_prefs"
     private const val KEY_CHECK_INS = "key_check_ins_json"
 
-    private fun getAllCheckIns(context: Context): MutableList<CheckInItem> {
+    fun getAllCheckIns(context: Context): MutableList<CheckInItem> {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         val jsonStr = prefs.getString(KEY_CHECK_INS, null)
         val list = mutableListOf<CheckInItem>()
@@ -73,7 +72,7 @@ object CheckInDataStore {
         }.sortedByDescending { it.timestamp }
     }
 
-    fun addCheckIn(
+    fun addOrUpdateCheckIn(
         context: Context,
         courtId: String,
         courtName: String,
@@ -86,8 +85,9 @@ object CheckInDataStore {
         matchSimilar: Boolean
     ): CheckInItem {
         val list = getAllCheckIns(context).toMutableList()
+        val existingIndex = list.indexOfFirst { (it.courtId == courtId || it.courtName.equals(courtName, ignoreCase = true)) && it.userName.equals(userName, ignoreCase = true) && it.dateSelection.equals(dateSelection, ignoreCase = true) }
         val checkIn = CheckInItem(
-            checkInId = System.currentTimeMillis().toString(),
+            checkInId = if (existingIndex >= 0) list[existingIndex].checkInId else System.currentTimeMillis().toString(),
             courtId = courtId,
             courtName = courtName,
             userName = userName,
@@ -99,7 +99,11 @@ object CheckInDataStore {
             matchSimilar = matchSimilar,
             timestamp = System.currentTimeMillis()
         )
-        list.add(0, checkIn)
+        if (existingIndex >= 0) {
+            list[existingIndex] = checkIn
+        } else {
+            list.add(0, checkIn)
+        }
         saveAllCheckIns(context, list)
         return checkIn
     }
