@@ -1,11 +1,31 @@
 const express = require('express');
+const fs = require('fs');
+const path = require('path');
+
 const app = express();
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3001;
+
+function getUnsplashAccessKey() {
+    if (process.env.UNSPLASH_ACCESS_KEY) {
+        return process.env.UNSPLASH_ACCESS_KEY;
+    }
+    try {
+        const localPropsPath = path.join(__dirname, 'local.properties');
+        if (fs.existsSync(localPropsPath)) {
+            const content = fs.readFileSync(localPropsPath, 'utf8');
+            const match = content.match(/UNSPLASH_ACCESS_KEY\s*=\s*(.+)/);
+            if (match && match[1]) {
+                return match[1].trim();
+            }
+        }
+    } catch (_) {}
+    return '';
+}
 
 app.get('/api/courts/photos', async (req, res) => {
-    const accessKey = process.env.UNSPLASH_ACCESS_KEY;
+    const accessKey = getUnsplashAccessKey();
     if (!accessKey) {
-        return res.status(500).json({ error: 'UNSPLASH_ACCESS_KEY environment variable is not configured on the server.' });
+        return res.status(500).json({ error: 'UNSPLASH_ACCESS_KEY is not configured in local.properties or environment variable.' });
     }
     try {
         const fetch = (...args) => import('node-fetch').then(({default: fetch}) => fetch(...args));
