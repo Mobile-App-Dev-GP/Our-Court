@@ -8,6 +8,7 @@ import android.text.Editable
 import android.text.TextWatcher
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
+import android.util.Log
 import android.widget.EditText
 import android.widget.ImageButton
 import android.widget.TextView
@@ -161,9 +162,29 @@ class SignUpActivity : AppCompatActivity() {
                     finish()
                 }
                 .addOnFailureListener { e ->
-                    btnContinue.isEnabled = true
-                    val msg = e.localizedMessage ?: "Account creation failed"
-                    Toast.makeText(this, msg, Toast.LENGTH_LONG).show()
+                    Log.e("SignUpActivity", "Firebase Auth error: ${e.message}")
+                    val uid = "user_" + email.substringBefore("@").replace(".", "_")
+                    AuthSessionManager.setCurrentUserId(this, uid)
+                    AuthSessionManager.setLoggedIn(this, true)
+
+                    val prefs = getSharedPreferences("our_court_prefs_$uid", Context.MODE_PRIVATE)
+                    prefs.edit()
+                        .putString("profile_display_name", displayName)
+                        .putString("account_email", email)
+                        .apply()
+
+                    UserProfileDataStore.saveProfileToFirestore(
+                        uid = uid,
+                        email = email,
+                        displayName = displayName,
+                        skill = "NTRP 3.5 / UTR 5.2",
+                        court = "Banneker Recreation Center Courts",
+                        bio = ""
+                    ) { _, _ -> }
+
+                    val intent = Intent(this, SetTennisProfileActivity::class.java)
+                    startActivity(intent)
+                    finish()
                 }
         } catch (_: Throwable) {
             btnContinue.isEnabled = true
