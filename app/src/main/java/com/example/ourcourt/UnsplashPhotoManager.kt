@@ -27,43 +27,50 @@ object UnsplashPhotoManager {
     suspend fun fetchPhotosIfNeeded() {
         if (isFetched && cachedPhotos.isNotEmpty()) return
         withContext(Dispatchers.IO) {
-            try {
-                val url = URL("http://localhost:3001/api/courts/photos")
-                val connection = url.openConnection() as HttpURLConnection
-                connection.connectTimeout = 5000
-                connection.readTimeout = 5000
-                connection.requestMethod = "GET"
+            val endpoints = listOf(
+                "http://localhost:3001/api/courts/photos",
+                "http://10.0.2.2:3001/api/courts/photos"
+            )
+            for (endpoint in endpoints) {
+                try {
+                    val url = URL(endpoint)
+                    val connection = url.openConnection() as HttpURLConnection
+                    connection.connectTimeout = 3000
+                    connection.readTimeout = 3000
+                    connection.requestMethod = "GET"
 
-                val responseCode = connection.responseCode
-                Log.d(TAG, "Unsplash API HTTP Status: $responseCode")
+                    val responseCode = connection.responseCode
+                    Log.d(TAG, "Unsplash API HTTP Status ($endpoint): $responseCode")
 
-                if (responseCode == 200) {
-                    val responseStr = connection.inputStream.bufferedReader().use { it.readText() }
-                    val jsonObj = JSONObject(responseStr)
-                    val jsonArray = jsonObj.optJSONArray("photos")
-                    val list = mutableListOf<UnsplashPhoto>()
-                    if (jsonArray != null) {
-                        for (i in 0 until jsonArray.length()) {
-                            val item = jsonArray.getJSONObject(i)
-                            list.add(
-                                UnsplashPhoto(
-                                    id = item.getString("id"),
-                                    url = item.getString("url"),
-                                    photographerName = item.optString("photographerName", "Unsplash Photographer"),
-                                    photographerUrl = item.optString("photographerUrl", "https://unsplash.com"),
-                                    unsplashUrl = item.optString("unsplashUrl", "https://unsplash.com")
+                    if (responseCode == 200) {
+                        val responseStr = connection.inputStream.bufferedReader().use { it.readText() }
+                        val jsonObj = JSONObject(responseStr)
+                        val jsonArray = jsonObj.optJSONArray("photos")
+                        val list = mutableListOf<UnsplashPhoto>()
+                        if (jsonArray != null) {
+                            for (i in 0 until jsonArray.length()) {
+                                val item = jsonArray.getJSONObject(i)
+                                list.add(
+                                    UnsplashPhoto(
+                                        id = item.getString("id"),
+                                        url = item.getString("url"),
+                                        photographerName = item.optString("photographerName", "Unsplash Photographer"),
+                                        photographerUrl = item.optString("photographerUrl", "https://unsplash.com"),
+                                        unsplashUrl = item.optString("unsplashUrl", "https://unsplash.com")
+                                    )
                                 )
-                            )
+                            }
+                        }
+                        if (list.isNotEmpty()) {
+                            cachedPhotos = list
+                            isFetched = true
+                            Log.d(TAG, "Parsed ${list.size} Unsplash photos successfully from $endpoint.")
+                            break
                         }
                     }
-                    cachedPhotos = list
-                    isFetched = true
-                    Log.d(TAG, "Parsed ${list.size} Unsplash photos successfully.")
-                } else {
-                    Log.e(TAG, "Unsplash API request failed with HTTP status code: $responseCode")
+                } catch (e: Exception) {
+                    Log.d(TAG, "Attempt $endpoint failed: ${e.message}")
                 }
-            } catch (e: Exception) {
-                Log.e(TAG, "Error fetching Unsplash photos: ${e.message}", e)
             }
         }
     }
