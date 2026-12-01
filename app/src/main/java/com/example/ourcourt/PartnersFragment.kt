@@ -6,8 +6,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
 import android.widget.Button
-import android.widget.EditText
 import android.widget.PopupWindow
 import android.widget.TextView
 import android.widget.Toast
@@ -114,9 +115,21 @@ class PartnersFragment : Fragment() {
         )
 
         val layoutLocalBoard = popupView.findViewById<View>(R.id.layout_local_board)
-        val etZipInput = popupView.findViewById<EditText>(R.id.et_zip_input)
+        val etZipInput = popupView.findViewById<android.widget.AutoCompleteTextView>(R.id.et_zip_input)
         val btnApplyZip = popupView.findViewById<Button>(R.id.btn_apply_zip)
         val tvZipError = popupView.findViewById<TextView>(R.id.tv_zip_error)
+
+        val dcSuggestions = listOf(
+            "Columbia Heights", "Georgetown", "Dupont Circle",
+            "Adams Morgan", "Capitol Hill", "Anacostia", "Petworth", "Shaw",
+            "Navy Yard", "Logan Circle", "Foggy Bottom", "Tenleytown", "Cleveland Park",
+            "Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6", "Ward 7", "Ward 8",
+            "20001", "20002", "20003", "20005", "20007", "20008", "20009", "20010",
+            "20011", "20012", "20016", "20017", "20018", "20019", "20020", "20036", "20059"
+        )
+        val autoAdapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, dcSuggestions)
+        etZipInput.setAdapter(autoAdapter)
+        etZipInput.threshold = 1
 
         layoutLocalBoard.setOnClickListener {
             currentSelectedLocation = "Washington, DC"

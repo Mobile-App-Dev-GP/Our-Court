@@ -4,19 +4,24 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.location.Geocoder
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
+import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.ArrayAdapter
+import android.widget.AutoCompleteTextView
+import android.widget.EditText
 import android.widget.ImageView
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -28,40 +33,48 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.ourcourt.data.model.LatLng
 import com.example.ourcourt.data.model.TennisCourtPlace
-import com.example.ourcourt.data.repository.PlacesRepository
-import com.example.ourcourt.data.repository.PlacesRepositoryImpl
+import com.example.ourcourt.data.repository.CourtRepository
+import com.example.ourcourt.data.repository.LocalCourtRepositoryImpl
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
-import com.google.android.material.textfield.MaterialAutoCompleteTextView
+import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.maplibre.android.MapLibre
+import org.maplibre.android.annotations.MarkerOptions
+import org.maplibre.android.camera.CameraUpdateFactory
+import org.maplibre.android.maps.MapLibreMap
+import org.maplibre.android.maps.MapView
 import java.util.Locale
 
 class DiscoverFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView
+    private lateinit var mapView: MapView
     private lateinit var tvCourtsSub: TextView
     private lateinit var tvLocationLabel: TextView
     private lateinit var layoutLocation: View
     private lateinit var layoutEmptyState: View
-    private lateinit var etSearch: MaterialAutoCompleteTextView
+    private lateinit var etSearch: AutoCompleteTextView
+    private lateinit var btnMapToggle: MaterialButton
 
-    private lateinit var placesRepository: PlacesRepository
+    private lateinit var courtRepository: CourtRepository
     private lateinit var fusedLocationClient: FusedLocationProviderClient
 
-    private val allCourtList = mutableListOf<TennisCourtPlace>()
-    private val filteredCourtList = mutableListOf<TennisCourtPlace>()
+    private var allCourtsList = mutableListOf<TennisCourtPlace>()
+    private var courtList = mutableListOf<TennisCourtPlace>()
+    private val allSuggestionsList = mutableSetOf<String>()
     private lateinit var adapter: CourtAdapter
+    private lateinit var autocompleteAdapter: ArrayAdapter<String>
 
-    // Default fallback user location (Washington, DC)
+    private var filterCriteria = FilterCriteria()
+
+    private var mapLibreMap: MapLibreMap? = null
+    private var isMapViewActive = false
+
     private var currentLocation: LatLng = LatLng(38.9072, -77.0369)
-
-    private var isFiltersActive = false
-    private var maxDistanceMiles: Double = 25.0
-    private var minRatingFilter: Int = 1
-    private var accessTypesFilter: Set<String> = emptySet()
-    private var openNowOnlyFilter: Boolean = false
+    private var searchQuery: String = ""
 
     private val locationPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
@@ -71,10 +84,16 @@ class DiscoverFragment : Fragment() {
         if (granted) {
             fetchDeviceLocationAndCourts()
         } else {
-            // Permission denied: Use fallback location
             updateLocationHeader("Washington, DC")
             loadNearbyCourts(currentLocation)
         }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        try {
+            MapLibre.getInstance(requireContext().applicationContext)
+        } catch (_: Exception) {}
     }
 
     override fun onCreateView(
@@ -84,80 +103,98 @@ class DiscoverFragment : Fragment() {
     ): View? {
         val view = inflater.inflate(R.layout.fragment_discover, container, false)
         recyclerView = view.findViewById(R.id.recycler_courts)
+        mapView = view.findViewById(R.id.map_view)
         tvCourtsSub = view.findViewById(R.id.tv_courts_sub)
         tvLocationLabel = view.findViewById(R.id.tv_location_label)
         layoutLocation = view.findViewById(R.id.layout_location)
         layoutEmptyState = view.findViewById(R.id.layout_empty_state)
         etSearch = view.findViewById(R.id.et_search)
+        btnMapToggle = view.findViewById(R.id.btn_map_toggle)
 
-        placesRepository = PlacesRepositoryImpl(requireContext())
+        courtRepository = LocalCourtRepositoryImpl(requireContext())
         fusedLocationClient = LocationServices.getFusedLocationProviderClient(requireActivity())
 
         var lastClickTime = 0L
-        adapter = CourtAdapter(filteredCourtList, viewLifecycleOwner.lifecycleScope) { selectedCourt ->
+        adapter = CourtAdapter(courtList, viewLifecycleOwner.lifecycleScope) { selectedCourt ->
             val now = System.currentTimeMillis()
             if (now - lastClickTime > 600L) {
                 lastClickTime = now
-                openCourtDetails(selectedCourt)
+                val detailsFragment = CourtDetailsFragment.newInstance(selectedCourt)
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.fragment_container, detailsFragment)
+                    .addToBackStack("CourtDetails")
+                    .commit()
             }
         }
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
         recyclerView.adapter = adapter
 
-        // Listen for filter results from FilterBottomSheetDialogFragment
-        parentFragmentManager.setFragmentResultListener("filter_result", this) { _, bundle ->
-            isFiltersActive = bundle.getBoolean("is_filters_active", false)
-            maxDistanceMiles = bundle.getDouble("max_distance", 25.0)
-            minRatingFilter = bundle.getInt("min_rating", 1)
-            accessTypesFilter = bundle.getStringArrayList("access_types")?.toSet() ?: emptySet()
-            openNowOnlyFilter = bundle.getBoolean("open_now", false)
-            applyFiltersAndRefresh()
+        // Setup MapLibre Lifecycle
+        mapView.onCreate(savedInstanceState)
+        setupMapLibre()
+
+        // Toggle List / Map View
+        btnMapToggle.setOnClickListener {
+            isMapViewActive = !isMapViewActive
+            if (isMapViewActive) {
+                btnMapToggle.text = "List View"
+                btnMapToggle.setIconResource(R.drawable.ic_list_checks)
+                recyclerView.visibility = View.GONE
+                mapView.visibility = View.VISIBLE
+                updateMapMarkers()
+            } else {
+                btnMapToggle.text = "Map View"
+                btnMapToggle.setIconResource(R.drawable.ic_map)
+                mapView.visibility = View.GONE
+                updateState()
+            }
         }
 
-        // Setup US Restricted Autocomplete Suggestions Dropdown
-        val autocompleteAdapter = ArrayAdapter<String>(
+        // Setup Autocomplete Search Suggestions Dropdown
+        autocompleteAdapter = ArrayAdapter<String>(
             requireContext(),
             android.R.layout.simple_dropdown_item_1line,
             mutableListOf()
         )
         etSearch.setAdapter(autocompleteAdapter)
+        etSearch.threshold = 1
 
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
                 val input = s?.toString()?.trim() ?: ""
-                if (input.length >= 2) {
-                    fetchUSGeocoderSuggestions(input, autocompleteAdapter)
-                }
+                searchQuery = input
+                filterLocalSuggestions(input)
+                applyLiveFiltering()
             }
             override fun afterTextChanged(s: Editable?) {}
         })
 
-        etSearch.setOnItemClickListener { _, _, position, _ ->
-            val selectedSuggestion = autocompleteAdapter.getItem(position) ?: return@setOnItemClickListener
-            performLocationSearch(selectedSuggestion)
+        etSearch.setOnItemClickListener { parent, _, position, _ ->
+            val selectedSuggestion = parent.getItemAtPosition(position) as? String ?: return@setOnItemClickListener
+            searchQuery = selectedSuggestion
+            etSearch.setText(selectedSuggestion)
+            etSearch.setSelection(selectedSuggestion.length)
+            applyLiveFiltering()
             hideKeyboard(etSearch)
         }
 
-        // Tapping location icon at top resets to current device GPS location
+        // Reset to Current Location
         layoutLocation.setOnClickListener {
             clearSavedSearchLocation()
             etSearch.setText("")
+            searchQuery = ""
             Toast.makeText(requireContext(), "Reverting to current location", Toast.LENGTH_SHORT).show()
             checkLocationPermissionAndFetch()
         }
 
-        // Setup Location Search Listener
+        // Search Action Listener
         etSearch.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH || actionId == EditorInfo.IME_ACTION_DONE) {
                 val query = etSearch.text.toString().trim()
-                if (query.isNotBlank()) {
-                    performLocationSearch(query)
-                } else {
-                    clearSavedSearchLocation()
-                    checkLocationPermissionAndFetch()
-                }
+                searchQuery = query
+                applyLiveFiltering()
                 hideKeyboard(etSearch)
                 true
             } else {
@@ -165,12 +202,42 @@ class DiscoverFragment : Fragment() {
             }
         }
 
+        // Setup Filter Bottom Sheet Listener
+        val btnFilter = view.findViewById<View>(R.id.btn_filter)
+        btnFilter.setOnClickListener {
+            val sheet = FilterBottomSheetDialogFragment().apply {
+                currentCriteria = this@DiscoverFragment.filterCriteria
+                onFilterChangedListener = { newCriteria ->
+                    this@DiscoverFragment.filterCriteria = newCriteria
+                    applyLiveFiltering()
+                }
+            }
+            sheet.show(parentFragmentManager, "FilterBottomSheet")
+        }
+
+        parentFragmentManager.setFragmentResultListener("filter_result", viewLifecycleOwner) { _, bundle ->
+            val active = bundle.getBoolean("is_filters_active", false)
+            val maxDist = bundle.getDouble("max_distance", 25.0).toInt()
+            val minRating = bundle.getInt("min_rating", 1)
+            val openNow = bundle.getBoolean("open_now", false)
+            val access = bundle.getStringArrayList("access_types") ?: arrayListOf()
+
+            filterCriteria = FilterCriteria(
+                maxDistanceMiles = maxDist,
+                minRatingStars = minRating,
+                isOpenNowChecked = openNow,
+                isFiltersActive = active,
+                accessTypes = access
+            )
+            applyLiveFiltering()
+        }
+
         updateState()
 
-        // Check if there is a saved search location from previous session
         val savedSearch = getSavedSearchLocation()
         if (savedSearch != null) {
             etSearch.setText(savedSearch.query)
+            searchQuery = savedSearch.query
             updateLocationHeader(savedSearch.cityLabel)
             currentLocation = savedSearch.latLng
             loadNearbyCourts(savedSearch.latLng)
@@ -178,139 +245,139 @@ class DiscoverFragment : Fragment() {
             checkLocationPermissionAndFetch()
         }
 
-        val btnFilter = view.findViewById<View>(R.id.btn_filter)
-        btnFilter.setOnClickListener {
-            val sheet = FilterBottomSheetDialogFragment().apply {
-                arguments = Bundle().apply {
-                    putBoolean("is_filters_active", isFiltersActive)
-                    putDouble("max_distance", maxDistanceMiles)
-                    putInt("min_rating", minRatingFilter)
-                    putBoolean("open_now", openNowOnlyFilter)
-                    putStringArrayList("access_types", ArrayList(accessTypesFilter))
-                }
-            }
-            sheet.show(parentFragmentManager, "FilterBottomSheet")
-        }
-
         return view
     }
 
-    private fun openCourtDetails(court: TennisCourtPlace) {
-        val detailsFragment = CourtDetailsFragment.newInstance(court)
-        parentFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, detailsFragment)
-            .addToBackStack("CourtDetails")
-            .commit()
-    }
+    private fun updateAutocompleteSuggestions() {
+        val suggestions = mutableSetOf<String>()
 
-    private fun applyFiltersAndRefresh() {
-        filteredCourtList.clear()
-        if (!isFiltersActive) {
-            filteredCourtList.addAll(allCourtList)
-        } else {
-            for (court in allCourtList) {
-                val matchesDistance = court.distanceMiles == null || court.distanceMiles <= maxDistanceMiles
-                val matchesRating = court.rating == null || court.rating >= minRatingFilter.toDouble()
-                // Open Now filter: Treat missing values as unknown. OPERATIONAL business status is NOT proof that court is open.
-                val matchesOpenNow = !openNowOnlyFilter || (court.isOpen == true)
+        val dcNeighborhoods = listOf(
+            "Washington, DC", "Columbia Heights", "Georgetown", "Dupont Circle",
+            "Adams Morgan", "Capitol Hill", "Anacostia", "Petworth", "Shaw",
+            "Navy Yard", "Logan Circle", "Foggy Bottom", "Tenleytown", "Cleveland Park",
+            "Ward 1", "Ward 2", "Ward 3", "Ward 4", "Ward 5", "Ward 6", "Ward 7", "Ward 8",
+            "20001", "20002", "20003", "20005", "20007", "20008", "20009", "20010",
+            "20011", "20012", "20016", "20017", "20018", "20019", "20020", "20036", "20059"
+        )
+        suggestions.addAll(dcNeighborhoods)
 
-                val matchesAccess = accessTypesFilter.isEmpty() || accessTypesFilter.any { chipText ->
-                    court.types.any { it.contains(chipText, ignoreCase = true) } ||
-                            (court.primaryType?.contains(chipText, ignoreCase = true) == true)
-                }
-
-                if (matchesDistance && matchesRating && matchesOpenNow && matchesAccess) {
-                    filteredCourtList.add(court)
+        allCourtsList.forEach { court ->
+            suggestions.add(court.name)
+            court.shortFormattedAddress?.let { suggestions.add(it) }
+            court.formattedAddress?.let { addr ->
+                val parts = addr.split(",")
+                parts.forEach { part ->
+                    val trimmed = part.trim()
+                    if (trimmed.isNotBlank() && !trimmed.contains("United States", ignoreCase = true)) {
+                        suggestions.add(trimmed)
+                    }
                 }
             }
         }
+
+        allSuggestionsList.clear()
+        allSuggestionsList.addAll(suggestions.sorted())
+    }
+
+    private fun filterLocalSuggestions(input: String) {
+        if (input.isBlank()) {
+            autocompleteAdapter.clear()
+            autocompleteAdapter.notifyDataSetChanged()
+            return
+        }
+
+        val matches = allSuggestionsList.filter {
+            it.contains(input, ignoreCase = true)
+        }.take(10)
+
+        autocompleteAdapter.clear()
+        autocompleteAdapter.addAll(matches)
+        autocompleteAdapter.notifyDataSetChanged()
+    }
+
+    private fun applyLiveFiltering() {
+        val filtered = allCourtsList.filter { court ->
+            val distMatch = !filterCriteria.isFiltersActive || court.distanceMiles == null || court.distanceMiles <= filterCriteria.maxDistanceMiles
+            val avgRating = ReviewDataStore.getAverageRating(court.courtId) ?: court.rating
+            val ratingMatch = !filterCriteria.isFiltersActive || filterCriteria.minRatingStars <= 1 || (avgRating != null && avgRating >= filterCriteria.minRatingStars)
+            val openMatch = !filterCriteria.isFiltersActive || !filterCriteria.isOpenNowChecked || court.isOpen == true || court.businessStatus == "OPERATIONAL"
+
+            val accessMatch = if (!filterCriteria.isFiltersActive || filterCriteria.accessTypes.isEmpty()) {
+                true
+            } else {
+                filterCriteria.accessTypes.all { filterOption ->
+                    when (filterOption) {
+                        "Public courts" -> court.accessFee == null || court.accessFee == "no" || court.accessFee == "free" || court.formattedAddress?.contains("Public", ignoreCase = true) == true
+                        "Lights available" -> court.hasLighting == true
+                        "Hard / Asphalt" -> court.surface?.contains("Hard", ignoreCase = true) == true || court.surface?.contains("Asphalt", ignoreCase = true) == true || court.primaryType?.contains("Hard", ignoreCase = true) == true || court.primaryType?.contains("Asphalt", ignoreCase = true) == true
+                        "Concrete" -> court.surface?.contains("Concrete", ignoreCase = true) == true || court.primaryType?.contains("Concrete", ignoreCase = true) == true
+                        "Clay" -> court.surface?.contains("Clay", ignoreCase = true) == true || court.primaryType?.contains("Clay", ignoreCase = true) == true
+                        "Grass" -> court.surface?.contains("Grass", ignoreCase = true) == true || court.primaryType?.contains("Grass", ignoreCase = true) == true
+                        else -> true
+                    }
+                }
+            }
+
+            val searchMatch = if (searchQuery.isBlank()) {
+                true
+            } else {
+                court.name.contains(searchQuery, ignoreCase = true) ||
+                        (court.formattedAddress?.contains(searchQuery, ignoreCase = true) == true) ||
+                        (court.shortFormattedAddress?.contains(searchQuery, ignoreCase = true) == true)
+            }
+
+            distMatch && ratingMatch && openMatch && accessMatch && searchMatch
+        }
+
+        courtList.clear()
+        courtList.addAll(filtered)
 
         adapter.notifyDataSetChanged()
         updateState()
+        updateMapMarkers()
     }
 
-    private fun fetchUSGeocoderSuggestions(query: String, adapter: ArrayAdapter<String>) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val geocoder = Geocoder(requireContext(), Locale.US)
-                val addresses = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
-                        geocoder.getFromLocationName(query, 5) { addrs ->
-                            if (continuation.isActive) {
-                                continuation.resumeWith(Result.success(addrs))
-                            }
-                        }
-                    }
-                } else {
-                    @Suppress("DEPRECATION")
-                    geocoder.getFromLocationName(query, 5)
+    private fun setupMapLibre() {
+        mapView.getMapAsync { map ->
+            mapLibreMap = map
+            map.setStyle("https://tiles.openfreemap.org/styles/liberty") {
+                updateMapMarkers()
+            }
+            map.setOnMarkerClickListener { marker ->
+                val court = courtList.find { it.name == marker.title }
+                if (court != null) {
+                    val detailsFragment = CourtDetailsFragment.newInstance(court)
+                    parentFragmentManager.beginTransaction()
+                        .replace(R.id.fragment_container, detailsFragment)
+                        .addToBackStack("CourtDetails")
+                        .commit()
                 }
-
-                val suggestions = addresses?.mapNotNull { addr ->
-                    val city = addr.locality ?: addr.subAdminArea ?: addr.adminArea
-                    val state = addr.adminArea
-                    val country = addr.countryCode
-                    if (country == "US" || country == "USA" || country == null) {
-                        if (city != null && state != null) "$city, $state, USA" else addr.getAddressLine(0)
-                    } else null
-                }?.distinct() ?: emptyList()
-
-                withContext(Dispatchers.Main) {
-                    if (suggestions.isNotEmpty()) {
-                        adapter.clear()
-                        adapter.addAll(suggestions)
-                        adapter.notifyDataSetChanged()
-                    }
-                }
-            } catch (_: Exception) { }
+                true
+            }
         }
     }
 
-    private fun performLocationSearch(query: String) {
-        lifecycleScope.launch(Dispatchers.IO) {
-            try {
-                val geocoder = Geocoder(requireContext(), Locale.US)
-                val addresses = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    kotlinx.coroutines.suspendCancellableCoroutine { continuation ->
-                        geocoder.getFromLocationName(query, 1) { addrs ->
-                            if (continuation.isActive) {
-                                continuation.resumeWith(Result.success(addrs))
-                            }
-                        }
-                    }
-                } else {
-                    @Suppress("DEPRECATION")
-                    geocoder.getFromLocationName(query, 1)
-                }
+    private fun updateMapMarkers() {
+        val map = mapLibreMap ?: return
+        map.clear()
 
-                if (!addresses.isNullOrEmpty()) {
-                    val match = addresses[0]
-                    val searchLatLng = LatLng(match.latitude, match.longitude)
-                    
-                    val cityLabel = match.locality
-                        ?: match.subAdminArea
-                        ?: match.adminArea
-                        ?: match.postalCode
-                        ?: query
-
-                    saveSearchedLocation(query, cityLabel, searchLatLng)
-
-                    withContext(Dispatchers.Main) {
-                        currentLocation = searchLatLng
-                        updateLocationHeader(cityLabel)
-                        loadNearbyCourts(searchLatLng)
-                        Toast.makeText(requireContext(), "Showing courts near $cityLabel", Toast.LENGTH_SHORT).show()
-                    }
-                } else {
-                    withContext(Dispatchers.Main) {
-                        Toast.makeText(requireContext(), "Location not found for '$query'", Toast.LENGTH_SHORT).show()
-                    }
-                }
-            } catch (_: Exception) {
-                withContext(Dispatchers.Main) {
-                    Toast.makeText(requireContext(), "Error searching location. Please try again.", Toast.LENGTH_SHORT).show()
-                }
+        if (courtList.isNotEmpty()) {
+            for (court in courtList) {
+                val courtLoc = court.location ?: continue
+                map.addMarker(
+                    MarkerOptions()
+                        .position(org.maplibre.android.geometry.LatLng(courtLoc.latitude, courtLoc.longitude))
+                        .title(court.name)
+                        .snippet(court.formattedDistance)
+                )
             }
+            val firstLoc = courtList[0].location ?: currentLocation
+            map.animateCamera(
+                CameraUpdateFactory.newLatLngZoom(
+                    org.maplibre.android.geometry.LatLng(firstLoc.latitude, firstLoc.longitude),
+                    12.0
+                )
+            )
         }
     }
 
@@ -367,6 +434,8 @@ class DiscoverFragment : Fragment() {
     }
 
     private fun fetchDeviceLocationAndCourts() {
+        val dcCenter = LatLng(38.9072, -77.0369)
+
         if (ContextCompat.checkSelfPermission(
                 requireContext(),
                 Manifest.permission.ACCESS_FINE_LOCATION
@@ -375,6 +444,7 @@ class DiscoverFragment : Fragment() {
                 Manifest.permission.ACCESS_COARSE_LOCATION
             ) != PackageManager.PERMISSION_GRANTED
         ) {
+            currentLocation = dcCenter
             updateLocationHeader("Washington, DC")
             loadNearbyCourts(currentLocation)
             return
@@ -382,16 +452,16 @@ class DiscoverFragment : Fragment() {
 
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
             if (location != null) {
-                val gpsLoc = LatLng(location.latitude, location.longitude)
-                val dcCenter = LatLng(38.9072, -77.0369)
-                val distFromDC = TennisCourtPlace.computeDistanceMiles(gpsLoc, dcCenter)
-                currentLocation = if (distFromDC <= 100.0) gpsLoc else dcCenter
-                resolveCityName(currentLocation)
+                val deviceLatLng = LatLng(location.latitude, location.longitude)
+                currentLocation = deviceLatLng
+                resolveCityName(deviceLatLng)
             } else {
+                currentLocation = dcCenter
                 updateLocationHeader("Washington, DC")
             }
             loadNearbyCourts(currentLocation)
         }.addOnFailureListener {
+            currentLocation = dcCenter
             updateLocationHeader("Washington, DC")
             loadNearbyCourts(currentLocation)
         }
@@ -403,10 +473,8 @@ class DiscoverFragment : Fragment() {
                 val geocoder = Geocoder(requireContext(), Locale.getDefault())
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                     geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1) { addresses ->
-                        val city = addresses.firstOrNull()?.locality
-                            ?: addresses.firstOrNull()?.subAdminArea
-                            ?: addresses.firstOrNull()?.adminArea
-                            ?: "Nearby"
+                        val address = addresses.firstOrNull()
+                        val city = address?.locality ?: address?.subAdminArea ?: address?.adminArea ?: "Washington, DC"
                         lifecycleScope.launch(Dispatchers.Main) {
                             updateLocationHeader(city)
                         }
@@ -414,17 +482,15 @@ class DiscoverFragment : Fragment() {
                 } else {
                     @Suppress("DEPRECATION")
                     val addresses = geocoder.getFromLocation(latLng.latitude, latLng.longitude, 1)
-                    val city = addresses?.firstOrNull()?.locality
-                        ?: addresses?.firstOrNull()?.subAdminArea
-                        ?: addresses?.firstOrNull()?.adminArea
-                        ?: "Nearby"
+                    val address = addresses?.firstOrNull()
+                    val city = address?.locality ?: address?.subAdminArea ?: address?.adminArea ?: "Washington, DC"
                     withContext(Dispatchers.Main) {
                         updateLocationHeader(city)
                     }
                 }
             } catch (_: Exception) {
                 withContext(Dispatchers.Main) {
-                    updateLocationHeader("Nearby")
+                    updateLocationHeader("Washington, DC")
                 }
             }
         }
@@ -439,30 +505,66 @@ class DiscoverFragment : Fragment() {
             val photoJob = lifecycleScope.launch(Dispatchers.IO) {
                 UnsplashPhotoManager.fetchPhotosIfNeeded()
             }
-            val result = placesRepository.getNearbyTennisCourts(location)
+            val result = courtRepository.getNearbyTennisCourts(location)
             result.onSuccess { courts ->
-                allCourtList.clear()
-                allCourtList.addAll(courts)
-                applyFiltersAndRefresh()
+                allCourtsList.clear()
+                allCourtsList.addAll(courts)
+                updateAutocompleteSuggestions()
+                applyLiveFiltering()
             }.onFailure {
-                applyFiltersAndRefresh()
+                updateState()
             }
             photoJob.join()
-            // Refresh adapter once Unsplash photos arrive so visible cards update immediately
-            applyFiltersAndRefresh()
+            applyLiveFiltering()
         }
     }
 
     private fun updateState() {
-        val count = filteredCourtList.size
+        val count = courtList.size
         tvCourtsSub.text = "$count courts · Sorted by distance"
-        if (filteredCourtList.isEmpty()) {
-            recyclerView.visibility = View.GONE
+        if (courtList.isEmpty()) {
+            if (!isMapViewActive) recyclerView.visibility = View.GONE
             layoutEmptyState.visibility = View.VISIBLE
         } else {
-            recyclerView.visibility = View.VISIBLE
+            if (!isMapViewActive) recyclerView.visibility = View.VISIBLE
             layoutEmptyState.visibility = View.GONE
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        mapView.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        mapView.onResume()
+        adapter.notifyDataSetChanged()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        mapView.onPause()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        mapView.onStop()
+    }
+
+    override fun onLowMemory() {
+        super.onLowMemory()
+        mapView.onLowMemory()
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        mapView.onDestroy()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        mapView.onSaveInstanceState(outState)
     }
 }
 
@@ -491,12 +593,20 @@ class CourtAdapter(
     override fun onBindViewHolder(holder: CourtViewHolder, position: Int) {
         val court = courts[position]
         holder.tvName.text = court.name
-        holder.tvRating.text = court.formattedRating
+
+        val reviewCount = ReviewDataStore.getReviewCount(court.courtId)
+        val avgRating = ReviewDataStore.getAverageRating(court.courtId)
+        val ratingText = if (avgRating != null && reviewCount > 0) {
+            String.format(Locale.US, "★ %.1f (%d)", avgRating, reviewCount)
+        } else {
+            "★ Unrated"
+        }
+        holder.tvRating.text = ratingText
 
         val addressOrDetails = court.shortFormattedAddress ?: court.formattedAddress ?: "Tennis Court"
         holder.tvDetails.text = "${court.formattedDistance} · $addressOrDetails"
 
-        val surfaceText = court.primaryType?.replace("_", " ")?.replaceFirstChar { it.uppercase() } ?: "Tennis Court"
+        val surfaceText = court.surface ?: court.primaryType ?: "Tennis Court"
         holder.tvSurface.text = surfaceText
 
         val openText = when (court.isOpen) {

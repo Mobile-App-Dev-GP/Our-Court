@@ -59,15 +59,14 @@
         android:layout_marginHorizontal="8dp"
         android:orientation="horizontal">
 
-        <EditText
+        <AutoCompleteTextView
             android:id="@+id/et_zip_input"
             android:layout_width="0dp"
             android:layout_height="40dp"
             android:layout_weight="1"
             android:background="@drawable/bg_surface_tag"
-            android:hint="Enter 5-digit ZIP code"
-            android:inputType="number"
-            android:maxLength="5"
+            android:hint="Neighborhood, ZIP or Street"
+            android:inputType="textPostalAddress"
             android:maxLines="1"
             android:paddingHorizontal="10dp"
             android:textSize="13sp" />
