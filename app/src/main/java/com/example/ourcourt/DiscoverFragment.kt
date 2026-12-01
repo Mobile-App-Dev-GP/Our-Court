@@ -54,8 +54,8 @@ class DiscoverFragment : Fragment() {
     private val filteredCourtList = mutableListOf<TennisCourtPlace>()
     private lateinit var adapter: CourtAdapter
 
-    // Default fallback user location (New York City)
-    private var currentLocation: LatLng = LatLng(40.7829, -73.9654)
+    // Default fallback user location (Washington, DC)
+    private var currentLocation: LatLng = LatLng(38.9072, -77.0369)
 
     private var isFiltersActive = false
     private var maxDistanceMiles: Double = 25.0
@@ -72,7 +72,7 @@ class DiscoverFragment : Fragment() {
             fetchDeviceLocationAndCourts()
         } else {
             // Permission denied: Use fallback location
-            updateLocationHeader("New York")
+            updateLocationHeader("Washington, DC")
             loadNearbyCourts(currentLocation)
         }
     }
@@ -375,21 +375,24 @@ class DiscoverFragment : Fragment() {
                 Manifest.permission.ACCESS_COARSE_LOCATION
             ) != PackageManager.PERMISSION_GRANTED
         ) {
-            updateLocationHeader("New York")
+            updateLocationHeader("Washington, DC")
             loadNearbyCourts(currentLocation)
             return
         }
 
         fusedLocationClient.lastLocation.addOnSuccessListener { location ->
             if (location != null) {
-                currentLocation = LatLng(location.latitude, location.longitude)
+                val gpsLoc = LatLng(location.latitude, location.longitude)
+                val dcCenter = LatLng(38.9072, -77.0369)
+                val distFromDC = TennisCourtPlace.computeDistanceMiles(gpsLoc, dcCenter)
+                currentLocation = if (distFromDC <= 100.0) gpsLoc else dcCenter
                 resolveCityName(currentLocation)
             } else {
-                updateLocationHeader("New York")
+                updateLocationHeader("Washington, DC")
             }
             loadNearbyCourts(currentLocation)
         }.addOnFailureListener {
-            updateLocationHeader("New York")
+            updateLocationHeader("Washington, DC")
             loadNearbyCourts(currentLocation)
         }
     }
