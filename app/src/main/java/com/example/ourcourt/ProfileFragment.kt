@@ -295,8 +295,11 @@ class ProfileFragment : Fragment() {
 
     private fun updateAuthUi() {
         val isLoggedIn = AuthSessionManager.isLoggedIn(requireContext())
+        val btnSettings = view?.findViewById<View>(R.id.btn_settings)
         val cardAccepted = view?.findViewById<View>(R.id.card_accepted_matches)
+
         if (isLoggedIn) {
+            btnSettings?.visibility = View.VISIBLE
             layoutSignedOut.visibility = View.GONE
             viewAvatarBg.visibility = View.VISIBLE
             tvAvatarInitials.visibility = View.VISIBLE
@@ -312,6 +315,7 @@ class ProfileFragment : Fragment() {
             updateAcceptedMatchesCount()
             loadProfileData()
         } else {
+            btnSettings?.visibility = View.GONE
             layoutSignedOut.visibility = View.VISIBLE
             viewAvatarBg.visibility = View.GONE
             tvAvatarInitials.visibility = View.GONE

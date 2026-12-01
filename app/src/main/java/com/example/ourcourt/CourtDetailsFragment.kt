@@ -148,8 +148,8 @@ class CourtDetailsFragment : Fragment() {
         // Save Court State Setup
         updateSaveButtonUi(isCourtSaved())
         tvSavedButton.setOnClickListener {
-            if (!isUserAuthenticated()) {
-                promptSignIn("save courts to your profile")
+            if (!AuthSessionManager.isLoggedIn(requireContext())) {
+                AuthPromptUtils.showSignInPrompt(requireContext(), "save courts to your profile")
             } else {
                 toggleSaveCourt()
             }
@@ -157,8 +157,8 @@ class CourtDetailsFragment : Fragment() {
 
         // Leave a Review Flow
         btnLeaveReview.setOnClickListener {
-            if (!isUserAuthenticated()) {
-                promptSignIn("leave court reviews")
+            if (!AuthSessionManager.isLoggedIn(requireContext())) {
+                AuthPromptUtils.showSignInPrompt(requireContext(), "leave court reviews")
             } else {
                 val courtItem = CourtItem(
                     id = placeId.ifEmpty { "default_court" },
@@ -168,6 +168,19 @@ class CourtDetailsFragment : Fragment() {
                     details = displayLoc,
                     surface = surfaceType,
                     isOpen = openStatusText.contains("Open"),
+                    address = formattedAddress
+                )
+                val fragment = LeaveReviewFragment().apply {
+                    arguments = Bundle().apply {
+                        putSerializable("court_item", courtItem)
+                    }
+                }
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.fragment_container, fragment)
+                    .addToBackStack("LeaveReview")
+                    .commit()
+            }
+        }
                     address = formattedAddress
                 )
                 val fragment = LeaveReviewFragment().apply {
@@ -199,8 +212,8 @@ class CourtDetailsFragment : Fragment() {
 
         // Check In to Play Button
         btnCheckInPlay.setOnClickListener {
-            if (!isUserAuthenticated()) {
-                promptSignIn("check in to play")
+            if (!AuthSessionManager.isLoggedIn(requireContext())) {
+                AuthPromptUtils.showSignInPrompt(requireContext(), "check in to play")
             } else {
                 val courtItem = CourtItem(
                     id = placeId.ifEmpty { "default_court" },
@@ -223,7 +236,6 @@ class CourtDetailsFragment : Fragment() {
                     .commit()
             }
         }
-
         // Load Sign-Up Sheet
         loadCommunitySignups()
 
@@ -245,9 +257,9 @@ class CourtDetailsFragment : Fragment() {
                 val avgRating = if (reviewCount > 0) reviews.sumOf { it.rating.toDouble() } / reviewCount else null
 
                 val ratingDisplay = if (reviewCount > 0 && avgRating != null) {
-                    String.format(Locale.US, "Our Court: %.1f ★ (%d %s)", avgRating, reviewCount, if (reviewCount == 1) "review" else "reviews")
+                    String.format(Locale.US, "★ %.1f (%d)", avgRating, reviewCount)
                 } else {
-                    "Our Court: Unrated"
+                    "★ Unrated"
                 }
                 tvRating.text = ratingDisplay
 
