@@ -293,14 +293,37 @@ class SettingsFragment : Fragment() {
     private fun deleteFirestoreUserData(uid: String, onComplete: () -> Unit) {
         val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
 
+        // 1. Delete user subcollections
+        db.collection("users").document(uid).collection("savedCourts").get().addOnSuccessListener { snap ->
+            for (doc in snap.documents) { doc.reference.delete() }
+        }
+        db.collection("users").document(uid).collection("hitList").get().addOnSuccessListener { snap ->
+            for (doc in snap.documents) { doc.reference.delete() }
+        }
+        db.collection("users").document(uid).collection("courtHistory").get().addOnSuccessListener { snap ->
+            for (doc in snap.documents) { doc.reference.delete() }
+        }
+
+        // 2. Delete user profile document
         db.collection("users").document(uid).delete()
+
+        // 3. Delete community posts authored by user
         db.collection("community_posts").whereEqualTo("authorUid", uid).get().addOnSuccessListener { snapshot ->
             for (doc in snapshot.documents) { doc.reference.delete() }
         }
+
+        // 4. Delete court check-ins created by user
         db.collection("court_check_ins").whereEqualTo("userUid", uid).get().addOnSuccessListener { snapshot ->
             for (doc in snapshot.documents) { doc.reference.delete() }
         }
+
+        // 5. Delete court reviews created by user
         db.collection("court_reviews").whereEqualTo("userUid", uid).get().addOnSuccessListener { snapshot ->
+            for (doc in snapshot.documents) { doc.reference.delete() }
+        }
+
+        // 6. Delete matches where user is a participant
+        db.collection("matches").whereArrayContains("participantUids", uid).get().addOnSuccessListener { snapshot ->
             for (doc in snapshot.documents) { doc.reference.delete() }
         }
 

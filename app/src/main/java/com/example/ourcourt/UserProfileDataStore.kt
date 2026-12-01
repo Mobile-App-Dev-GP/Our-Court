@@ -78,6 +78,7 @@ object UserProfileDataStore {
                         .putString("profile_bio", bio)
                         .apply()
 
+                    syncLocalDataToFirestore(context, uid)
                     onComplete(true, data)
                 } else {
                     val defaultName = email.substringBefore("@").replaceFirstChar { it.uppercase() }
@@ -101,6 +102,7 @@ object UserProfileDataStore {
                                 "court" to court,
                                 "bio" to bio
                             )
+                            syncLocalDataToFirestore(context, uid)
                             onComplete(true, map)
                         } else {
                             onComplete(false, null)
@@ -112,5 +114,72 @@ object UserProfileDataStore {
                 Log.e(TAG, "Failed to fetch profile for $uid: ${e.message}", e)
                 onComplete(false, null)
             }
+    }
+
+    fun syncLocalDataToFirestore(context: Context, uid: String) {
+        if (uid.isBlank()) return
+        val db = FirebaseFirestore.getInstance()
+
+        // 1. Sync Saved Courts
+        val savedCourts = SavedCourtsManager.getSavedCourts(context)
+        for (court in savedCourts) {
+            val docData = hashMapOf(
+                "courtId" to court.courtId,
+                "courtName" to court.courtName,
+                "formattedAddress" to court.formattedAddress,
+                "rating" to court.rating,
+                "distance" to court.distance,
+                "isOpen" to court.isOpen,
+                "websiteUri" to (court.websiteUri ?: ""),
+                "surface" to (court.surface ?: ""),
+                "timestamp" to System.currentTimeMillis()
+            )
+            try {
+                db.collection("users").document(uid)
+                    .collection("savedCourts").document(court.courtId)
+                    .set(docData, SetOptions.merge())
+            } catch (_: Throwable) {}
+        }
+
+        // 2. Sync Hit List
+        val visitedCourts = HitListDataStore.getVisitedCourts(context)
+        for (item in visitedCourts) {
+            val docData = hashMapOf(
+                "courtId" to item.courtId,
+                "courtName" to item.courtName,
+                "location" to item.location,
+                "lastVisitedDate" to item.lastVisitedDate,
+                "timestamp" to item.timestamp,
+                "isPublic" to item.isPublic
+            )
+            try {
+                db.collection("users").document(uid)
+                    .collection("hitList").document(item.courtId)
+                    .set(docData, SetOptions.merge())
+            } catch (_: Throwable) {}
+        }
+
+        // 3. Sync Court History
+        val historyItems = CourtHistoryManager.getHistory(context)
+        for (item in historyItems) {
+            val docData = hashMapOf(
+                "visitId" to item.visitId,
+                "courtId" to item.courtId,
+                "courtName" to item.courtName,
+                "lastViewedTimestamp" to item.lastViewedTimestamp,
+                "dateString" to item.dateString,
+                "year" to item.year,
+                "month" to item.month,
+                "day" to item.day
+            )
+            try {
+                db.collection("users").document(uid)
+                    .collection("courtHistory").document(item.visitId)
+                    .set(docData, SetOptions.merge())
+            } catch (_: Throwable) {}
+        }
+
+        // 4. Clear unscoped global accepted_matches_prefs
+        AcceptedMatchesManager.clearAll(context)
     }
 }
