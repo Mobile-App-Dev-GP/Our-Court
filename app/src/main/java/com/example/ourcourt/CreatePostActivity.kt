@@ -3,6 +3,7 @@ package com.example.ourcourt
 import android.app.AlertDialog
 import android.content.Context
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -412,113 +413,56 @@ class CreatePostActivity : AppCompatActivity() {
         val popupView = layoutInflater.inflate(R.layout.panel_custom_time, null)
         dialog.setContentView(popupView)
 
-        val recyclerHour = popupView.findViewById<RecyclerView>(R.id.recycler_hour)
-        val recyclerMinute = popupView.findViewById<RecyclerView>(R.id.recycler_minute)
-        val recyclerAmpm = popupView.findViewById<RecyclerView>(R.id.recycler_ampm)
+        val timePicker = popupView.findViewById<android.widget.TimePicker>(R.id.time_picker_spinner)
         val btnDone = popupView.findViewById<TextView>(R.id.btn_time_done)
         val btnCancel = popupView.findViewById<TextView>(R.id.btn_time_cancel)
 
-        val hours = (1..12).map { it.toString() }
-        val minutes = (0..59).map { String.format(Locale.getDefault(), "%02d", it) }
-        val ampmList = listOf("AM", "PM")
+        timePicker.setIs24HourView(false)
 
         if (selectedHour == -1) {
             val calOneHourAhead = Calendar.getInstance().apply {
                 add(Calendar.HOUR_OF_DAY, 1)
             }
-            var hour12 = calOneHourAhead.get(Calendar.HOUR)
-            if (hour12 == 0) hour12 = 12
-            selectedHour = hour12
-            selectedMinute = calOneHourAhead.get(Calendar.MINUTE)
-            selectedAmPm = if (calOneHourAhead.get(Calendar.AM_PM) == Calendar.AM) "AM" else "PM"
-        }
-
-        val hourSnap = LinearSnapHelper()
-        val minuteSnap = LinearSnapHelper()
-        val ampmSnap = LinearSnapHelper()
-
-        recyclerHour.layoutManager = LinearLayoutManager(this)
-        recyclerHour.adapter = TimeWheelAdapter(hours) { item ->
-            selectedHour = item.toInt()
-            val pos = hours.indexOf(item)
-            if (pos >= 0) recyclerHour.smoothScrollToPosition(pos)
-        }
-        hourSnap.attachToRecyclerView(recyclerHour)
-
-        recyclerMinute.layoutManager = LinearLayoutManager(this)
-        recyclerMinute.adapter = TimeWheelAdapter(minutes) { item ->
-            selectedMinute = item.toInt()
-            val pos = minutes.indexOf(item)
-            if (pos >= 0) recyclerMinute.smoothScrollToPosition(pos)
-        }
-        minuteSnap.attachToRecyclerView(recyclerMinute)
-
-        recyclerAmpm.layoutManager = LinearLayoutManager(this)
-        recyclerAmpm.adapter = TimeWheelAdapter(ampmList) { item ->
-            selectedAmPm = item
-            val pos = ampmList.indexOf(item)
-            if (pos >= 0) recyclerAmpm.smoothScrollToPosition(pos)
-        }
-        ampmSnap.attachToRecyclerView(recyclerAmpm)
-
-        recyclerHour.post {
-            val targetPos = (selectedHour - 1).coerceIn(0, 11)
-            (recyclerHour.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(targetPos, 0)
-        }
-
-        recyclerMinute.post {
-            val targetPos = selectedMinute.coerceIn(0, 59)
-            (recyclerMinute.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(targetPos, 0)
-        }
-
-        recyclerAmpm.post {
-            val targetPos = if (selectedAmPm == "AM") 0 else 1
-            (recyclerAmpm.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(targetPos, 0)
-        }
-
-        recyclerHour.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                    val view = hourSnap.findSnapView(recyclerView.layoutManager)
-                    view?.let {
-                        val pos = recyclerView.getChildAdapterPosition(it)
-                        if (pos != RecyclerView.NO_POSITION) {
-                            selectedHour = hours[pos].toInt()
-                        }
-                    }
-                }
+            val hour24 = calOneHourAhead.get(Calendar.HOUR_OF_DAY)
+            val minute = calOneHourAhead.get(Calendar.MINUTE)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                timePicker.hour = hour24
+                timePicker.minute = minute
+            } else {
+                @Suppress("DEPRECATION")
+                timePicker.currentHour = hour24
+                @Suppress("DEPRECATION")
+                timePicker.currentMinute = minute
             }
-        })
-
-        recyclerMinute.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                    val view = minuteSnap.findSnapView(recyclerView.layoutManager)
-                    view?.let {
-                        val pos = recyclerView.getChildAdapterPosition(it)
-                        if (pos != RecyclerView.NO_POSITION) {
-                            selectedMinute = minutes[pos].toInt()
-                        }
-                    }
-                }
+        } else {
+            val amPmOffset = if (selectedAmPm == "PM" && selectedHour < 12) 12 else if (selectedAmPm == "AM" && selectedHour == 12) -12 else 0
+            val hour24 = (selectedHour + amPmOffset).coerceIn(0, 23)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                timePicker.hour = hour24
+                timePicker.minute = selectedMinute.coerceIn(0, 59)
+            } else {
+                @Suppress("DEPRECATION")
+                timePicker.currentHour = hour24
+                @Suppress("DEPRECATION")
+                timePicker.currentMinute = selectedMinute.coerceIn(0, 59)
             }
-        })
-
-        recyclerAmpm.addOnScrollListener(object : RecyclerView.OnScrollListener() {
-            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
-                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
-                    val view = ampmSnap.findSnapView(recyclerView.layoutManager)
-                    view?.let {
-                        val pos = recyclerView.getChildAdapterPosition(it)
-                        if (pos != RecyclerView.NO_POSITION) {
-                            selectedAmPm = ampmList[pos]
-                        }
-                    }
-                }
-            }
-        })
+        }
 
         btnDone.setOnClickListener {
+            val hour24 = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) timePicker.hour else @Suppress("DEPRECATION") timePicker.currentHour
+            val minute = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) timePicker.minute else @Suppress("DEPRECATION") timePicker.currentMinute
+
+            val cal = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, hour24)
+                set(Calendar.MINUTE, minute)
+            }
+
+            var h12 = cal.get(Calendar.HOUR)
+            if (h12 == 0) h12 = 12
+            selectedHour = h12
+            selectedMinute = cal.get(Calendar.MINUTE)
+            selectedAmPm = if (cal.get(Calendar.AM_PM) == Calendar.AM) "AM" else "PM"
+
             updateTimeDisplay()
             dialog.dismiss()
         }
@@ -557,36 +501,7 @@ class CreatePostActivity : AppCompatActivity() {
     }
 }
 
-class TimeWheelAdapter(
-    private val items: List<String>,
-    private val onItemSelected: (String) -> Unit
-) : RecyclerView.Adapter<TimeWheelAdapter.ViewHolder>() {
 
-    class ViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        val tv: TextView = itemView as TextView
-    }
-
-    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
-        val heightPx = (34 * parent.context.resources.displayMetrics.density).toInt()
-        val tv = TextView(parent.context).apply {
-            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, heightPx)
-            gravity = Gravity.CENTER
-            textSize = 18f
-            setTextColor(Color.parseColor("#686868"))
-        }
-        return ViewHolder(tv)
-    }
-
-    override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        val item = items[position]
-        holder.tv.text = item
-        holder.tv.setOnClickListener {
-            onItemSelected(item)
-        }
-    }
-
-    override fun getItemCount(): Int = items.size
-}
 
 class SkillAdapter(
     private val skills: List<String>,

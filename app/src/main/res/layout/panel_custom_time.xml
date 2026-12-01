@@ -1,72 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="326dp"
-    android:layout_height="274dp"
-    android:background="@drawable/bg_picker_panel"
-    android:elevation="8dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_bottom_sheet"
     android:orientation="vertical"
-    android:padding="12dp">
+    android:padding="16dp">
 
-    <!-- Column Headings -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="28dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:weightSum="3">
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Hour" android:textColor="#686868" android:textSize="11sp" android:textStyle="bold"/>
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="Minute" android:textColor="#686868" android:textSize="11sp" android:textStyle="bold"/>
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="AM/PM" android:textColor="#686868" android:textSize="11sp" android:textStyle="bold"/>
-    </LinearLayout>
+    <!-- Bottom Sheet Drag Handle Bar -->
+    <View
+        android:layout_width="36dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"
+        android:background="#D4D4D4" />
 
-    <!-- Selection Band behind center row -->
-    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="170dp">
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:text="Select Time"
+        android:textColor="#272727"
+        android:textSize="18sp"
+        android:textStyle="bold" />
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="34dp"
-            android:layout_gravity="center"
-            android:background="@drawable/bg_time_selection_band" />
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:orientation="horizontal"
-            android:weightSum="3">
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_hour"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:clipToPadding="false"
-                android:paddingVertical="68dp" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_minute"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:clipToPadding="false"
-                android:paddingVertical="68dp" />
-
-            <androidx.recyclerview.widget.RecyclerView
-                android:id="@+id/recycler_ampm"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:clipToPadding="false"
-                android:paddingVertical="68dp" />
-        </LinearLayout>
-    </FrameLayout>
+    <TimePicker
+        android:id="@+id/time_picker_spinner"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="8dp"
+        android:timePickerMode="spinner" />
 
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="4dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="12dp"
         android:background="#DCDCDC" />
 
     <!-- Footer Actions -->
@@ -85,18 +54,18 @@
             android:padding="8dp"
             android:text="Cancel"
             android:textColor="#686868"
-            android:textSize="13sp" />
+            android:textSize="14sp" />
 
         <TextView
             android:id="@+id/btn_time_done"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
+            android:layout_marginStart="20dp"
             android:background="?attr/selectableItemBackground"
             android:padding="8dp"
             android:text="Done"
             android:textColor="#272727"
-            android:textSize="13sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
 </LinearLayout>
