@@ -102,4 +102,9 @@ object CourtHistoryManager {
         }
         prefs.edit().putString("key_history_json", jsonArray.toString()).apply()
     }
+
+    fun clearAll(context: Context) {
+        val prefs = getPrefs(context)
+        prefs.edit().clear().apply()
+    }
 }

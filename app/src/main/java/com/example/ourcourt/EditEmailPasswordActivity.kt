@@ -1,7 +1,10 @@
 package com.example.ourcourt
 
 import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.text.method.HideReturnsTransformationMethod
 import android.text.method.PasswordTransformationMethod
 import android.util.Patterns
@@ -27,6 +30,13 @@ class EditEmailPasswordActivity : AppCompatActivity() {
     private lateinit var tvErrorNewPassword: TextView
     private lateinit var tvErrorConfirmPassword: TextView
 
+    private lateinit var tvReqLength: TextView
+    private lateinit var tvReqUppercase: TextView
+    private lateinit var tvReqLowercase: TextView
+    private lateinit var tvReqNumber: TextView
+    private lateinit var tvReqSpecial: TextView
+    private lateinit var tvReqMatch: TextView
+
     private var isCurrentPasswordVisible = false
     private var isNewPasswordVisible = false
     private var isConfirmPasswordVisible = false
@@ -51,15 +61,63 @@ class EditEmailPasswordActivity : AppCompatActivity() {
         tvErrorNewPassword = findViewById(R.id.tv_error_new_password)
         tvErrorConfirmPassword = findViewById(R.id.tv_error_confirm_password)
 
+        tvReqLength = findViewById(R.id.tv_req_length)
+        tvReqUppercase = findViewById(R.id.tv_req_uppercase)
+        tvReqLowercase = findViewById(R.id.tv_req_lowercase)
+        tvReqNumber = findViewById(R.id.tv_req_number)
+        tvReqSpecial = findViewById(R.id.tv_req_special)
+        tvReqMatch = findViewById(R.id.tv_req_match)
+
         // Password visibility toggles
         setupPasswordToggle(findViewById(R.id.btn_toggle_current_password), etCurrentPassword) { isCurrentPasswordVisible = it }
         setupPasswordToggle(findViewById(R.id.btn_toggle_new_password), etNewPassword) { isNewPasswordVisible = it }
         setupPasswordToggle(findViewById(R.id.btn_toggle_confirm_password), etConfirmPassword) { isConfirmPasswordVisible = it }
 
+        val watcher = object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                updatePasswordChecklist()
+            }
+            override fun afterTextChanged(s: Editable?) {}
+        }
+        etNewPassword.addTextChangedListener(watcher)
+        etConfirmPassword.addTextChangedListener(watcher)
+
         // Save Changes click listener
         findViewById<Button>(R.id.btn_save_changes).setOnClickListener {
             validateAndSave()
         }
+    }
+
+    private fun updatePasswordChecklist() {
+        val newPass = etNewPassword.text.toString()
+        val confirmPass = etConfirmPassword.text.toString()
+
+        val hasMinLength = newPass.length >= 8
+        val hasUpper = newPass.any { it.isUpperCase() }
+        val hasLower = newPass.any { it.isLowerCase() }
+        val hasDigit = newPass.any { it.isDigit() }
+        val hasSpecial = newPass.any { !it.isLetterOrDigit() }
+        val isMatch = newPass.isNotEmpty() && newPass == confirmPass
+
+        fun updateText(tv: TextView, met: Boolean, text: String) {
+            if (met) {
+                tv.text = "✓ $text"
+                tv.setTextColor(Color.parseColor("#2E7D32"))
+                tv.setTypeface(null, android.graphics.Typeface.BOLD)
+            } else {
+                tv.text = "○ $text"
+                tv.setTextColor(Color.parseColor("#686868"))
+                tv.setTypeface(null, android.graphics.Typeface.NORMAL)
+            }
+        }
+
+        updateText(tvReqLength, hasMinLength, "At least 8 characters")
+        updateText(tvReqUppercase, hasUpper, "At least one uppercase letter (A-Z)")
+        updateText(tvReqLowercase, hasLower, "At least one lowercase letter (a-z)")
+        updateText(tvReqNumber, hasDigit, "At least one number (0-9)")
+        updateText(tvReqSpecial, hasSpecial, "At least one special character (!@#$%^&*)")
+        updateText(tvReqMatch, isMatch, "Passwords match")
     }
 
     private fun setupPasswordToggle(toggleButton: ImageButton, editText: EditText, updateState: (Boolean) -> Unit) {
@@ -115,8 +173,14 @@ class EditEmailPasswordActivity : AppCompatActivity() {
 
         // 4. Validate new passwords if either is entered
         if (newPass.isNotEmpty() || confirmPass.isNotEmpty()) {
-            if (newPass.length < 6) {
-                tvErrorNewPassword.text = "Password must be at least 6 characters"
+            val hasMinLength = newPass.length >= 8
+            val hasUpper = newPass.any { it.isUpperCase() }
+            val hasLower = newPass.any { it.isLowerCase() }
+            val hasDigit = newPass.any { it.isDigit() }
+            val hasSpecial = newPass.any { !it.isLetterOrDigit() }
+
+            if (!hasMinLength || !hasUpper || !hasLower || !hasDigit || !hasSpecial) {
+                tvErrorNewPassword.text = "Password does not meet all security requirements"
                 tvErrorNewPassword.visibility = View.VISIBLE
                 isValid = false
             } else if (newPass != confirmPass) {

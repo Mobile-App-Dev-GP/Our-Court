@@ -101,4 +101,10 @@ object AcceptedMatchesManager {
     fun getCount(context: Context): Int {
         return getAcceptedMatches(context).size
     }
+
+    fun clearAll(context: Context) {
+        acceptedList.clear()
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        prefs.edit().clear().apply()
+    }
 }

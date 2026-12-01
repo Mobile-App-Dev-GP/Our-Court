@@ -45,7 +45,8 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical">
+            android:orientation="vertical"
+            android:paddingBottom="24dp">
 
             <!-- Headline & Subtitle -->
             <TextView
@@ -117,7 +118,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
-                android:text="Password (min. 6 characters)"
+                android:text="Password"
                 android:textColor="#272727"
                 android:textSize="14sp"
                 android:textStyle="bold" />
@@ -152,6 +153,59 @@
                     android:src="@drawable/ic_eye"
                     app:tint="#686868" />
             </FrameLayout>
+
+            <!-- Password Requirements Checklist -->
+            <LinearLayout
+                android:id="@+id/layout_password_checklist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/tv_req_length"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="○ At least 8 characters"
+                    android:textColor="#686868"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_req_uppercase"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="○ At least one uppercase letter (A-Z)"
+                    android:textColor="#686868"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_req_lowercase"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="○ At least one lowercase letter (a-z)"
+                    android:textColor="#686868"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_req_number"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="○ At least one number (0-9)"
+                    android:textColor="#686868"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_req_special"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:text="○ At least one special character (!@#$%^&amp;*)"
+                    android:textColor="#686868"
+                    android:textSize="12sp" />
+            </LinearLayout>
 
         </LinearLayout>
     </ScrollView>

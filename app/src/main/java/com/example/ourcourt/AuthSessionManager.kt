@@ -45,5 +45,15 @@ object AuthSessionManager {
             FirebaseAuth.getInstance().signOut()
         } catch (_: Throwable) {}
         setLoggedIn(context, false)
+        setCurrentUserId(context, "")
+
+        // Clear all in-memory caches and local stores on sign-out or account switch
+        ReviewDataStore.clearAll()
+        CommunityDataStore.clearAll(context)
+        AcceptedMatchesManager.clearAll(context)
+        HitListDataStore.clearAll(context)
+        SavedCourtsManager.clearAll(context)
+        CourtHistoryManager.clearAll(context)
+        CheckInDataStore.clearAll(context)
     }
 }

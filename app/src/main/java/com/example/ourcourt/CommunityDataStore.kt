@@ -363,4 +363,11 @@ object CommunityDataStore {
             .putString(KEY_REQUESTS, reqArray.toString())
             .apply()
     }
+
+    fun clearAll(context: Context) {
+        cachedPosts.clear()
+        cachedPartnerRequests.clear()
+        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        prefs.edit().clear().apply()
+    }
 }

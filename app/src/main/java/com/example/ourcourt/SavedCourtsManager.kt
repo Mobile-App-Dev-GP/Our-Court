@@ -3,6 +3,8 @@ package com.example.ourcourt
 import android.content.Context
 import android.content.SharedPreferences
 import com.example.ourcourt.data.model.TennisCourtPlace
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -32,6 +34,8 @@ object SavedCourtsManager {
     }
 
     fun saveCourt(context: Context, court: TennisCourtPlace) {
+        if (!AuthSessionManager.isLoggedIn(context)) return
+        val uid = AuthSessionManager.getCurrentUserId(context)
         val prefs = getPrefs(context)
         prefs.edit().putBoolean("saved_${court.courtId}", true).apply()
 
@@ -50,23 +54,58 @@ object SavedCourtsManager {
         )
         currentList.add(0, newItem)
         saveListToPrefs(prefs, currentList)
+
+        val firebaseUser = try { FirebaseAuth.getInstance().currentUser } catch (_: Throwable) { null }
+        if (firebaseUser != null && uid.isNotBlank()) {
+            val docData = hashMapOf(
+                "courtId" to court.courtId,
+                "courtName" to court.name,
+                "formattedAddress" to (court.formattedAddress ?: court.shortFormattedAddress ?: ""),
+                "rating" to court.formattedRating,
+                "distance" to court.formattedDistance,
+                "isOpen" to court.isOpen,
+                "websiteUri" to (court.websiteUri ?: ""),
+                "surface" to (court.primaryType ?: ""),
+                "timestamp" to System.currentTimeMillis()
+            )
+            try {
+                FirebaseFirestore.getInstance()
+                    .collection("users").document(uid)
+                    .collection("savedCourts").document(court.courtId)
+                    .set(docData)
+            } catch (_: Throwable) {}
+        }
     }
 
     fun removeCourt(context: Context, courtId: String) {
+        if (!AuthSessionManager.isLoggedIn(context)) return
+        val uid = AuthSessionManager.getCurrentUserId(context)
         val prefs = getPrefs(context)
         prefs.edit().putBoolean("saved_$courtId", false).apply()
 
         val currentList = getSavedCourts(context).toMutableList()
         currentList.removeAll { it.courtId == courtId }
         saveListToPrefs(prefs, currentList)
+
+        val firebaseUser = try { FirebaseAuth.getInstance().currentUser } catch (_: Throwable) { null }
+        if (firebaseUser != null && uid.isNotBlank()) {
+            try {
+                FirebaseFirestore.getInstance()
+                    .collection("users").document(uid)
+                    .collection("savedCourts").document(courtId)
+                    .delete()
+            } catch (_: Throwable) {}
+        }
     }
 
     fun isSaved(context: Context, courtId: String): Boolean {
+        if (!AuthSessionManager.isLoggedIn(context)) return false
         val prefs = getPrefs(context)
         return prefs.getBoolean("saved_$courtId", false)
     }
 
     fun getSavedCourts(context: Context): List<SavedCourtItem> {
+        if (!AuthSessionManager.isLoggedIn(context)) return emptyList()
         val prefs = getPrefs(context)
         val jsonStr = prefs.getString(KEY_SAVED_LIST, null) ?: return emptyList()
         val list = mutableListOf<SavedCourtItem>()
@@ -112,5 +151,10 @@ object SavedCourtsManager {
             jsonArray.put(obj)
         }
         prefs.edit().putString(KEY_SAVED_LIST, jsonArray.toString()).apply()
+    }
+
+    fun clearAll(context: Context) {
+        val prefs = getPrefs(context)
+        prefs.edit().clear().apply()
     }
 }

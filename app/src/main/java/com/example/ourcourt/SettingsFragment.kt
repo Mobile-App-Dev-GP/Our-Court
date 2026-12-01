@@ -206,35 +206,104 @@ class SettingsFragment : Fragment() {
     }
 
     private fun showDeleteAccountConfirmationDialog() {
-        AlertDialog.Builder(requireContext())
+        val context = requireContext()
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = (20 * context.resources.displayMetrics.density).toInt()
+            setPadding(pad, pad, pad, 0)
+        }
+
+        val tvInfo = TextView(context).apply {
+            text = "This action is PERMANENT. It will delete your profile, saved courts, hit list, court history, community posts, check-ins, and reviews.\n\nPlease enter your password to confirm:"
+            textSize = 13f
+            setTextColor(Color.parseColor("#272727"))
+        }
+
+        val etPassword = android.widget.EditText(context).apply {
+            hint = "Enter password"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+
+        layout.addView(tvInfo)
+        layout.addView(etPassword)
+
+        val dialog = AlertDialog.Builder(context)
             .setTitle("Delete Account")
-            .setMessage("This action is permanent and will delete all your account data, posts, and history. Are you sure you want to delete your account?")
-            .setPositiveButton("Delete") { _, _ ->
+            .setView(layout)
+            .setPositiveButton("Delete My Account", null)
+            .setNegativeButton("Cancel", null)
+            .create()
+
+        dialog.setOnShowListener {
+            val btnDelete = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            btnDelete.setOnClickListener {
+                val password = etPassword.text.toString().trim()
+                if (password.isEmpty()) {
+                    Toast.makeText(context, "Password is required to delete account.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                btnDelete.isEnabled = false
                 val currentUser = FirebaseAuth.getInstance().currentUser
-                if (currentUser != null) {
-                    currentUser.delete().addOnCompleteListener { task ->
-                        if (task.isSuccessful) {
-                            AuthSessionManager.signOut(requireContext())
-                            Toast.makeText(requireContext(), "Account deleted successfully", Toast.LENGTH_SHORT).show()
-                            requireActivity().supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
-                            requireActivity().supportFragmentManager.beginTransaction()
-                                .replace(R.id.fragment_container, DiscoverFragment())
-                                .commit()
-                        } else {
-                            val msg = task.exception?.localizedMessage ?: "Failed to delete account"
-                            Toast.makeText(requireContext(), "Error: $msg", Toast.LENGTH_LONG).show()
+                val uid = currentUser?.uid ?: AuthSessionManager.getCurrentUserId(context)
+
+                if (currentUser != null && currentUser.email != null) {
+                    val credential = com.google.firebase.auth.EmailAuthProvider.getCredential(currentUser.email!!, password)
+                    currentUser.reauthenticate(credential).addOnCompleteListener { reauthTask ->
+                        if (!reauthTask.isSuccessful) {
+                            btnDelete.isEnabled = true
+                            val msg = reauthTask.exception?.localizedMessage ?: "Incorrect password"
+                            Toast.makeText(context, "Authentication failed: $msg", Toast.LENGTH_LONG).show()
+                            return@addOnCompleteListener
+                        }
+
+                        deleteFirestoreUserData(uid) {
+                            currentUser.delete().addOnCompleteListener { deleteTask ->
+                                if (deleteTask.isSuccessful) {
+                                    AuthSessionManager.signOut(context)
+                                    Toast.makeText(context, "Your account has been deleted", Toast.LENGTH_LONG).show()
+                                    dialog.dismiss()
+                                    requireActivity().supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                                    requireActivity().supportFragmentManager.beginTransaction()
+                                        .replace(R.id.fragment_container, DiscoverFragment())
+                                        .commit()
+                                } else {
+                                    btnDelete.isEnabled = true
+                                    val err = deleteTask.exception?.localizedMessage ?: "Account deletion failed"
+                                    Toast.makeText(context, "Error: $err", Toast.LENGTH_LONG).show()
+                                }
+                            }
                         }
                     }
                 } else {
-                    AuthSessionManager.signOut(requireContext())
-                    Toast.makeText(requireContext(), "Account deleted successfully", Toast.LENGTH_SHORT).show()
+                    AuthSessionManager.signOut(context)
+                    Toast.makeText(context, "Your account has been deleted", Toast.LENGTH_LONG).show()
+                    dialog.dismiss()
                     requireActivity().supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
                     requireActivity().supportFragmentManager.beginTransaction()
                         .replace(R.id.fragment_container, DiscoverFragment())
                         .commit()
                 }
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+        }
+
+        dialog.show()
+    }
+
+    private fun deleteFirestoreUserData(uid: String, onComplete: () -> Unit) {
+        val db = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+
+        db.collection("users").document(uid).delete()
+        db.collection("community_posts").whereEqualTo("authorUid", uid).get().addOnSuccessListener { snapshot ->
+            for (doc in snapshot.documents) { doc.reference.delete() }
+        }
+        db.collection("court_check_ins").whereEqualTo("userUid", uid).get().addOnSuccessListener { snapshot ->
+            for (doc in snapshot.documents) { doc.reference.delete() }
+        }
+        db.collection("court_reviews").whereEqualTo("userUid", uid).get().addOnSuccessListener { snapshot ->
+            for (doc in snapshot.documents) { doc.reference.delete() }
+        }
+
+        onComplete()
     }
 }
