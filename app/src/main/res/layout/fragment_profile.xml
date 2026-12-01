@@ -405,7 +405,7 @@
                     android:textColor="#272727"
                     android:textSize="15sp"
                     android:textStyle="bold"
-                    app:layout_constraintStart_toStartOf="@id/tv_history_title"
+                    app:layout_constraintStart_toEndOf="@id/iv_history_icon"
                     app:layout_constraintTop_toTopOf="parent" />
 
                 <TextView

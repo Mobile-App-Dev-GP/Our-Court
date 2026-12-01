@@ -9,6 +9,7 @@ val placesApiKey = localProperties.getProperty("PLACES_API_KEY") ?: "AIzaSyCRgQm
 
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -54,6 +55,12 @@ dependencies {
     implementation(libs.material)
     implementation(libs.maplibre.sdk)
     implementation(libs.google.play.services.location)
+
+    // Firebase BoM & Compatible Dependencies
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)
+    implementation(libs.firebase.firestore)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

@@ -12,6 +12,8 @@ import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.google.firebase.auth.EmailAuthProvider
+import com.google.firebase.auth.FirebaseAuth
 
 class EditEmailPasswordActivity : AppCompatActivity() {
 
@@ -126,27 +128,75 @@ class EditEmailPasswordActivity : AppCompatActivity() {
 
         if (!isValid) return
 
-        // 5. Verify current password against stored preference
-        val prefs = getSharedPreferences("our_court_prefs", Context.MODE_PRIVATE)
-        val savedPassword = prefs.getString("account_password", "password123") ?: "password123"
+        val currentUser = FirebaseAuth.getInstance().currentUser
+        if (currentUser != null && currentUser.email != null) {
+            val credential = EmailAuthProvider.getCredential(currentUser.email!!, currentPass)
+            currentUser.reauthenticate(credential).addOnCompleteListener { reauthTask ->
+                if (!reauthTask.isSuccessful) {
+                    tvErrorCurrentPassword.text = reauthTask.exception?.localizedMessage ?: "Incorrect current password"
+                    tvErrorCurrentPassword.visibility = View.VISIBLE
+                    return@addOnCompleteListener
+                }
 
-        if (currentPass != savedPassword) {
-            tvErrorCurrentPassword.text = "Incorrect current password"
-            tvErrorCurrentPassword.visibility = View.VISIBLE
-            return
-        }
+                var pendingTasks = 0
+                var completedTasks = 0
+                var hasError = false
 
-        // 6. Save changes
-        val editor = prefs.edit()
-        if (newEmail.isNotEmpty()) {
-            editor.putString("account_email", newEmail)
-        }
-        if (newPass.isNotEmpty()) {
-            editor.putString("account_password", newPass)
-        }
-        editor.apply()
+                fun checkFinished() {
+                    if (completedTasks == pendingTasks && !hasError) {
+                        Toast.makeText(this@EditEmailPasswordActivity, "Credentials updated successfully", Toast.LENGTH_SHORT).show()
+                        finish()
+                    }
+                }
 
-        Toast.makeText(this, "Credentials updated successfully", Toast.LENGTH_SHORT).show()
-        finish()
+                if (newEmail.isNotEmpty()) {
+                    pendingTasks++
+                    currentUser.updateEmail(newEmail).addOnCompleteListener { emailTask ->
+                        completedTasks++
+                        if (!emailTask.isSuccessful) {
+                            hasError = true
+                            tvErrorEmail.text = emailTask.exception?.localizedMessage ?: "Failed to update email"
+                            tvErrorEmail.visibility = View.VISIBLE
+                        }
+                        checkFinished()
+                    }
+                }
+
+                if (newPass.isNotEmpty()) {
+                    pendingTasks++
+                    currentUser.updatePassword(newPass).addOnCompleteListener { passTask ->
+                        completedTasks++
+                        if (!passTask.isSuccessful) {
+                            hasError = true
+                            tvErrorNewPassword.text = passTask.exception?.localizedMessage ?: "Failed to update password"
+                            tvErrorNewPassword.visibility = View.VISIBLE
+                        }
+                        checkFinished()
+                    }
+                }
+            }
+        } else {
+            // Local fallback if no Firebase user
+            val prefs = getSharedPreferences("our_court_prefs", Context.MODE_PRIVATE)
+            val savedPassword = prefs.getString("account_password", "password123") ?: "password123"
+
+            if (currentPass != savedPassword) {
+                tvErrorCurrentPassword.text = "Incorrect current password"
+                tvErrorCurrentPassword.visibility = View.VISIBLE
+                return
+            }
+
+            val editor = prefs.edit()
+            if (newEmail.isNotEmpty()) {
+                editor.putString("account_email", newEmail)
+            }
+            if (newPass.isNotEmpty()) {
+                editor.putString("account_password", newPass)
+            }
+            editor.apply()
+
+            Toast.makeText(this, "Credentials updated successfully", Toast.LENGTH_SHORT).show()
+            finish()
+        }
     }
 }

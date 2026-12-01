@@ -16,6 +16,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.PopupWindow
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
 import androidx.lifecycle.lifecycleScope
@@ -26,6 +27,7 @@ import com.example.ourcourt.data.model.LatLng
 import com.example.ourcourt.data.model.TennisCourtPlace
 import com.example.ourcourt.data.repository.CourtRepository
 import com.example.ourcourt.data.repository.LocalCourtRepositoryImpl
+import com.google.firebase.auth.FirebaseAuth
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -53,6 +55,13 @@ class CreatePostActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (!AuthSessionManager.isLoggedIn(this) || FirebaseAuth.getInstance().currentUser == null) {
+            Toast.makeText(this, "Please sign in or register to create community posts.", Toast.LENGTH_LONG).show()
+            finish()
+            return
+        }
+
         setContentView(R.layout.activity_create_post)
 
         courtRepository = LocalCourtRepositoryImpl(this)
@@ -123,41 +132,110 @@ class CreatePostActivity : AppCompatActivity() {
         }
 
         btnPost.setOnClickListener {
+            if (!AuthSessionManager.isLoggedIn(this) || FirebaseAuth.getInstance().currentUser == null) {
+                Toast.makeText(this, "Please sign in or register to publish posts.", Toast.LENGTH_LONG).show()
+                finish()
+                return@setOnClickListener
+            }
+
             val content = findViewById<EditText>(R.id.et_post_content).text.toString().trim()
+            if (content.isEmpty()) {
+                Toast.makeText(this, "Please enter post content.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
             val isPartner = switchPartner.isChecked
             val courtName = tvSelectedCourt.text.toString().ifBlank { "Banneker Recreation Center Courts" }
 
-            if (content.isNotEmpty()) {
-                if (isPartner) {
-                    val dateStr = tvSelectedDate.text.toString()
-                    val timeStr = tvSelectedTime.text.toString()
-                    val timeDisplay = if (dateStr != "Select date" && timeStr != "Select time") "$dateStr, $timeStr" else "Today, 5:00 PM"
-                    val request = PartnerRequestItem(
-                        initials = "AR",
-                        authorName = "Alex Rivera",
-                        timestamp = "Just now",
-                        skillBadge = "UTR 5.2",
-                        content = content,
-                        court = courtName,
-                        time = timeDisplay,
-                        playType = "Casual Rally / Match"
-                    )
-                    CommunityDataStore.partnerRequests.add(0, request)
-                } else {
-                    val post = PostItem(
-                        initials = "AR",
-                        authorName = "Alex Rivera",
-                        skillBadge = "UTR 5.2",
-                        timestampCategory = "Just now · General",
-                        content = content,
-                        courtName = courtName,
-                        commentsCount = "0 comments"
-                    )
-                    CommunityDataStore.allPosts.add(0, post)
+            val firebaseUser = FirebaseAuth.getInstance().currentUser
+            val currentUid = firebaseUser?.uid ?: ""
+
+            if (currentUid.isBlank()) {
+                Toast.makeText(this, "Authentication error: Missing user ID.", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+
+            val userId = AuthSessionManager.getCurrentUserId(this)
+            val prefs = getSharedPreferences("our_court_prefs_$userId", MODE_PRIVATE)
+
+            val authorName = prefs.getString("profile_display_name", null)?.ifBlank { null }
+                ?: firebaseUser?.displayName?.ifBlank { null }
+                ?: firebaseUser?.email?.substringBefore("@")?.replaceFirstChar { it.uppercase() }
+                ?: "Tennis Player"
+
+            val userSkill = prefs.getString("profile_skill", "NTRP 3.5 / UTR 5.2") ?: "UTR 5.2"
+
+            val initials = if (authorName.isNotBlank()) {
+                val parts = authorName.trim().split(" ")
+                if (parts.size >= 2) "${parts[0].take(1)}${parts[1].take(1)}".uppercase()
+                else authorName.take(2).uppercase()
+            } else "TP"
+
+            val skillDisplay = if (userSkill.contains("UTR") || userSkill.contains("NTRP")) userSkill else "NTRP $userSkill"
+
+            btnPost.isEnabled = false
+            btnCancel.isEnabled = false
+            Toast.makeText(this, "Publishing post...", Toast.LENGTH_SHORT).show()
+
+            if (isPartner) {
+                val dateStr = tvSelectedDate.text.toString()
+                val timeStr = tvSelectedTime.text.toString()
+                val timeDisplay = if (dateStr != "Select date" && timeStr != "Select time") "$dateStr, $timeStr" else "Today, 5:00 PM"
+                val request = PartnerRequestItem(
+                    authorUid = currentUid,
+                    initials = initials,
+                    authorName = authorName,
+                    timestamp = "Just now",
+                    skillBadge = skillDisplay,
+                    content = content,
+                    court = courtName,
+                    time = timeDisplay,
+                    playType = "Casual Rally / Match"
+                )
+                CommunityDataStore.addPartnerRequestToFirestore(this, request) { success, error ->
+                    if (success) {
+                        Toast.makeText(this, "Partner request published successfully!", Toast.LENGTH_SHORT).show()
+                        setResult(RESULT_OK)
+                        finish()
+                    } else {
+                        btnPost.isEnabled = true
+                        btnCancel.isEnabled = true
+                        val msg = error ?: "Permission denied or network error."
+                        AlertDialog.Builder(this)
+                            .setTitle("Publish Failed")
+                            .setMessage("Could not publish partner request: $msg\n\nIf this is PERMISSION_DENIED, please deploy the updated Firestore security rules in the Firebase Console.")
+                            .setPositiveButton("OK", null)
+                            .show()
+                    }
+                }
+            } else {
+                val post = PostItem(
+                    authorUid = currentUid,
+                    initials = initials,
+                    authorName = authorName,
+                    skillBadge = skillDisplay,
+                    timestampCategory = "Just now · General",
+                    content = content,
+                    courtName = courtName,
+                    commentsCount = "0 comments"
+                )
+                CommunityDataStore.addPostToFirestore(this, post) { success, error ->
+                    if (success) {
+                        Toast.makeText(this, "Post published successfully!", Toast.LENGTH_SHORT).show()
+                        setResult(RESULT_OK)
+                        finish()
+                    } else {
+                        btnPost.isEnabled = true
+                        btnCancel.isEnabled = true
+                        val msg = error ?: "Permission denied or network error."
+                        AlertDialog.Builder(this)
+                            .setTitle("Publish Failed")
+                            .setMessage("Could not publish post: $msg\n\nIf this is PERMISSION_DENIED, please deploy the updated Firestore security rules in the Firebase Console.")
+                            .setPositiveButton("OK", null)
+                            .show()
+                    }
                 }
             }
-            setResult(RESULT_OK)
-            finish()
         }
     }
 

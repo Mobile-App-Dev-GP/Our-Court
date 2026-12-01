@@ -16,31 +16,23 @@ data class SavedCourtItem(
     val websiteUri: String?,
     val surface: String?
 ) {
-    // Backwards compatibility property
     val placeId: String get() = courtId
 }
 
 object SavedCourtsManager {
-    private const val PREF_NAME = "saved_courts_prefs"
     private const val KEY_SAVED_LIST = "key_saved_courts_list"
 
-    fun cleanResetStaleData(context: Context) {
-        val prefs = context.getSharedPreferences("app_migration_prefs", Context.MODE_PRIVATE)
-        val resetDone = prefs.getBoolean("key_reset_osm_migration_v1", false)
-        if (!resetDone) {
-            context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE).edit().clear().apply()
-            context.getSharedPreferences("check_ins_prefs", Context.MODE_PRIVATE).edit().clear().apply()
-            context.getSharedPreferences("court_history_prefs", Context.MODE_PRIVATE).edit().clear().apply()
-            context.getSharedPreferences("search_prefs", Context.MODE_PRIVATE).edit().clear().apply()
-            HitListDataStore.clearAll()
-            ReviewDataStore.clearAll()
-            prefs.edit().putBoolean("key_reset_osm_migration_v1", true).apply()
-        }
+    private fun getPrefsName(context: Context): String {
+        val uid = AuthSessionManager.getCurrentUserId(context)
+        return "saved_courts_prefs_$uid"
+    }
+
+    private fun getPrefs(context: Context): SharedPreferences {
+        return context.getSharedPreferences(getPrefsName(context), Context.MODE_PRIVATE)
     }
 
     fun saveCourt(context: Context, court: TennisCourtPlace) {
-        cleanResetStaleData(context)
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val prefs = getPrefs(context)
         prefs.edit().putBoolean("saved_${court.courtId}", true).apply()
 
         val currentList = getSavedCourts(context).toMutableList()
@@ -61,8 +53,7 @@ object SavedCourtsManager {
     }
 
     fun removeCourt(context: Context, courtId: String) {
-        cleanResetStaleData(context)
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val prefs = getPrefs(context)
         prefs.edit().putBoolean("saved_$courtId", false).apply()
 
         val currentList = getSavedCourts(context).toMutableList()
@@ -71,14 +62,12 @@ object SavedCourtsManager {
     }
 
     fun isSaved(context: Context, courtId: String): Boolean {
-        cleanResetStaleData(context)
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val prefs = getPrefs(context)
         return prefs.getBoolean("saved_$courtId", false)
     }
 
     fun getSavedCourts(context: Context): List<SavedCourtItem> {
-        cleanResetStaleData(context)
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val prefs = getPrefs(context)
         val jsonStr = prefs.getString(KEY_SAVED_LIST, null) ?: return emptyList()
         val list = mutableListOf<SavedCourtItem>()
         try {
