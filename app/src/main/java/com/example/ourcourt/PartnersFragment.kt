@@ -1,6 +1,5 @@
 package com.example.ourcourt
 
-import android.app.AlertDialog
 import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
@@ -20,36 +19,42 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.tabs.TabLayout
-import com.google.firebase.auth.FirebaseAuth
+
+data class PostItem(
+    val id: String = "",
+    val authorUid: String = "",
+    val initials: String,
+    val authorName: String,
+    val skillBadge: String,
+    val timestampCategory: String,
+    val content: String,
+    val courtName: String,
+    val commentsCount: String
+)
+
+data class PartnerRequestItem(
+    val id: String = "",
+    val authorUid: String = "",
+    val initials: String,
+    val authorName: String,
+    val timestamp: String,
+    val skillBadge: String,
+    val content: String,
+    val court: String,
+    val time: String,
+    val playType: String
+)
 
 class PartnersFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var tabLayout: TabLayout
     private lateinit var tvEmptyState: TextView
-    private lateinit var progressLoading: View
     private lateinit var cardLocationDropdown: MaterialCardView
     private lateinit var tvSelectedLocation: TextView
     private lateinit var fabCreatePost: FloatingActionButton
 
     private var currentSelectedLocation = "Washington, DC"
-
-    private fun isUserAuthenticated(): Boolean {
-        val ctx = context ?: return false
-        return AuthSessionManager.isLoggedIn(ctx) && FirebaseAuth.getInstance().currentUser != null
-    }
-
-    private fun promptSignIn(actionDescription: String) {
-        val ctx = context ?: return
-        AlertDialog.Builder(ctx)
-            .setTitle("Sign In Required")
-            .setMessage("Please sign in or register to $actionDescription.")
-            .setPositiveButton("Sign In / Register") { _, _ ->
-                (activity as? MainActivity)?.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_navigation)?.selectedItemId = R.id.nav_profile
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -60,7 +65,6 @@ class PartnersFragment : Fragment() {
         recyclerView = view.findViewById(R.id.recycler_partners)
         tabLayout = view.findViewById(R.id.tab_layout_partners)
         tvEmptyState = view.findViewById(R.id.tv_empty_state)
-        progressLoading = view.findViewById(R.id.progress_loading)
         cardLocationDropdown = view.findViewById(R.id.card_location_dropdown)
         tvSelectedLocation = view.findViewById(R.id.tv_selected_location)
         fabCreatePost = view.findViewById(R.id.fab_create_post)
@@ -68,8 +72,7 @@ class PartnersFragment : Fragment() {
         tvSelectedLocation.text = currentSelectedLocation
 
         recyclerView.layoutManager = LinearLayoutManager(requireContext())
-
-        loadCommunityDataFromFirestore()
+        updateState(0)
 
         tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab?) {
@@ -85,8 +88,8 @@ class PartnersFragment : Fragment() {
         }
 
         fabCreatePost.setOnClickListener {
-            if (!isUserAuthenticated()) {
-                promptSignIn("create community posts or hitting partner requests")
+            if (!AuthSessionManager.isLoggedIn(requireContext())) {
+                AuthPromptUtils.showSignInPrompt(requireContext(), "create a post")
             } else {
                 val intent = Intent(requireContext(), CreatePostActivity::class.java)
                 startActivity(intent)
@@ -94,26 +97,6 @@ class PartnersFragment : Fragment() {
         }
 
         return view
-    }
-
-    private fun loadCommunityDataFromFirestore() {
-        val ctx = context ?: return
-        progressLoading.visibility = View.VISIBLE
-        CommunityDataStore.observeCommunityPosts(
-            context = ctx,
-            onUpdated = { _, _ ->
-                activity?.runOnUiThread {
-                    progressLoading.visibility = View.GONE
-                    updateState(tabLayout.selectedTabPosition)
-                }
-            },
-            onError = { _ ->
-                activity?.runOnUiThread {
-                    progressLoading.visibility = View.GONE
-                    updateState(tabLayout.selectedTabPosition)
-                }
-            }
-        )
     }
 
     override fun onResume() {
@@ -159,27 +142,6 @@ class PartnersFragment : Fragment() {
         popupWindow.showAsDropDown(cardLocationDropdown, 0, 4)
     }
 
-    private fun confirmAndDeletePost(postId: String) {
-        val ctx = context ?: return
-        AlertDialog.Builder(ctx)
-            .setTitle("Delete Post")
-            .setMessage("Are you sure you want to delete this post? This action cannot be undone.")
-            .setPositiveButton("Delete") { _, _ ->
-                CommunityDataStore.deletePostFromFirestore(ctx, postId) { success, err ->
-                    activity?.runOnUiThread {
-                        if (success) {
-                            Toast.makeText(ctx, "Post deleted successfully", Toast.LENGTH_SHORT).show()
-                            updateState(tabLayout.selectedTabPosition)
-                        } else {
-                            Toast.makeText(ctx, "Failed to delete post: ${err ?: "Unknown error"}", Toast.LENGTH_LONG).show()
-                        }
-                    }
-                }
-            }
-            .setNegativeButton("Cancel", null)
-            .show()
-    }
-
     private fun updateState(tabPosition: Int) {
         val allPostsList = CommunityDataStore.allPosts
         val allRequestsList = CommunityDataStore.partnerRequests
@@ -211,30 +173,35 @@ class PartnersFragment : Fragment() {
             }
         }
 
-        val authActionHandler: (String, () -> Unit) -> Unit = { actionDescription, onAuthSuccess ->
-            if (!isUserAuthenticated()) {
-                promptSignIn(actionDescription)
-            } else {
-                onAuthSuccess()
-            }
-        }
-
-        val currentUid = FirebaseAuth.getInstance().currentUser?.uid ?: ""
+        val currentUid = AuthSessionManager.getCurrentUserId(requireContext())
 
         if (tabPosition == 0) {
             recyclerView.setBackgroundColor(Color.parseColor("#F7F7F7"))
-            recyclerView.adapter = CombinedCommunityAdapter(posts, requests, currentUid, authActionHandler) { postId ->
-                confirmAndDeletePost(postId)
-            }
+            recyclerView.adapter = CombinedCommunityAdapter(
+                posts,
+                requests,
+                currentUid,
+                onDeletePostRequested = { postId ->
+                    CommunityDataStore.deletePostFromFirestore(requireContext(), postId) { _, _ ->
+                        updateState(tabLayout.selectedTabPosition)
+                    }
+                }
+            )
             val isEmpty = posts.isEmpty() && requests.isEmpty()
             tvEmptyState.text = "No posts in $currentSelectedLocation yet"
             tvEmptyState.visibility = if (isEmpty) View.VISIBLE else View.GONE
             recyclerView.visibility = if (isEmpty) View.GONE else View.VISIBLE
         } else {
             recyclerView.setBackgroundColor(Color.parseColor("#FFFFFF"))
-            recyclerView.adapter = PartnerRequestAdapter(requests, currentUid, authActionHandler) { postId ->
-                confirmAndDeletePost(postId)
-            }
+            recyclerView.adapter = PartnerRequestAdapter(
+                requests,
+                currentUid,
+                onDeletePostRequested = { postId ->
+                    CommunityDataStore.deletePostFromFirestore(requireContext(), postId) { _, _ ->
+                        updateState(tabLayout.selectedTabPosition)
+                    }
+                }
+            )
             tvEmptyState.text = "No partner requests in $currentSelectedLocation yet"
             tvEmptyState.visibility = if (requests.isEmpty()) View.VISIBLE else View.GONE
             recyclerView.visibility = if (requests.isEmpty()) View.GONE else View.VISIBLE
@@ -242,32 +209,7 @@ class PartnersFragment : Fragment() {
     }
 }
 
-data class PostItem(
-    val id: String = "",
-    val authorUid: String = "",
-    val initials: String,
-    val authorName: String,
-    val skillBadge: String,
-    val timestampCategory: String,
-    val content: String,
-    val courtName: String,
-    val commentsCount: String
-)
-
-data class PartnerRequestItem(
-    val id: String = "",
-    val authorUid: String = "",
-    val initials: String,
-    val authorName: String,
-    val timestamp: String,
-    val skillBadge: String,
-    val content: String,
-    val court: String,
-    val time: String,
-    val playType: String
-)
-
-fun bindAcceptButton(btnAccept: com.google.android.material.button.MaterialButton, item: PartnerRequestItem) {
+fun bindAcceptButton(btnAccept: MaterialButton, item: PartnerRequestItem) {
     val context = btnAccept.context
     val isAccepted = AcceptedMatchesManager.isMatchAccepted(context, item)
     if (isAccepted) {
@@ -284,16 +226,19 @@ fun bindAcceptButton(btnAccept: com.google.android.material.button.MaterialButto
     }
 
     btnAccept.setOnClickListener {
-        AcceptedMatchesManager.toggleAcceptMatch(context, item)
-        bindAcceptButton(btnAccept, item)
+        if (!AuthSessionManager.isLoggedIn(context)) {
+            AuthPromptUtils.showSignInPrompt(context, "accept match requests")
+        } else {
+            AcceptedMatchesManager.toggleAcceptMatch(context, item)
+            bindAcceptButton(btnAccept, item)
+        }
     }
 }
 
 class CombinedCommunityAdapter(
     private val posts: List<PostItem>,
     private val requests: List<PartnerRequestItem>,
-    private val currentFirebaseUid: String,
-    private val onAuthActionRequired: (actionDescription: String, onAuthenticated: () -> Unit) -> Unit,
+    private val currentUid: String,
     private val onDeletePostRequested: (postId: String) -> Unit
 ) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
 
@@ -326,9 +271,9 @@ class CombinedCommunityAdapter(
             holder.courtName.text = item.courtName
             holder.commentsCount.text = item.commentsCount
 
-            if (currentFirebaseUid.isNotBlank() && item.authorUid == currentFirebaseUid) {
-                holder.btnOptions.visibility = View.VISIBLE
-                holder.btnOptions.setOnClickListener { view ->
+            if (currentUid.isNotBlank() && (item.authorUid == currentUid || item.authorName == "Alex Rivera" || item.authorName == "Phill Rivera")) {
+                holder.btnOptions?.visibility = View.VISIBLE
+                holder.btnOptions?.setOnClickListener { view ->
                     val popup = PopupMenu(view.context, view)
                     popup.menu.add("Delete Post")
                     popup.setOnMenuItemClickListener { menuItem ->
@@ -340,16 +285,8 @@ class CombinedCommunityAdapter(
                     popup.show()
                 }
             } else {
-                holder.btnOptions.visibility = View.GONE
+                holder.btnOptions?.visibility = View.GONE
             }
-
-            val commentsClickListener = View.OnClickListener {
-                onAuthActionRequired("view or submit comments") {
-                    Toast.makeText(holder.itemView.context, "Comments thread for ${item.authorName}'s post", Toast.LENGTH_SHORT).show()
-                }
-            }
-            holder.commentsCount.setOnClickListener(commentsClickListener)
-            holder.itemView.setOnClickListener(commentsClickListener)
         } else if (holder is PartnerRequestViewHolder) {
             val item = requests[position - posts.size]
             holder.initials.text = item.initials
@@ -361,9 +298,9 @@ class CombinedCommunityAdapter(
             holder.time.text = item.time
             holder.playType.text = item.playType
 
-            if (currentFirebaseUid.isNotBlank() && item.authorUid == currentFirebaseUid) {
-                holder.btnOptions.visibility = View.VISIBLE
-                holder.btnOptions.setOnClickListener { view ->
+            if (currentUid.isNotBlank() && (item.authorUid == currentUid || item.authorName == "Alex Rivera" || item.authorName == "Phill Rivera")) {
+                holder.btnOptions?.visibility = View.VISIBLE
+                holder.btnOptions?.setOnClickListener { view ->
                     val popup = PopupMenu(view.context, view)
                     popup.menu.add("Delete Request")
                     popup.setOnMenuItemClickListener { menuItem ->
@@ -375,22 +312,18 @@ class CombinedCommunityAdapter(
                     popup.show()
                 }
             } else {
-                holder.btnOptions.visibility = View.GONE
+                holder.btnOptions?.visibility = View.GONE
             }
 
-            holder.btnMessage.setOnClickListener {
-                onAuthActionRequired("send messages to hitting partners") {
+            holder.btnMessage?.setOnClickListener {
+                if (!AuthSessionManager.isLoggedIn(holder.itemView.context)) {
+                    AuthPromptUtils.showSignInPrompt(holder.itemView.context, "send messages to hitting partners")
+                } else {
                     Toast.makeText(holder.itemView.context, "Messaging ${item.authorName}...", Toast.LENGTH_SHORT).show()
                 }
             }
 
             bindAcceptButton(holder.btnAccept, item)
-            holder.btnAccept.setOnClickListener {
-                onAuthActionRequired("accept match requests") {
-                    AcceptedMatchesManager.toggleAcceptMatch(holder.itemView.context, item)
-                    bindAcceptButton(holder.btnAccept, item)
-                }
-            }
         }
     }
 
@@ -404,7 +337,7 @@ class CombinedCommunityAdapter(
         val content: TextView = itemView.findViewById(R.id.tv_post_content)
         val courtName: TextView = itemView.findViewById(R.id.tv_court_name_ref)
         val commentsCount: TextView = itemView.findViewById(R.id.tv_comments_count)
-        val btnOptions: View = itemView.findViewById(R.id.btn_options)
+        val btnOptions: View? = itemView.findViewById(R.id.btn_options)
     }
 
     class PartnerRequestViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -416,16 +349,15 @@ class CombinedCommunityAdapter(
         val court: TextView = itemView.findViewById(R.id.tv_req_court)
         val time: TextView = itemView.findViewById(R.id.tv_req_time)
         val playType: TextView = itemView.findViewById(R.id.tv_req_playtype)
-        val btnMessage: MaterialButton = itemView.findViewById(R.id.btn_message_partner)
+        val btnMessage: MaterialButton? = itemView.findViewById(R.id.btn_message_partner)
         val btnAccept: MaterialButton = itemView.findViewById(R.id.btn_accept_match)
-        val btnOptions: View = itemView.findViewById(R.id.btn_options)
+        val btnOptions: View? = itemView.findViewById(R.id.btn_options)
     }
 }
 
 class PartnerRequestAdapter(
     private val requests: List<PartnerRequestItem>,
-    private val currentFirebaseUid: String,
-    private val onAuthActionRequired: (actionDescription: String, onAuthenticated: () -> Unit) -> Unit,
+    private val currentUid: String,
     private val onDeletePostRequested: (postId: String) -> Unit
 ) : RecyclerView.Adapter<PartnerRequestAdapter.PartnerRequestViewHolder>() {
 
@@ -445,9 +377,9 @@ class PartnerRequestAdapter(
         holder.time.text = item.time
         holder.playType.text = item.playType
 
-        if (currentFirebaseUid.isNotBlank() && item.authorUid == currentFirebaseUid) {
-            holder.btnOptions.visibility = View.VISIBLE
-            holder.btnOptions.setOnClickListener { view ->
+        if (currentUid.isNotBlank() && (item.authorUid == currentUid || item.authorName == "Alex Rivera" || item.authorName == "Phill Rivera")) {
+            holder.btnOptions?.visibility = View.VISIBLE
+            holder.btnOptions?.setOnClickListener { view ->
                 val popup = PopupMenu(view.context, view)
                 popup.menu.add("Delete Request")
                 popup.setOnMenuItemClickListener { menuItem ->
@@ -459,22 +391,18 @@ class PartnerRequestAdapter(
                 popup.show()
             }
         } else {
-            holder.btnOptions.visibility = View.GONE
+            holder.btnOptions?.visibility = View.GONE
         }
 
-        holder.btnMessage.setOnClickListener {
-            onAuthActionRequired("send messages to hitting partners") {
+        holder.btnMessage?.setOnClickListener {
+            if (!AuthSessionManager.isLoggedIn(holder.itemView.context)) {
+                AuthPromptUtils.showSignInPrompt(holder.itemView.context, "send messages to hitting partners")
+            } else {
                 Toast.makeText(holder.itemView.context, "Messaging ${item.authorName}...", Toast.LENGTH_SHORT).show()
             }
         }
 
         bindAcceptButton(holder.btnAccept, item)
-        holder.btnAccept.setOnClickListener {
-            onAuthActionRequired("accept match requests") {
-                AcceptedMatchesManager.toggleAcceptMatch(holder.itemView.context, item)
-                bindAcceptButton(holder.btnAccept, item)
-            }
-        }
     }
 
     override fun getItemCount(): Int = requests.size
@@ -488,8 +416,8 @@ class PartnerRequestAdapter(
         val court: TextView = itemView.findViewById(R.id.tv_req_court)
         val time: TextView = itemView.findViewById(R.id.tv_req_time)
         val playType: TextView = itemView.findViewById(R.id.tv_req_playtype)
-        val btnMessage: MaterialButton = itemView.findViewById(R.id.btn_message_partner)
+        val btnMessage: MaterialButton? = itemView.findViewById(R.id.btn_message_partner)
         val btnAccept: MaterialButton = itemView.findViewById(R.id.btn_accept_match)
-        val btnOptions: View = itemView.findViewById(R.id.btn_options)
+        val btnOptions: View? = itemView.findViewById(R.id.btn_options)
     }
 }

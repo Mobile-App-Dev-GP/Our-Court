@@ -78,7 +78,8 @@ class ProfileFragment : Fragment() {
         }
 
         btnSignIn.setOnClickListener {
-            showAccountSelectorDialog()
+            val intent = Intent(requireContext(), SignInActivity::class.java)
+            startActivity(intent)
         }
 
         updateAuthUi()
@@ -294,6 +295,7 @@ class ProfileFragment : Fragment() {
 
     private fun updateAuthUi() {
         val isLoggedIn = AuthSessionManager.isLoggedIn(requireContext())
+        val cardAccepted = view?.findViewById<View>(R.id.card_accepted_matches)
         if (isLoggedIn) {
             layoutSignedOut.visibility = View.GONE
             viewAvatarBg.visibility = View.VISIBLE
@@ -303,6 +305,7 @@ class ProfileFragment : Fragment() {
             cardHitList.visibility = View.VISIBLE
             cardSavedCourts.visibility = View.VISIBLE
             cardCourtHistory.visibility = View.VISIBLE
+            cardAccepted?.visibility = View.VISIBLE
 
             updateHitListCount()
             updateSavedCourtsCount()
@@ -317,6 +320,7 @@ class ProfileFragment : Fragment() {
             cardHitList.visibility = View.GONE
             cardSavedCourts.visibility = View.GONE
             cardCourtHistory.visibility = View.GONE
+            cardAccepted?.visibility = View.GONE
         }
     }
 

@@ -224,4 +224,41 @@ object CheckInDataStore {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         prefs.edit().clear().apply()
     }
+
+    fun addOrUpdateCheckIn(
+        context: Context,
+        courtId: String,
+        courtName: String,
+        userName: String,
+        userSkill: String,
+        avatarInitials: String,
+        dateSelection: String,
+        timeOfDay: String,
+        playReason: String,
+        matchSimilar: Boolean
+    ): CheckInItem {
+        init(context)
+        val list = getAllCheckIns(context).toMutableList()
+        val existingIndex = list.indexOfFirst { (it.courtId == courtId || it.courtName.equals(courtName, ignoreCase = true)) && it.userName.equals(userName, ignoreCase = true) && it.dateSelection.equals(dateSelection, ignoreCase = true) }
+        val checkIn = CheckInItem(
+            checkInId = if (existingIndex >= 0) list[existingIndex].checkInId else System.currentTimeMillis().toString(),
+            courtId = courtId,
+            courtName = courtName,
+            userName = userName,
+            userSkill = userSkill,
+            avatarInitials = avatarInitials,
+            dateSelection = dateSelection,
+            timeOfDay = timeOfDay,
+            playReason = playReason,
+            matchSimilar = matchSimilar,
+            timestamp = System.currentTimeMillis()
+        )
+        if (existingIndex >= 0) {
+            list[existingIndex] = checkIn
+        } else {
+            list.add(0, checkIn)
+        }
+        saveAllCheckIns(context, list)
+        return checkIn
+    }
 }

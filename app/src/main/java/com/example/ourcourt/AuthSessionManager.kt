@@ -9,7 +9,7 @@ object AuthSessionManager {
     private const val KEY_CURRENT_USER_ID = "key_current_user_id"
 
     fun isLoggedIn(context: Context): Boolean {
-        val firebaseUser = FirebaseAuth.getInstance().currentUser
+        val firebaseUser = try { FirebaseAuth.getInstance().currentUser } catch (_: Throwable) { null }
         if (firebaseUser != null) {
             return true
         }
@@ -23,7 +23,7 @@ object AuthSessionManager {
     }
 
     fun getCurrentUserId(context: Context): String {
-        val firebaseUser = FirebaseAuth.getInstance().currentUser
+        val firebaseUser = try { FirebaseAuth.getInstance().currentUser } catch (_: Throwable) { null }
         if (firebaseUser != null) {
             return firebaseUser.uid
         }
@@ -36,10 +36,14 @@ object AuthSessionManager {
         prefs.edit().putString(KEY_CURRENT_USER_ID, userId).apply()
     }
 
+    fun logout(context: Context) {
+        signOut(context)
+    }
+
     fun signOut(context: Context) {
         try {
             FirebaseAuth.getInstance().signOut()
-        } catch (_: Exception) {}
+        } catch (_: Throwable) {}
         setLoggedIn(context, false)
     }
 }
