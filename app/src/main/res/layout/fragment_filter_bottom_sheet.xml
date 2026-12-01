@@ -226,25 +226,64 @@
                 app:singleSelection="false">
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_free"
+                    android:id="@+id/chip_public"
                     style="@style/Widget.MaterialComponents.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Free" />
+                    android:text="Public courts" />
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_paid"
+                    android:id="@+id/chip_lights"
                     style="@style/Widget.MaterialComponents.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Paid" />
+                    android:text="Lights available" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Court Surface -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                android:text="Court surface"
+                android:textColor="#272727"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/chip_group_surface"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="24dp"
+                app:singleSelection="false">
 
                 <com.google.android.material.chip.Chip
-                    android:id="@+id/chip_membership"
+                    android:id="@+id/chip_surface_hard"
                     style="@style/Widget.MaterialComponents.Chip.Filter"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Membership" />
+                    android:text="Hard / Asphalt" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_surface_concrete"
+                    style="@style/Widget.MaterialComponents.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Concrete" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_surface_clay"
+                    style="@style/Widget.MaterialComponents.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Clay" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/chip_surface_grass"
+                    style="@style/Widget.MaterialComponents.Chip.Filter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Grass" />
             </com.google.android.material.chip.ChipGroup>
 
             <!-- Open Now -->

@@ -179,6 +179,28 @@ data class PartnerRequestItem(
     val playType: String
 )
 
+fun bindAcceptButton(btnAccept: com.google.android.material.button.MaterialButton, item: PartnerRequestItem) {
+    val context = btnAccept.context
+    val isAccepted = AcceptedMatchesManager.isMatchAccepted(context, item)
+    if (isAccepted) {
+        btnAccept.text = "Accepted"
+        btnAccept.setBackgroundColor(Color.parseColor("#FFFFFF"))
+        btnAccept.setTextColor(Color.parseColor("#272727"))
+        btnAccept.setStrokeColorResource(android.R.color.black)
+        btnAccept.strokeWidth = (1 * context.resources.displayMetrics.density).toInt()
+    } else {
+        btnAccept.text = "Accept Match"
+        btnAccept.setBackgroundColor(Color.parseColor("#272727"))
+        btnAccept.setTextColor(Color.parseColor("#FFFFFF"))
+        btnAccept.strokeWidth = 0
+    }
+
+    btnAccept.setOnClickListener {
+        AcceptedMatchesManager.toggleAcceptMatch(context, item)
+        bindAcceptButton(btnAccept, item)
+    }
+}
+
 class CombinedCommunityAdapter(
     private val posts: List<PostItem>,
     private val requests: List<PartnerRequestItem>
@@ -222,6 +244,8 @@ class CombinedCommunityAdapter(
             holder.court.text = item.court
             holder.time.text = item.time
             holder.playType.text = item.playType
+
+            bindAcceptButton(holder.btnAccept, item)
         }
     }
 
@@ -242,10 +266,11 @@ class CombinedCommunityAdapter(
         val authorName: TextView = itemView.findViewById(R.id.tv_author_name)
         val timestamp: TextView = itemView.findViewById(R.id.tv_timestamp)
         val skillBadge: TextView = itemView.findViewById(R.id.tv_skill_badge)
-        val content:TextView = itemView.findViewById(R.id.tv_post_content)
+        val content: TextView = itemView.findViewById(R.id.tv_post_content)
         val court: TextView = itemView.findViewById(R.id.tv_req_court)
         val time: TextView = itemView.findViewById(R.id.tv_req_time)
         val playType: TextView = itemView.findViewById(R.id.tv_req_playtype)
+        val btnAccept: com.google.android.material.button.MaterialButton = itemView.findViewById(R.id.btn_accept_match)
     }
 }
 
@@ -268,6 +293,8 @@ class PartnerRequestAdapter(
         holder.court.text = item.court
         holder.time.text = item.time
         holder.playType.text = item.playType
+
+        bindAcceptButton(holder.btnAccept, item)
     }
 
     override fun getItemCount(): Int = requests.size
@@ -281,5 +308,6 @@ class PartnerRequestAdapter(
         val court: TextView = itemView.findViewById(R.id.tv_req_court)
         val time: TextView = itemView.findViewById(R.id.tv_req_time)
         val playType: TextView = itemView.findViewById(R.id.tv_req_playtype)
+        val btnAccept: com.google.android.material.button.MaterialButton = itemView.findViewById(R.id.btn_accept_match)
     }
 }

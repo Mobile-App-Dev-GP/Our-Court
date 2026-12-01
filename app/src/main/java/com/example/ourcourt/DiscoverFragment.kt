@@ -240,17 +240,22 @@ class DiscoverFragment : Fragment() {
         } else {
             val filtered = allCourtsList.filter { court ->
                 val distMatch = court.distanceMiles == null || court.distanceMiles <= filterCriteria.maxDistanceMiles
-                val ratingMatch = filterCriteria.minRatingStars <= 1 || (court.rating != null && court.rating >= filterCriteria.minRatingStars)
+                val avgRating = ReviewDataStore.getAverageRating(court.courtId) ?: court.rating
+                val ratingMatch = filterCriteria.minRatingStars <= 1 || (avgRating != null && avgRating >= filterCriteria.minRatingStars)
                 val openMatch = !filterCriteria.isOpenNowChecked || court.isOpen == true || court.businessStatus == "OPERATIONAL"
 
                 val accessMatch = if (filterCriteria.accessTypes.isEmpty()) {
                     true
                 } else {
-                    filterCriteria.accessTypes.any { access ->
-                        when (access) {
-                            "Lit", "Lighting" -> court.hasLighting == true
-                            "Free", "Public" -> court.accessFee == null || court.accessFee == "no" || court.accessFee == "free"
-                            else -> court.surface?.contains(access, ignoreCase = true) == true || court.primaryType?.contains(access, ignoreCase = true) == true
+                    filterCriteria.accessTypes.all { filterOption ->
+                        when (filterOption) {
+                            "Public courts" -> court.accessFee == null || court.accessFee == "no" || court.accessFee == "free" || court.formattedAddress?.contains("Public", ignoreCase = true) == true
+                            "Lights available" -> court.hasLighting == true
+                            "Hard / Asphalt" -> court.surface?.contains("Hard", ignoreCase = true) == true || court.surface?.contains("Asphalt", ignoreCase = true) == true || court.primaryType?.contains("Hard", ignoreCase = true) == true || court.primaryType?.contains("Asphalt", ignoreCase = true) == true
+                            "Concrete" -> court.surface?.contains("Concrete", ignoreCase = true) == true || court.primaryType?.contains("Concrete", ignoreCase = true) == true
+                            "Clay" -> court.surface?.contains("Clay", ignoreCase = true) == true || court.primaryType?.contains("Clay", ignoreCase = true) == true
+                            "Grass" -> court.surface?.contains("Grass", ignoreCase = true) == true || court.primaryType?.contains("Grass", ignoreCase = true) == true
+                            else -> true
                         }
                     }
                 }
@@ -545,6 +550,7 @@ class DiscoverFragment : Fragment() {
     override fun onResume() {
         super.onResume()
         mapView.onResume()
+        adapter.notifyDataSetChanged()
     }
 
     override fun onPause() {
@@ -595,7 +601,15 @@ class CourtAdapter(
     override fun onBindViewHolder(holder: CourtViewHolder, position: Int) {
         val court = courts[position]
         holder.tvName.text = court.name
-        holder.tvRating.text = court.formattedRating
+
+        val reviewCount = ReviewDataStore.getReviewCount(court.courtId)
+        val avgRating = ReviewDataStore.getAverageRating(court.courtId)
+        val ratingText = if (avgRating != null && reviewCount > 0) {
+            String.format(Locale.US, "★ %.1f (%d)", avgRating, reviewCount)
+        } else {
+            "★ Unrated"
+        }
+        holder.tvRating.text = ratingText
 
         val addressOrDetails = court.shortFormattedAddress ?: court.formattedAddress ?: "Tennis Court"
         holder.tvDetails.text = "${court.formattedDistance} · $addressOrDetails"

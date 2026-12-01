@@ -210,11 +210,19 @@ class CourtDetailsFragment : Fragment() {
         val avgRating = ReviewDataStore.getAverageRating(placeId)
 
         val ratingDisplay = if (reviewCount > 0 && avgRating != null) {
-            String.format(Locale.US, "Google: %s | Our Court: %.1f ★ (%d)", ratingStr, avgRating, reviewCount)
+            String.format(Locale.US, "★ %.1f (%d)", avgRating, reviewCount)
         } else {
-            String.format(Locale.US, "Google: %s | Our Court: Unrated", ratingStr)
+            "★ Unrated"
         }
         tvRating.text = ratingDisplay
+
+        tvRating.setOnClickListener {
+            val reviewsFragment = CourtReviewsFragment.newInstance(placeId, courtName)
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, reviewsFragment)
+                .addToBackStack("CourtReviews")
+                .commit()
+        }
     }
 
     private fun isCourtSaved(): Boolean {

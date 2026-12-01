@@ -1,20 +1,28 @@
 package com.example.ourcourt
 
-import android.app.DatePickerDialog
-import android.app.TimePickerDialog
 import android.content.Context
+import android.graphics.Color
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.ImageButton
+import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.Fragment
-import com.google.android.material.button.MaterialButton
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.LinearSnapHelper
+import androidx.recyclerview.widget.RecyclerView
 import com.example.ourcourt.data.model.TennisCourtPlace
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import com.google.android.material.button.MaterialButton
+import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
 
@@ -23,13 +31,13 @@ class CheckInFragment : Fragment() {
     private var courtPlace: TennisCourtPlace? = null
     private var courtItem: CourtItem? = null
 
-    private var selectedDateOption: String = "Tomorrow"
-    private var selectedExactTime: String = "06:30 PM"
+    private var currentCalendar: Calendar? = null
+    private var selectedHour = -1
+    private var selectedMinute = -1
+    private var selectedAmPm = ""
 
-    private lateinit var btnDateToday: MaterialButton
-    private lateinit var btnDateTomorrow: MaterialButton
-    private lateinit var btnDateCustom: MaterialButton
-    private lateinit var btnExactTime: MaterialButton
+    private lateinit var tvSelectedDate: TextView
+    private lateinit var tvSelectedTime: TextView
 
     private lateinit var rgPlayReason: RadioGroup
     private lateinit var switchMatchSimilar: SwitchCompat
@@ -51,12 +59,8 @@ class CheckInFragment : Fragment() {
         val btnBack = view.findViewById<View>(R.id.btn_back)
         val tvCourtName = view.findViewById<TextView>(R.id.tv_court_name)
 
-        btnDateToday = view.findViewById(R.id.btn_date_today)
-        btnDateTomorrow = view.findViewById(R.id.btn_date_tomorrow)
-        btnDateCustom = view.findViewById(R.id.btn_date_custom)
-        btnExactTime = view.findViewById(R.id.btn_time_evening)
-
-        btnExactTime.text = selectedExactTime
+        tvSelectedDate = view.findViewById(R.id.tv_selected_date)
+        tvSelectedTime = view.findViewById(R.id.tv_selected_time)
 
         rgPlayReason = view.findViewById(R.id.rg_play_reason)
         switchMatchSimilar = view.findViewById(R.id.switch_match_similar)
@@ -69,8 +73,16 @@ class CheckInFragment : Fragment() {
         val courtNameStr = courtPlace?.name ?: courtItem?.name ?: "Randall Tennis Courts"
         tvCourtName.text = courtNameStr
 
-        setupDateButtons()
-        setupTimePicker()
+        updateDateDisplay()
+        updateTimeDisplay()
+
+        tvSelectedDate.setOnClickListener {
+            showCalendarBottomSheet()
+        }
+
+        tvSelectedTime.setOnClickListener {
+            showTimeBottomSheet()
+        }
 
         btnConfirmCheckIn.setOnClickListener {
             val cId = courtPlace?.placeId ?: courtItem?.id ?: "randall_tennis"
@@ -95,7 +107,10 @@ class CheckInFragment : Fragment() {
                 if (parts.size >= 2) "${parts[0].take(1)}${parts[1].take(1)}".uppercase() else userName.take(2).uppercase()
             } else "AR"
 
-            // 1. Upsert check-in in Daily Sign-Up Sheet (Allow one check-in per user, court, and date; update time if changed)
+            val dateSelectionStr = tvSelectedDate.text.toString()
+            val timeOfDayStr = tvSelectedTime.text.toString()
+
+            // 1. Upsert check-in in Daily Sign-Up Sheet
             CheckInDataStore.addOrUpdateCheckIn(
                 context = requireContext(),
                 courtId = cId,
@@ -103,15 +118,15 @@ class CheckInFragment : Fragment() {
                 userName = userName,
                 userSkill = userSkill,
                 avatarInitials = initials,
-                dateSelection = selectedDateOption,
-                timeOfDay = selectedExactTime,
+                dateSelection = dateSelectionStr,
+                timeOfDay = timeOfDayStr,
                 playReason = playReason,
                 matchSimilar = switchMatchSimilar.isChecked
             )
 
-            // 2. Record to Court History and Hit List (added once)
+            // 2. Record to Court History and Hit List
             val now = System.currentTimeMillis()
-            val dateFormat = java.text.SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
+            val dateFormat = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
             val dateStr = dateFormat.format(java.util.Date(now))
             CourtHistoryManager.recordCourtView(requireContext(), cId, cName)
             HitListDataStore.recordVisit(
@@ -122,12 +137,12 @@ class CheckInFragment : Fragment() {
                 timestamp = now
             )
 
-            // 3. Upsert Community Post (update existing post for user/court without duplicates)
+            // 3. Upsert Community Post
             val communityPost = PostItem(
                 initials = initials,
                 authorName = userName,
                 skillBadge = userSkill,
-                timestampCategory = "$selectedDateOption at $selectedExactTime",
+                timestampCategory = "$dateSelectionStr at $timeOfDayStr",
                 content = "Checked in for $playReason at $cName.",
                 courtName = cName,
                 commentsCount = "0"
@@ -136,97 +151,237 @@ class CheckInFragment : Fragment() {
 
             Toast.makeText(requireContext(), "Check-in confirmed and shared!", Toast.LENGTH_SHORT).show()
 
-            // Report on cross-device visibility:
-            // "Check-ins and posts are stored locally/shared via SharedPreferences on device. Cross-device synchronization across different physical devices requires a cloud backend like Firebase Firestore."
-
             parentFragmentManager.popBackStack()
         }
 
         return view
     }
 
-    private fun setupDateButtons() {
-        val selectedBg = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#272727"))
-        val selectedText = android.graphics.Color.parseColor("#FFFFFF")
-        val unselectedBg = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#FFFFFF"))
-        val unselectedText = android.graphics.Color.parseColor("#272727")
-        val strokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#D4D4D4"))
-        val transparentStroke = android.content.res.ColorStateList.valueOf(android.graphics.Color.TRANSPARENT)
+    private fun updateDateDisplay() {
+        currentCalendar?.let {
+            val formatter = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
+            tvSelectedDate.text = formatter.format(it.time)
+        } ?: run {
+            tvSelectedDate.text = "Today"
+        }
+    }
 
-        fun updateDateUi(selected: String) {
-            selectedDateOption = selected
-            val buttons = listOf(btnDateToday, btnDateTomorrow, btnDateCustom)
-            buttons.forEachIndexed { index, btn ->
-                val isSelected = when (index) {
-                    0 -> selected == "Today"
-                    1 -> selected == "Tomorrow"
-                    2 -> selected != "Today" && selected != "Tomorrow"
-                    else -> false
+    private fun updateTimeDisplay() {
+        if (selectedHour == -1) {
+            val calOneHourAhead = Calendar.getInstance().apply {
+                add(Calendar.HOUR_OF_DAY, 1)
+            }
+            var hour12 = calOneHourAhead.get(Calendar.HOUR)
+            if (hour12 == 0) hour12 = 12
+            selectedHour = hour12
+            selectedMinute = calOneHourAhead.get(Calendar.MINUTE)
+            selectedAmPm = if (calOneHourAhead.get(Calendar.AM_PM) == Calendar.AM) "AM" else "PM"
+        }
+
+        val minStr = String.format(Locale.getDefault(), "%02d", selectedMinute)
+        tvSelectedTime.text = "$selectedHour:$minStr $selectedAmPm"
+    }
+
+    private fun showCalendarBottomSheet() {
+        val dialog = BottomSheetDialog(requireContext())
+        val popupView = layoutInflater.inflate(R.layout.panel_custom_calendar, null)
+        dialog.setContentView(popupView)
+
+        val btnPrevMonth = popupView.findViewById<ImageButton>(R.id.btn_prev_month)
+        val btnNextMonth = popupView.findViewById<ImageButton>(R.id.btn_next_month)
+        val tvMonthYear = popupView.findViewById<TextView>(R.id.tv_month_year)
+        val containerWeeks = popupView.findViewById<ViewGroup>(R.id.container_calendar_weeks)
+        val btnDone = popupView.findViewById<TextView>(R.id.btn_date_done)
+        val btnCancel = popupView.findViewById<TextView>(R.id.btn_date_cancel)
+
+        val tempCal = (currentCalendar ?: Calendar.getInstance()).clone() as Calendar
+        val monthFormat = SimpleDateFormat("MMMM yyyy", Locale.getDefault())
+        tvMonthYear.text = monthFormat.format(tempCal.time)
+
+        var selectedDayNum = tempCal.get(Calendar.DAY_OF_MONTH)
+
+        fun renderWeeks() {
+            containerWeeks.removeAllViews()
+            val year = tempCal.get(Calendar.YEAR)
+            val month = tempCal.get(Calendar.MONTH)
+            val firstDayOfWeek = Calendar.getInstance().apply { set(year, month, 1) }.get(Calendar.DAY_OF_WEEK) - 1
+            val maxDays = Calendar.getInstance().apply { set(year, month, 1) }.getActualMaximum(Calendar.DAY_OF_MONTH)
+
+            val daysList = mutableListOf<Int?>()
+            repeat(firstDayOfWeek) { daysList.add(null) }
+            for (d in 1..maxDays) { daysList.add(d) }
+            while (daysList.size % 7 != 0) { daysList.add(null) }
+
+            val weeks = daysList.chunked(7)
+            val rowHeightPx = (36 * resources.displayMetrics.density).toInt()
+            val circleSizePx = (32 * resources.displayMetrics.density).toInt()
+
+            for (week in weeks) {
+                val weekRow = LinearLayout(requireContext()).apply {
+                    layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, rowHeightPx)
+                    orientation = LinearLayout.HORIZONTAL
+                    weightSum = 7f
                 }
-                if (isSelected) {
-                    btn.backgroundTintList = selectedBg
-                    btn.setTextColor(selectedText)
-                    btn.strokeColor = transparentStroke
-                    btn.strokeWidth = 0
-                } else {
-                    btn.backgroundTintList = unselectedBg
-                    btn.setTextColor(unselectedText)
-                    btn.strokeColor = strokeColor
-                    btn.strokeWidth = 2
+                for (day in week) {
+                    val cellFrame = FrameLayout(requireContext()).apply {
+                        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
+                    }
+                    if (day != null) {
+                        val tv = TextView(requireContext()).apply {
+                            layoutParams = FrameLayout.LayoutParams(circleSizePx, circleSizePx).apply {
+                                gravity = Gravity.CENTER
+                            }
+                            gravity = Gravity.CENTER
+                            text = day.toString()
+                            textSize = 13f
+                            if (day == selectedDayNum) {
+                                setBackgroundResource(R.drawable.bg_selected_day)
+                                setTextColor(Color.parseColor("#FFFFFF"))
+                            } else {
+                                background = null
+                                setTextColor(Color.parseColor("#272727"))
+                            }
+                            setOnClickListener {
+                                selectedDayNum = day
+                                tempCal.set(Calendar.DAY_OF_MONTH, day)
+                                tvMonthYear.text = monthFormat.format(tempCal.time)
+                                renderWeeks()
+                            }
+                        }
+                        cellFrame.addView(tv)
+                    }
+                    weekRow.addView(cellFrame)
                 }
+                containerWeeks.addView(weekRow)
             }
         }
 
-        btnDateToday.setOnClickListener { updateDateUi("Today") }
-        btnDateTomorrow.setOnClickListener { updateDateUi("Tomorrow") }
-        btnDateCustom.setOnClickListener {
-            val calendar = Calendar.getInstance()
-            DatePickerDialog(
-                requireContext(),
-                { _, year, month, dayOfMonth ->
-                    val cal = Calendar.getInstance().apply { set(year, month, dayOfMonth) }
-                    val sdf = java.text.SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
-                    val formatted = sdf.format(cal.time)
-                    btnDateCustom.text = formatted
-                    updateDateUi(formatted)
-                },
-                calendar.get(Calendar.YEAR),
-                calendar.get(Calendar.MONTH),
-                calendar.get(Calendar.DAY_OF_MONTH)
-            ).show()
+        renderWeeks()
+
+        btnPrevMonth.setOnClickListener {
+            tempCal.add(Calendar.MONTH, -1)
+            tvMonthYear.text = monthFormat.format(tempCal.time)
+            selectedDayNum = 1
+            renderWeeks()
         }
-        updateDateUi("Tomorrow")
+
+        btnNextMonth.setOnClickListener {
+            tempCal.add(Calendar.MONTH, 1)
+            tvMonthYear.text = monthFormat.format(tempCal.time)
+            selectedDayNum = 1
+            renderWeeks()
+        }
+
+        btnDone.setOnClickListener {
+            tempCal.set(Calendar.DAY_OF_MONTH, selectedDayNum)
+            currentCalendar = tempCal
+            updateDateDisplay()
+            dialog.dismiss()
+        }
+
+        btnCancel.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.show()
     }
 
-    private fun setupTimePicker() {
-        val btnMorning = view?.findViewById<MaterialButton>(R.id.btn_time_morning)
-        val btnAfternoon = view?.findViewById<MaterialButton>(R.id.btn_time_afternoon)
-        btnMorning?.visibility = View.GONE
-        btnAfternoon?.visibility = View.GONE
+    private fun showTimeBottomSheet() {
+        val dialog = BottomSheetDialog(requireContext())
+        val popupView = layoutInflater.inflate(R.layout.panel_custom_time, null)
+        dialog.setContentView(popupView)
 
-        btnExactTime.text = selectedExactTime
-        btnExactTime.layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT
+        val recyclerHour = popupView.findViewById<RecyclerView>(R.id.recycler_hour)
+        val recyclerMinute = popupView.findViewById<RecyclerView>(R.id.recycler_minute)
+        val recyclerAmpm = popupView.findViewById<RecyclerView>(R.id.recycler_ampm)
+        val btnDone = popupView.findViewById<TextView>(R.id.btn_time_done)
+        val btnCancel = popupView.findViewById<TextView>(R.id.btn_time_cancel)
 
-        btnExactTime.setOnClickListener {
-            val cal = Calendar.getInstance()
-            val hour = cal.get(Calendar.HOUR_OF_DAY)
-            val minute = cal.get(Calendar.MINUTE)
+        val hours = (1..12).map { it.toString() }
+        val minutes = (0..59).map { String.format(Locale.getDefault(), "%02d", it) }
+        val ampmList = listOf("AM", "PM")
 
-            TimePickerDialog(
-                requireContext(),
-                { _, hourOfDay, minuteOfHour ->
-                    val c = Calendar.getInstance().apply {
-                        set(Calendar.HOUR_OF_DAY, hourOfDay)
-                        set(Calendar.MINUTE, minuteOfHour)
-                    }
-                    val sdf = java.text.SimpleDateFormat("hh:mm a", Locale.getDefault())
-                    selectedExactTime = sdf.format(c.time)
-                    btnExactTime.text = selectedExactTime
-                },
-                hour,
-                minute,
-                false
-            ).show()
+        if (selectedHour == -1) {
+            val calOneHourAhead = Calendar.getInstance().apply {
+                add(Calendar.HOUR_OF_DAY, 1)
+            }
+            var hour12 = calOneHourAhead.get(Calendar.HOUR)
+            if (hour12 == 0) hour12 = 12
+            selectedHour = hour12
+            selectedMinute = calOneHourAhead.get(Calendar.MINUTE)
+            selectedAmPm = if (calOneHourAhead.get(Calendar.AM_PM) == Calendar.AM) "AM" else "PM"
         }
+
+        val hourSnap = LinearSnapHelper()
+        val minuteSnap = LinearSnapHelper()
+        val ampmSnap = LinearSnapHelper()
+
+        recyclerHour.layoutManager = LinearLayoutManager(requireContext())
+        recyclerHour.adapter = TimeWheelAdapter(hours) {}
+        hourSnap.attachToRecyclerView(recyclerHour)
+        recyclerHour.scrollToPosition((selectedHour - 1).coerceIn(0, 11))
+
+        recyclerMinute.layoutManager = LinearLayoutManager(requireContext())
+        recyclerMinute.adapter = TimeWheelAdapter(minutes) {}
+        minuteSnap.attachToRecyclerView(recyclerMinute)
+        recyclerMinute.scrollToPosition(selectedMinute.coerceIn(0, 59))
+
+        recyclerAmpm.layoutManager = LinearLayoutManager(requireContext())
+        recyclerAmpm.adapter = TimeWheelAdapter(ampmList) {}
+        ampmSnap.attachToRecyclerView(recyclerAmpm)
+        recyclerAmpm.scrollToPosition(if (selectedAmPm == "AM") 0 else 1)
+
+        recyclerHour.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    val view = hourSnap.findSnapView(recyclerView.layoutManager)
+                    view?.let {
+                        val pos = recyclerView.getChildAdapterPosition(it)
+                        if (pos != RecyclerView.NO_POSITION) {
+                            selectedHour = hours[pos].toInt()
+                        }
+                    }
+                }
+            }
+        })
+
+        recyclerMinute.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    val view = minuteSnap.findSnapView(recyclerView.layoutManager)
+                    view?.let {
+                        val pos = recyclerView.getChildAdapterPosition(it)
+                        if (pos != RecyclerView.NO_POSITION) {
+                            selectedMinute = minutes[pos].toInt()
+                        }
+                    }
+                }
+            }
+        })
+
+        recyclerAmpm.addOnScrollListener(object : RecyclerView.OnScrollListener() {
+            override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
+                if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+                    val view = ampmSnap.findSnapView(recyclerView.layoutManager)
+                    view?.let {
+                        val pos = recyclerView.getChildAdapterPosition(it)
+                        if (pos != RecyclerView.NO_POSITION) {
+                            selectedAmPm = ampmList[pos]
+                        }
+                    }
+                }
+            }
+        })
+
+        btnDone.setOnClickListener {
+            updateTimeDisplay()
+            dialog.dismiss()
+        }
+
+        btnCancel.setOnClickListener {
+            dialog.dismiss()
+        }
+
+        dialog.show()
     }
 }

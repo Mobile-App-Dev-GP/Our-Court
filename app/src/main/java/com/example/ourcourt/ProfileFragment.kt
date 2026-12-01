@@ -132,6 +132,7 @@ class ProfileFragment : Fragment() {
 
             updateHitListCount()
             updateSavedCourtsCount()
+            updateAcceptedMatchesCount()
             loadProfileData()
         } else {
             layoutSignedOut.visibility = View.VISIBLE
@@ -207,6 +208,29 @@ class ProfileFragment : Fragment() {
         }
     }
 
+    private fun updateAcceptedMatchesCount() {
+        val context = context ?: return
+        val count = AcceptedMatchesManager.getCount(context)
+
+        val cardAccepted = view?.findViewById<View>(R.id.card_accepted_matches)
+        val tvAcceptedCount = view?.findViewById<TextView>(R.id.tv_accepted_count)
+        val tvAcceptedEmpty = view?.findViewById<TextView>(R.id.tv_accepted_empty)
+
+        cardAccepted?.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, AcceptedMatchesFragment())
+                .addToBackStack("AcceptedMatches")
+                .commit()
+        }
+
+        tvAcceptedCount?.text = if (count == 1) "1 match" else "$count matches"
+        if (count > 0) {
+            tvAcceptedEmpty?.text = "$count ${if (count == 1) "accepted match" else "accepted matches"}"
+        } else {
+            tvAcceptedEmpty?.text = "No accepted matches yet."
+        }
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
@@ -225,6 +249,14 @@ class ProfileFragment : Fragment() {
 
         val cardHistory = view.findViewById<View>(R.id.card_court_history)
         val tvHistoryCount = view.findViewById<TextView>(R.id.tv_history_count)
+
+        val cardAccepted = view.findViewById<View>(R.id.card_accepted_matches)
+        cardAccepted?.setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, AcceptedMatchesFragment())
+                .addToBackStack("AcceptedMatches")
+                .commit()
+        }
 
         if (cardHistory != null && tvHistoryCount != null) {
             val totalCount = CourtHistoryManager.getHistory(requireContext()).size

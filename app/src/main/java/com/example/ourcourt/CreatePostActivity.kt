@@ -15,7 +15,6 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.PopupWindow
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SwitchCompat
@@ -27,6 +26,7 @@ import com.example.ourcourt.data.model.LatLng
 import com.example.ourcourt.data.model.TennisCourtPlace
 import com.example.ourcourt.data.repository.CourtRepository
 import com.example.ourcourt.data.repository.LocalCourtRepositoryImpl
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
@@ -35,16 +35,12 @@ import java.util.Locale
 class CreatePostActivity : AppCompatActivity() {
 
     private var currentCalendar: Calendar? = null
-    private var selectedHour = 5
-    private var selectedMinute = 5
-    private var selectedAmPm = "PM"
+    private var selectedHour = -1
+    private var selectedMinute = -1
+    private var selectedAmPm = ""
 
     private var selectedMinSkill = "3.5"
     private var selectedMaxSkill = "4.5"
-
-    private var datePopup: PopupWindow? = null
-    private var timePopup: PopupWindow? = null
-    private var skillPopup: PopupWindow? = null
 
     private lateinit var courtRepository: CourtRepository
     private var allCourtsList = mutableListOf<TennisCourtPlace>()
@@ -79,11 +75,9 @@ class CreatePostActivity : AppCompatActivity() {
         val tvMaxSkill = findViewById<TextView>(R.id.tv_max_skill)
         tvSelectedCourt = findViewById(R.id.tv_selected_court)
         val layoutCourtSelector = findViewById<View>(R.id.layout_court_selector)
-        val dateTimeRow = tvSelectedDate.parent as View
 
         btnCancel.setOnClickListener { finish() }
 
-        // Load active user profile data
         loadUserProfileData()
 
         val passedCourtName = intent.getStringExtra("EXTRA_COURT_NAME")
@@ -116,23 +110,19 @@ class CreatePostActivity : AppCompatActivity() {
         updateSkillDisplay()
 
         tvSelectedDate.setOnClickListener {
-            dismissAllPopups()
-            showCalendarPopup(dateTimeRow)
+            showCalendarBottomSheet()
         }
 
         tvSelectedTime.setOnClickListener {
-            dismissAllPopups()
-            showTimePopup(dateTimeRow)
+            showTimeBottomSheet()
         }
 
         tvMinSkill.setOnClickListener {
-            dismissAllPopups()
-            showSkillPopup(tvMinSkill, true)
+            showSkillBottomSheet(isMinimum = true)
         }
 
         tvMaxSkill.setOnClickListener {
-            dismissAllPopups()
-            showSkillPopup(tvMaxSkill, false)
+            showSkillBottomSheet(isMinimum = false)
         }
 
         btnPost.setOnClickListener {
@@ -313,15 +303,13 @@ class CreatePostActivity : AppCompatActivity() {
         tvMaxSkill.text = "NTRP $selectedMaxSkill"
     }
 
-    private fun showCalendarPopup(anchorView: View) {
+    private fun showCalendarBottomSheet() {
+        val dialog = BottomSheetDialog(this)
         val popupView = layoutInflater.inflate(R.layout.panel_custom_calendar, null)
-        val popup = PopupWindow(
-            popupView,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            true
-        )
+        dialog.setContentView(popupView)
 
+        val btnPrevMonth = popupView.findViewById<ImageButton>(R.id.btn_prev_month)
+        val btnNextMonth = popupView.findViewById<ImageButton>(R.id.btn_next_month)
         val tvMonthYear = popupView.findViewById<TextView>(R.id.tv_month_year)
         val containerWeeks = popupView.findViewById<ViewGroup>(R.id.container_calendar_weeks)
         val btnDone = popupView.findViewById<TextView>(R.id.btn_date_done)
@@ -391,39 +379,38 @@ class CreatePostActivity : AppCompatActivity() {
 
         renderWeeks()
 
+        btnPrevMonth.setOnClickListener {
+            tempCal.add(Calendar.MONTH, -1)
+            tvMonthYear.text = monthFormat.format(tempCal.time)
+            selectedDayNum = 1
+            renderWeeks()
+        }
+
+        btnNextMonth.setOnClickListener {
+            tempCal.add(Calendar.MONTH, 1)
+            tvMonthYear.text = monthFormat.format(tempCal.time)
+            selectedDayNum = 1
+            renderWeeks()
+        }
+
         btnDone.setOnClickListener {
             tempCal.set(Calendar.DAY_OF_MONTH, selectedDayNum)
             currentCalendar = tempCal
             updateDateDisplay()
-            popup.dismiss()
+            dialog.dismiss()
         }
 
         btnCancel.setOnClickListener {
-            popup.dismiss()
+            dialog.dismiss()
         }
 
-        popup.setOnDismissListener {
-            datePopup = null
-        }
-
-        anchorView.post {
-            val location = IntArray(2)
-            anchorView.getLocationOnScreen(location)
-            val x = location[0]
-            val y = location[1] - 328 - 24
-            popup.showAtLocation(anchorView, Gravity.NO_GRAVITY, x, y)
-            datePopup = popup
-        }
+        dialog.show()
     }
 
-    private fun showTimePopup(anchorView: View) {
+    private fun showTimeBottomSheet() {
+        val dialog = BottomSheetDialog(this)
         val popupView = layoutInflater.inflate(R.layout.panel_custom_time, null)
-        val popup = PopupWindow(
-            popupView,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            ViewGroup.LayoutParams.WRAP_CONTENT,
-            true
-        )
+        dialog.setContentView(popupView)
 
         val recyclerHour = popupView.findViewById<RecyclerView>(R.id.recycler_hour)
         val recyclerMinute = popupView.findViewById<RecyclerView>(R.id.recycler_minute)
@@ -435,6 +422,17 @@ class CreatePostActivity : AppCompatActivity() {
         val minutes = (0..59).map { String.format(Locale.getDefault(), "%02d", it) }
         val ampmList = listOf("AM", "PM")
 
+        if (selectedHour == -1) {
+            val calOneHourAhead = Calendar.getInstance().apply {
+                add(Calendar.HOUR_OF_DAY, 1)
+            }
+            var hour12 = calOneHourAhead.get(Calendar.HOUR)
+            if (hour12 == 0) hour12 = 12
+            selectedHour = hour12
+            selectedMinute = calOneHourAhead.get(Calendar.MINUTE)
+            selectedAmPm = if (calOneHourAhead.get(Calendar.AM_PM) == Calendar.AM) "AM" else "PM"
+        }
+
         val hourSnap = LinearSnapHelper()
         val minuteSnap = LinearSnapHelper()
         val ampmSnap = LinearSnapHelper()
@@ -442,12 +440,12 @@ class CreatePostActivity : AppCompatActivity() {
         recyclerHour.layoutManager = LinearLayoutManager(this)
         recyclerHour.adapter = TimeWheelAdapter(hours) {}
         hourSnap.attachToRecyclerView(recyclerHour)
-        recyclerHour.scrollToPosition(selectedHour - 1)
+        recyclerHour.scrollToPosition((selectedHour - 1).coerceIn(0, 11))
 
         recyclerMinute.layoutManager = LinearLayoutManager(this)
         recyclerMinute.adapter = TimeWheelAdapter(minutes) {}
         minuteSnap.attachToRecyclerView(recyclerMinute)
-        recyclerMinute.scrollToPosition(selectedMinute)
+        recyclerMinute.scrollToPosition(selectedMinute.coerceIn(0, 59))
 
         recyclerAmpm.layoutManager = LinearLayoutManager(this)
         recyclerAmpm.adapter = TimeWheelAdapter(ampmList) {}
@@ -498,37 +496,20 @@ class CreatePostActivity : AppCompatActivity() {
 
         btnDone.setOnClickListener {
             updateTimeDisplay()
-            popup.dismiss()
+            dialog.dismiss()
         }
 
         btnCancel.setOnClickListener {
-            popup.dismiss()
+            dialog.dismiss()
         }
 
-        popup.setOnDismissListener {
-            timePopup = null
-        }
-
-        anchorView.post {
-            val location = IntArray(2)
-            anchorView.getLocationOnScreen(location)
-            val x = location[0]
-            val y = location[1] - 274 - 24
-            popup.showAtLocation(anchorView, Gravity.NO_GRAVITY, x, y)
-            timePopup = popup
-        }
+        dialog.show()
     }
 
-    private fun showSkillPopup(anchorView: View, isMinimum: Boolean) {
+    private fun showSkillBottomSheet(isMinimum: Boolean) {
+        val dialog = BottomSheetDialog(this)
         val popupView = layoutInflater.inflate(R.layout.panel_custom_skill, null)
-        val widthPx = (326 * resources.displayMetrics.density).toInt()
-        val heightPx = (256 * resources.displayMetrics.density).toInt()
-        val popup = PopupWindow(
-            popupView,
-            widthPx,
-            heightPx,
-            true
-        )
+        dialog.setContentView(popupView)
 
         val recyclerView = popupView.findViewById<RecyclerView>(R.id.recycler_skills)
         recyclerView.layoutManager = LinearLayoutManager(this)
@@ -537,43 +518,18 @@ class CreatePostActivity : AppCompatActivity() {
                 if (chosen.toFloat() <= selectedMaxSkill.toFloat()) {
                     selectedMinSkill = chosen
                     updateSkillDisplay()
-                    popup.dismiss()
+                    dialog.dismiss()
                 }
             } else {
                 if (chosen.toFloat() >= selectedMinSkill.toFloat()) {
                     selectedMaxSkill = chosen
                     updateSkillDisplay()
-                    popup.dismiss()
+                    dialog.dismiss()
                 }
             }
         }
 
-        popup.setOnDismissListener {
-            skillPopup = null
-        }
-
-        anchorView.post {
-            val location = IntArray(2)
-            anchorView.getLocationOnScreen(location)
-            val x = location[0]
-            val y = location[1] - heightPx - 16
-            popup.showAtLocation(anchorView, Gravity.NO_GRAVITY, x, y)
-            skillPopup = popup
-        }
-    }
-
-    private fun dismissAllPopups() {
-        datePopup?.dismiss()
-        datePopup = null
-        timePopup?.dismiss()
-        timePopup = null
-        skillPopup?.dismiss()
-        skillPopup = null
-    }
-
-    override fun onDestroy() {
-        super.onDestroy()
-        dismissAllPopups()
+        dialog.show()
     }
 }
 
