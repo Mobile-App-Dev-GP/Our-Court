@@ -168,20 +168,7 @@ class CourtDetailsFragment : Fragment() {
                     details = displayLoc,
                     surface = surfaceType,
                     isOpen = openStatusText.contains("Open"),
-                    address = formattedAddress
-                )
-                val fragment = LeaveReviewFragment().apply {
-                    arguments = Bundle().apply {
-                        putSerializable("court_item", courtItem)
-                    }
-                }
-                parentFragmentManager.beginTransaction()
-                    .replace(R.id.fragment_container, fragment)
-                    .addToBackStack("LeaveReview")
-                    .commit()
-            }
-        }
-                    address = formattedAddress
+                     address = formattedAddress
                 )
                 val fragment = LeaveReviewFragment().apply {
                     arguments = Bundle().apply {
