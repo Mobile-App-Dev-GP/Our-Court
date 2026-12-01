@@ -1,5 +1,6 @@
 package com.example.ourcourt
 
+import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -16,11 +17,29 @@ import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.example.ourcourt.data.model.TennisCourtPlace
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.auth.FirebaseAuth
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 class CourtDetailsFragment : Fragment() {
+
+    private fun isUserAuthenticated(): Boolean {
+        val ctx = context ?: return false
+        return AuthSessionManager.isLoggedIn(ctx) && FirebaseAuth.getInstance().currentUser != null
+    }
+
+    private fun promptSignIn(actionDescription: String) {
+        val ctx = context ?: return
+        AlertDialog.Builder(ctx)
+            .setTitle("Sign In Required")
+            .setMessage("Please sign in or register to $actionDescription.")
+            .setPositiveButton("Sign In / Register") { _, _ ->
+                (activity as? MainActivity)?.findViewById<com.google.android.material.bottomnavigation.BottomNavigationView>(R.id.bottom_navigation)?.selectedItemId = R.id.nav_profile
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
 
     private var placeId: String = ""
     private var courtName: String = ""
@@ -129,30 +148,38 @@ class CourtDetailsFragment : Fragment() {
         // Save Court State Setup
         updateSaveButtonUi(isCourtSaved())
         tvSavedButton.setOnClickListener {
-            toggleSaveCourt()
+            if (!isUserAuthenticated()) {
+                promptSignIn("save courts to your profile")
+            } else {
+                toggleSaveCourt()
+            }
         }
 
         // Leave a Review Flow
         btnLeaveReview.setOnClickListener {
-            val courtItem = CourtItem(
-                id = placeId.ifEmpty { "default_court" },
-                name = courtName,
-                rating = ratingStr.replace("★", "").trim(),
-                distance = distanceStr,
-                details = displayLoc,
-                surface = surfaceType,
-                isOpen = openStatusText.contains("Open"),
-                address = formattedAddress
-            )
-            val fragment = LeaveReviewFragment().apply {
-                arguments = Bundle().apply {
-                    putSerializable("court_item", courtItem)
+            if (!isUserAuthenticated()) {
+                promptSignIn("leave court reviews")
+            } else {
+                val courtItem = CourtItem(
+                    id = placeId.ifEmpty { "default_court" },
+                    name = courtName,
+                    rating = ratingStr.replace("★", "").trim(),
+                    distance = distanceStr,
+                    details = displayLoc,
+                    surface = surfaceType,
+                    isOpen = openStatusText.contains("Open"),
+                    address = formattedAddress
+                )
+                val fragment = LeaveReviewFragment().apply {
+                    arguments = Bundle().apply {
+                        putSerializable("court_item", courtItem)
+                    }
                 }
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.fragment_container, fragment)
+                    .addToBackStack("LeaveReview")
+                    .commit()
             }
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
-                .addToBackStack("LeaveReview")
-                .commit()
         }
 
         // Website Link
@@ -172,25 +199,29 @@ class CourtDetailsFragment : Fragment() {
 
         // Check In to Play Button
         btnCheckInPlay.setOnClickListener {
-            val courtItem = CourtItem(
-                id = placeId.ifEmpty { "default_court" },
-                name = courtName,
-                rating = ratingStr.replace("★", "").trim(),
-                distance = distanceStr,
-                details = displayLoc,
-                surface = surfaceType,
-                isOpen = openStatusText.contains("Open"),
-                address = formattedAddress
-            )
-            val fragment = CheckInFragment().apply {
-                arguments = Bundle().apply {
-                    putSerializable("court_item", courtItem)
+            if (!isUserAuthenticated()) {
+                promptSignIn("check in to play")
+            } else {
+                val courtItem = CourtItem(
+                    id = placeId.ifEmpty { "default_court" },
+                    name = courtName,
+                    rating = ratingStr.replace("★", "").trim(),
+                    distance = distanceStr,
+                    details = displayLoc,
+                    surface = surfaceType,
+                    isOpen = openStatusText.contains("Open"),
+                    address = formattedAddress
+                )
+                val fragment = CheckInFragment().apply {
+                    arguments = Bundle().apply {
+                        putSerializable("court_item", courtItem)
+                    }
                 }
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.fragment_container, fragment)
+                    .addToBackStack("CheckIn")
+                    .commit()
             }
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, fragment)
-                .addToBackStack("CheckIn")
-                .commit()
         }
 
         // Load Sign-Up Sheet
@@ -206,22 +237,28 @@ class CourtDetailsFragment : Fragment() {
     }
 
     private fun updateCourtRatingDisplay() {
-        val reviewCount = ReviewDataStore.getReviewCount(placeId)
-        val avgRating = ReviewDataStore.getAverageRating(placeId)
+        val ctx = context ?: return
+        ReviewDataStore.observeReviews(ctx, placeId) { reviews ->
+            if (!isAdded) return@observeReviews
+            activity?.runOnUiThread {
+                val reviewCount = reviews.size
+                val avgRating = if (reviewCount > 0) reviews.sumOf { it.rating.toDouble() } / reviewCount else null
 
-        val ratingDisplay = if (reviewCount > 0 && avgRating != null) {
-            String.format(Locale.US, "★ %.1f (%d)", avgRating, reviewCount)
-        } else {
-            "★ Unrated"
-        }
-        tvRating.text = ratingDisplay
+                val ratingDisplay = if (reviewCount > 0 && avgRating != null) {
+                    String.format(Locale.US, "Our Court: %.1f ★ (%d %s)", avgRating, reviewCount, if (reviewCount == 1) "review" else "reviews")
+                } else {
+                    "Our Court: Unrated"
+                }
+                tvRating.text = ratingDisplay
 
-        tvRating.setOnClickListener {
-            val reviewsFragment = CourtReviewsFragment.newInstance(placeId, courtName)
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, reviewsFragment)
-                .addToBackStack("CourtReviews")
-                .commit()
+                tvRating.setOnClickListener {
+                    val reviewsFragment = CourtReviewsFragment.newInstance(placeId, courtName)
+                    parentFragmentManager.beginTransaction()
+                        .replace(R.id.fragment_container, reviewsFragment)
+                        .addToBackStack("CourtReviews")
+                        .commit()
+                }
+            }
         }
     }
 
@@ -286,38 +323,74 @@ class CourtDetailsFragment : Fragment() {
 
     private fun loadCommunitySignups() {
         if (!isAdded) return
-        containerSignups.removeAllViews()
+        val ctx = context ?: return
+        val currentUserUid = FirebaseAuth.getInstance().currentUser?.uid ?: ""
 
-        val todayFormatted = SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(Date())
-        
-        val checkIns = CheckInDataStore.getCheckIns(requireContext(), placeId)
-            .ifEmpty { CheckInDataStore.getCheckIns(requireContext(), courtName) }
+        CheckInDataStore.observeCheckIns(ctx, placeId, courtName) { checkIns ->
+            if (!isAdded) return@observeCheckIns
+            activity?.runOnUiThread {
+                containerSignups.removeAllViews()
 
-        val count = checkIns.size
-        tvSignupSubtitle.text = "Today, $todayFormatted · $count players signed up"
+                val todayFormatted = SimpleDateFormat("EEE, MMM d", Locale.getDefault()).format(Date())
+                val uniquePlayersCount = checkIns.map { if (it.userUid.isNotBlank()) it.userUid else it.userName }.distinct().size
 
-        if (checkIns.isEmpty()) {
-            tvEmptySignups.visibility = View.VISIBLE
-            containerSignups.visibility = View.GONE
-        } else {
-            tvEmptySignups.visibility = View.GONE
-            containerSignups.visibility = View.VISIBLE
+                tvSignupSubtitle.text = "Today, $todayFormatted · $uniquePlayersCount ${if (uniquePlayersCount == 1) "player" else "players"} signed up"
 
-            val inflater = LayoutInflater.from(requireContext())
-            for (req in checkIns) {
-                val row = inflater.inflate(R.layout.item_player_signup, containerSignups, false)
-                val tvAvatar = row.findViewById<TextView>(R.id.tv_player_avatar)
-                val tvName = row.findViewById<TextView>(R.id.tv_player_name)
-                val tvSkill = row.findViewById<TextView>(R.id.tv_player_skill)
-                val tvTime = row.findViewById<TextView>(R.id.tv_player_time)
+                if (checkIns.isEmpty()) {
+                    tvEmptySignups.visibility = View.VISIBLE
+                    containerSignups.visibility = View.GONE
+                } else {
+                    tvEmptySignups.visibility = View.GONE
+                    containerSignups.visibility = View.VISIBLE
 
-                tvAvatar.text = req.avatarInitials
-                tvName.text = req.userName
-                tvSkill.text = "${req.userSkill} · ${req.playReason}"
-                tvTime.text = "${req.timeOfDay} (${req.dateSelection})"
+                    val inflater = LayoutInflater.from(ctx)
+                    for (req in checkIns) {
+                        val row = inflater.inflate(R.layout.item_player_signup, containerSignups, false)
+                        val tvAvatar = row.findViewById<TextView>(R.id.tv_player_avatar)
+                        val tvName = row.findViewById<TextView>(R.id.tv_player_name)
+                        val tvSkill = row.findViewById<TextView>(R.id.tv_player_skill)
+                        val tvTime = row.findViewById<TextView>(R.id.tv_player_time)
+                        val btnCancelCheckIn = row.findViewById<TextView>(R.id.btn_cancel_check_in)
 
-                containerSignups.addView(row)
+                        tvAvatar.text = req.avatarInitials
+                        tvName.text = req.userName
+                        tvSkill.text = "${req.userSkill} · ${req.playReason}"
+                        tvTime.text = "${req.timeOfDay} (${req.dateSelection})"
+
+                        if (currentUserUid.isNotBlank() && (req.userUid == currentUserUid || req.checkInId.startsWith("${currentUserUid}_"))) {
+                            btnCancelCheckIn.visibility = View.VISIBLE
+                            btnCancelCheckIn.setOnClickListener {
+                                confirmAndCancelCheckIn(req)
+                            }
+                        } else {
+                            btnCancelCheckIn.visibility = View.GONE
+                        }
+
+                        containerSignups.addView(row)
+                    }
+                }
             }
         }
+    }
+
+    private fun confirmAndCancelCheckIn(item: CheckInItem) {
+        val ctx = context ?: return
+        AlertDialog.Builder(ctx)
+            .setTitle("Cancel Check-In")
+            .setMessage("Are you sure you want to cancel your check-in for $courtName?")
+            .setPositiveButton("Cancel Check-In") { _, _ ->
+                CheckInDataStore.cancelCheckInInFirestore(ctx, item.checkInId) { success, err ->
+                    activity?.runOnUiThread {
+                        if (success) {
+                            Toast.makeText(ctx, "Check-in canceled successfully", Toast.LENGTH_SHORT).show()
+                            loadCommunitySignups()
+                        } else {
+                            Toast.makeText(ctx, "Failed to cancel check-in: ${err ?: "Unknown error"}", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+            }
+            .setNegativeButton("Keep Check-In", null)
+            .show()
     }
 }

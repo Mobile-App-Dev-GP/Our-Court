@@ -84,34 +84,47 @@ class CheckInFragment : Fragment() {
         }
 
         btnConfirmCheckIn.setOnClickListener {
+            val context = requireContext()
+            val firebaseUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            if (!AuthSessionManager.isLoggedIn(context) || firebaseUser == null) {
+                Toast.makeText(context, "Please sign in or register to check in to courts.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
             val cId = courtPlace?.placeId ?: courtItem?.id ?: "randall_tennis"
             val cName = courtPlace?.name ?: courtItem?.name ?: "Randall Tennis Courts"
             val cLocation = courtPlace?.shortFormattedAddress ?: courtPlace?.formattedAddress ?: courtItem?.address ?: "Washington, DC"
 
             val selectedRadioButtonId = rgPlayReason.checkedRadioButtonId
             if (selectedRadioButtonId == -1) {
-                Toast.makeText(requireContext(), "Please select what brings you to the court.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Please select what brings you to the court.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             val rb = view.findViewById<RadioButton>(selectedRadioButtonId)
             val playReason = rb?.text?.toString() ?: "Looking for Partner"
 
-            val userId = AuthSessionManager.getCurrentUserId(requireContext())
-            val prefs = requireContext().getSharedPreferences("our_court_prefs_$userId", Context.MODE_PRIVATE)
-            val defaultName = if (userId == "jordan_smith") "Jordan Smith" else "Alex Rivera"
-            val userName = prefs.getString("profile_display_name", defaultName) ?: defaultName
+            val userId = AuthSessionManager.getCurrentUserId(context)
+            val prefs = context.getSharedPreferences("our_court_prefs_$userId", Context.MODE_PRIVATE)
+
+            val userName = prefs.getString("profile_display_name", null)?.ifBlank { null }
+                ?: firebaseUser.displayName?.ifBlank { null }
+                ?: firebaseUser.email?.substringBefore("@")?.replaceFirstChar { it.uppercase() }
+                ?: "Tennis Player"
+
             val userSkill = prefs.getString("profile_skill", "NTRP 3.5 / UTR 5.2") ?: "UTR 5.2"
-            val initials = if (userName.isNotEmpty()) {
+
+            val initials = if (userName.isNotBlank()) {
                 val parts = userName.trim().split(" ")
                 if (parts.size >= 2) "${parts[0].take(1)}${parts[1].take(1)}".uppercase() else userName.take(2).uppercase()
-            } else "AR"
+            } else "TP"
 
             val dateSelectionStr = tvSelectedDate.text.toString()
             val timeOfDayStr = tvSelectedTime.text.toString()
 
-            // 1. Upsert check-in in Daily Sign-Up Sheet
-            CheckInDataStore.addOrUpdateCheckIn(
-                context = requireContext(),
+            // 1. Upsert check-in in Firestore Daily Sign-Up Sheet
+            CheckInDataStore.addOrUpdateCheckInInFirestore(
+                context = context,
+                userUid = firebaseUser.uid,
                 courtId = cId,
                 courtName = cName,
                 userName = userName,
@@ -121,9 +134,13 @@ class CheckInFragment : Fragment() {
                 timeOfDay = timeOfDayStr,
                 playReason = playReason,
                 matchSimilar = switchMatchSimilar.isChecked
-            )
+            ) { success, err ->
+                if (!success && err != null) {
+                    Toast.makeText(context, "Check-in saved locally ($err)", Toast.LENGTH_SHORT).show()
+                }
+            }
 
-            // 2. Record to Court History and Hit List
+            // 2. Record to Court History and Hit List (added once for completed visit)
             val now = System.currentTimeMillis()
             val dateFormat = SimpleDateFormat("MMM d, yyyy", Locale.getDefault())
             val dateStr = dateFormat.format(java.util.Date(now))
@@ -136,17 +153,23 @@ class CheckInFragment : Fragment() {
                 timestamp = now
             )
 
-            // 3. Upsert Community Post
+            // 3. Upsert Community Post (with deterministic ID to prevent duplicates)
+            val sanitizedDate = dateSelectionStr.replace("[^a-zA-Z0-9]".toRegex(), "_")
+            val checkInDocId = "${firebaseUser.uid}_${cId}_$sanitizedDate"
+            val communityPostId = "post_$checkInDocId"
+
             val communityPost = PostItem(
+                id = communityPostId,
+                authorUid = firebaseUser.uid,
                 initials = initials,
                 authorName = userName,
                 skillBadge = userSkill,
                 timestampCategory = "$dateSelectionStr at $timeOfDayStr",
                 content = "Checked in for $playReason at $cName.",
                 courtName = cName,
-                commentsCount = "0"
+                commentsCount = "0 comments"
             )
-            CommunityDataStore.addOrUpdatePost(requireContext(), communityPost)
+            CommunityDataStore.addOrUpdateCheckInPostInFirestore(requireContext(), communityPostId, communityPost) { _, _ -> }
 
             Toast.makeText(requireContext(), "Check-in confirmed and shared!", Toast.LENGTH_SHORT).show()
 

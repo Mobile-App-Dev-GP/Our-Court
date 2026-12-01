@@ -197,9 +197,29 @@ class EditProfileActivity : AppCompatActivity() {
     }
 
     private fun loadProfileData() {
+        val firebaseUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        if (firebaseUser != null) {
+            UserProfileDataStore.fetchOrSyncProfile(this, firebaseUser.uid, firebaseUser.email ?: "") { success, _ ->
+                if (success) {
+                    runOnUiThread {
+                        renderProfileFromPrefs()
+                    }
+                }
+            }
+        }
+        renderProfileFromPrefs()
+    }
+
+    private fun renderProfileFromPrefs() {
+        val firebaseUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
         val prefs = getSharedPreferences(getPrefsName(), Context.MODE_PRIVATE)
-        val defaultName = if (AuthSessionManager.getCurrentUserId(this) == "jordan_smith") "Jordan Smith" else "Alex Rivera"
-        val defaultEmail = if (AuthSessionManager.getCurrentUserId(this) == "jordan_smith") "jordan.smith@example.com" else "alex.rivera@example.com"
+        val defaultName = if (firebaseUser != null) {
+            firebaseUser.displayName?.ifBlank { null }
+                ?: firebaseUser.email?.substringBefore("@")?.replaceFirstChar { it.uppercase() }
+                ?: "Tennis Player"
+        } else if (AuthSessionManager.getCurrentUserId(this) == "jordan_smith") "Jordan Smith" else "Alex Rivera"
+
+        val defaultEmail = firebaseUser?.email ?: if (AuthSessionManager.getCurrentUserId(this) == "jordan_smith") "jordan.smith@example.com" else "alex.rivera@example.com"
         val name = prefs.getString("profile_display_name", defaultName) ?: defaultName
         val email = prefs.getString("account_email", defaultEmail) ?: defaultEmail
         val skill = prefs.getString("profile_skill", "NTRP 3.5 / UTR 5.2") ?: "NTRP 3.5 / UTR 5.2"
@@ -236,13 +256,30 @@ class EditProfileActivity : AppCompatActivity() {
         val court = tvSelectedCourt.text.toString()
         val bio = etBio.text.toString()
 
-        val prefs = getSharedPreferences(getPrefsName(), Context.MODE_PRIVATE)
+        val firebaseUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+        val userId = AuthSessionManager.getCurrentUserId(this)
+        val prefs = getSharedPreferences("our_court_prefs_$userId", Context.MODE_PRIVATE)
         prefs.edit()
             .putString("profile_display_name", name)
             .putString("profile_skill", skill)
             .putString("profile_court", court)
             .putString("profile_bio", bio)
             .apply()
+
+        if (firebaseUser != null) {
+            UserProfileDataStore.saveProfileToFirestore(
+                uid = firebaseUser.uid,
+                email = firebaseUser.email ?: "",
+                displayName = name,
+                skill = skill,
+                court = court,
+                bio = bio
+            ) { success, err ->
+                if (!success && err != null) {
+                    Toast.makeText(this, "Profile saved locally ($err)", Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
 
         Toast.makeText(this, "Profile updated successfully", Toast.LENGTH_SHORT).show()
         finish()

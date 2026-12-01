@@ -67,7 +67,11 @@ class LeaveReviewFragment : Fragment() {
         starButtons.forEachIndexed { index, starView ->
             val rating = index + 1
             starView.setOnClickListener {
-                selectedRating = rating
+                if (selectedRating == rating) {
+                    selectedRating = 0
+                } else {
+                    selectedRating = rating
+                }
                 updateStars(selectedRating)
             }
         }
@@ -82,27 +86,44 @@ class LeaveReviewFragment : Fragment() {
         })
 
         btnSubmitReview.setOnClickListener {
+            val context = requireContext()
+            val firebaseUser = com.google.firebase.auth.FirebaseAuth.getInstance().currentUser
+            if (!AuthSessionManager.isLoggedIn(context) || firebaseUser == null) {
+                Toast.makeText(context, "Please sign in or register to submit reviews.", Toast.LENGTH_LONG).show()
+                return@setOnClickListener
+            }
+
             if (selectedRating == 0) {
-                Toast.makeText(requireContext(), "Please select a star rating before submitting.", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Please select a star rating before submitting.", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
 
             val reviewText = etReviewText.text.toString().trim()
             val courtId = courtItem?.id ?: "default_court"
 
-            val userId = AuthSessionManager.getCurrentUserId(requireContext())
-            val prefs = requireContext().getSharedPreferences("our_court_prefs_$userId", Context.MODE_PRIVATE)
-            val defaultName = if (userId == "jordan_smith") "Jordan Smith" else "Alex Rivera"
-            val authorName = prefs.getString("profile_display_name", defaultName) ?: defaultName
+            val userId = AuthSessionManager.getCurrentUserId(context)
+            val prefs = context.getSharedPreferences("our_court_prefs_$userId", Context.MODE_PRIVATE)
 
-            // Save review using team's shared review storage (ReviewDataStore)
-            ReviewDataStore.addReview(courtId, selectedRating, reviewText, authorName)
+            val authorName = prefs.getString("profile_display_name", null)?.ifBlank { null }
+                ?: firebaseUser.displayName?.ifBlank { null }
+                ?: firebaseUser.email?.substringBefore("@")?.replaceFirstChar { it.uppercase() }
+                ?: "Tennis Player"
 
-            Toast.makeText(requireContext(), "Review submitted successfully!", Toast.LENGTH_SHORT).show()
+            // Save review using Cloud Firestore (ReviewDataStore)
+            ReviewDataStore.addReviewToFirestore(
+                context = context,
+                courtId = courtId,
+                userUid = firebaseUser.uid,
+                rating = selectedRating,
+                reviewText = reviewText,
+                authorName = authorName
+            ) { success, err ->
+                if (!success && err != null) {
+                    Toast.makeText(context, "Review saved locally ($err)", Toast.LENGTH_SHORT).show()
+                }
+            }
 
-            // Explanation regarding backend connection:
-            // "Reviews are stored in ReviewDataStore (shared in-memory review storage). A cloud backend connection (such as Firebase Firestore) is required for remote cross-device persistence."
-
+            Toast.makeText(context, "Review submitted successfully!", Toast.LENGTH_SHORT).show()
             parentFragmentManager.popBackStack()
         }
 

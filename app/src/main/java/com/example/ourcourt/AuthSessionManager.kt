@@ -1,6 +1,7 @@
 package com.example.ourcourt
 
 import android.content.Context
+import com.google.firebase.auth.FirebaseAuth
 
 object AuthSessionManager {
     private const val PREF_NAME = "auth_session_prefs"
@@ -8,8 +9,12 @@ object AuthSessionManager {
     private const val KEY_CURRENT_USER_ID = "key_current_user_id"
 
     fun isLoggedIn(context: Context): Boolean {
+        val firebaseUser = FirebaseAuth.getInstance().currentUser
+        if (firebaseUser != null) {
+            return true
+        }
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        return prefs.getBoolean(KEY_IS_LOGGED_IN, true)
+        return prefs.getBoolean(KEY_IS_LOGGED_IN, false)
     }
 
     fun setLoggedIn(context: Context, loggedIn: Boolean) {
@@ -18,6 +23,10 @@ object AuthSessionManager {
     }
 
     fun getCurrentUserId(context: Context): String {
+        val firebaseUser = FirebaseAuth.getInstance().currentUser
+        if (firebaseUser != null) {
+            return firebaseUser.uid
+        }
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         return prefs.getString(KEY_CURRENT_USER_ID, "alex_rivera") ?: "alex_rivera"
     }
@@ -25,5 +34,12 @@ object AuthSessionManager {
     fun setCurrentUserId(context: Context, userId: String) {
         val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
         prefs.edit().putString(KEY_CURRENT_USER_ID, userId).apply()
+    }
+
+    fun signOut(context: Context) {
+        try {
+            FirebaseAuth.getInstance().signOut()
+        } catch (_: Exception) {}
+        setLoggedIn(context, false)
     }
 }

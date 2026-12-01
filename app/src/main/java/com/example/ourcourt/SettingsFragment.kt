@@ -17,6 +17,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.widget.SwitchCompat
 import androidx.fragment.app.Fragment
+import com.google.firebase.auth.FirebaseAuth
 
 class SettingsFragment : Fragment() {
 
@@ -193,7 +194,7 @@ class SettingsFragment : Fragment() {
             .setTitle("Log Out")
             .setMessage("Are you sure you want to log out?")
             .setPositiveButton("Log Out") { _, _ ->
-                AuthSessionManager.setLoggedIn(requireContext(), false)
+                AuthSessionManager.signOut(requireContext())
                 Toast.makeText(requireContext(), "Logged out successfully", Toast.LENGTH_SHORT).show()
                 requireActivity().supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
                 requireActivity().supportFragmentManager.beginTransaction()
@@ -209,12 +210,29 @@ class SettingsFragment : Fragment() {
             .setTitle("Delete Account")
             .setMessage("This action is permanent and will delete all your account data, posts, and history. Are you sure you want to delete your account?")
             .setPositiveButton("Delete") { _, _ ->
-                AuthSessionManager.setLoggedIn(requireContext(), false)
-                Toast.makeText(requireContext(), "Account deleted successfully", Toast.LENGTH_SHORT).show()
-                requireActivity().supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
-                requireActivity().supportFragmentManager.beginTransaction()
-                    .replace(R.id.fragment_container, DiscoverFragment())
-                    .commit()
+                val currentUser = FirebaseAuth.getInstance().currentUser
+                if (currentUser != null) {
+                    currentUser.delete().addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            AuthSessionManager.signOut(requireContext())
+                            Toast.makeText(requireContext(), "Account deleted successfully", Toast.LENGTH_SHORT).show()
+                            requireActivity().supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                            requireActivity().supportFragmentManager.beginTransaction()
+                                .replace(R.id.fragment_container, DiscoverFragment())
+                                .commit()
+                        } else {
+                            val msg = task.exception?.localizedMessage ?: "Failed to delete account"
+                            Toast.makeText(requireContext(), "Error: $msg", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                } else {
+                    AuthSessionManager.signOut(requireContext())
+                    Toast.makeText(requireContext(), "Account deleted successfully", Toast.LENGTH_SHORT).show()
+                    requireActivity().supportFragmentManager.popBackStack(null, androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE)
+                    requireActivity().supportFragmentManager.beginTransaction()
+                        .replace(R.id.fragment_container, DiscoverFragment())
+                        .commit()
+                }
             }
             .setNegativeButton("Cancel", null)
             .show()

@@ -1,12 +1,14 @@
 package com.example.ourcourt
 
 import android.os.Bundle
+import android.util.Log
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import com.google.firebase.FirebaseApp
 
 class MainActivity : AppCompatActivity() {
 
@@ -17,7 +19,13 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
 
-        SavedCourtsManager.cleanResetStaleData(this)
+        try {
+            val app = FirebaseApp.getInstance()
+            Log.d("FirebaseInit", "Firebase initialized successfully: ${app.name}")
+        } catch (e: Exception) {
+            Log.e("FirebaseInit", "Firebase init check: ${e.message}")
+        }
+
         HitListDataStore.init(this)
         CommunityDataStore.init(this)
         ReviewDataStore.init(this)

@@ -16,25 +16,36 @@ data class VisitedCourt(
 
 @SuppressLint("StaticFieldLeak")
 object HitListDataStore {
-    private const val PREF_NAME = "hit_list_prefs"
     private const val KEY_VISITS = "key_visits_json"
 
     var isPublicDefault: Boolean = true
 
     private var cachedContext: Context? = null
+    private var currentUid: String = ""
     private val visitedMap = LinkedHashMap<String, VisitedCourt>()
-    private var isLoaded = false
+
+    private fun getPrefsName(context: Context): String {
+        val uid = AuthSessionManager.getCurrentUserId(context)
+        return "hit_list_prefs_$uid"
+    }
 
     fun init(context: Context) {
         cachedContext = context.applicationContext
-        if (!isLoaded) {
+        val activeUid = AuthSessionManager.getCurrentUserId(context)
+        if (currentUid != activeUid) {
+            currentUid = activeUid
             loadFromPrefs(context)
-            isLoaded = true
         }
     }
 
+    fun resetForUser(context: Context) {
+        cachedContext = context.applicationContext
+        currentUid = AuthSessionManager.getCurrentUserId(context)
+        loadFromPrefs(context)
+    }
+
     private fun loadFromPrefs(context: Context) {
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val prefs = context.getSharedPreferences(getPrefsName(context), Context.MODE_PRIVATE)
         val jsonStr = prefs.getString(KEY_VISITS, null)
         visitedMap.clear()
         if (jsonStr != null) {
@@ -60,7 +71,7 @@ object HitListDataStore {
 
     private fun saveToPrefs() {
         val ctx = cachedContext ?: return
-        val prefs = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val prefs = ctx.getSharedPreferences(getPrefsName(ctx), Context.MODE_PRIVATE)
         val jsonArray = JSONArray()
         for (item in visitedMap.values) {
             val obj = JSONObject().apply {
@@ -76,13 +87,13 @@ object HitListDataStore {
         prefs.edit().putString(KEY_VISITS, jsonArray.toString()).apply()
     }
 
-    fun getVisitedCourts(): List<VisitedCourt> {
-        cachedContext?.let { if (!isLoaded) { loadFromPrefs(it); isLoaded = true } }
+    fun getVisitedCourts(context: Context? = null): List<VisitedCourt> {
+        context?.let { init(it) }
         return visitedMap.values.sortedByDescending { it.timestamp }
     }
 
-    fun getUniqueCount(): Int {
-        cachedContext?.let { if (!isLoaded) { loadFromPrefs(it); isLoaded = true } }
+    fun getUniqueCount(context: Context? = null): Int {
+        context?.let { init(it) }
         return visitedMap.size
     }
 
@@ -92,8 +103,10 @@ object HitListDataStore {
         location: String,
         dateStr: String,
         timestamp: Long,
-        isPublic: Boolean = isPublicDefault
+        isPublic: Boolean = isPublicDefault,
+        context: Context? = null
     ) {
+        context?.let { init(it) }
         visitedMap[courtId] = VisitedCourt(
             courtId = courtId,
             courtName = courtName,
@@ -111,10 +124,11 @@ object HitListDataStore {
         saveToPrefs()
     }
 
-    fun clearAll() {
+    fun clearAll(context: Context? = null) {
         visitedMap.clear()
-        cachedContext?.let { ctx ->
-            val prefs = ctx.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val ctx = context ?: cachedContext
+        ctx?.let {
+            val prefs = it.getSharedPreferences(getPrefsName(it), Context.MODE_PRIVATE)
             prefs.edit().clear().apply()
         }
     }

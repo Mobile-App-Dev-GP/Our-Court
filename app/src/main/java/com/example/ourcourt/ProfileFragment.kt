@@ -3,14 +3,20 @@ package com.example.ourcourt
 import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
+import android.util.Patterns
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.firebase.auth.FirebaseAuth
 
 class ProfileFragment : Fragment() {
 
@@ -86,36 +92,204 @@ class ProfileFragment : Fragment() {
     }
 
     private fun showAccountSelectorDialog() {
-        val accounts = arrayOf(
-            "Alex Rivera (alex.rivera@example.com)",
-            "Jordan Smith (jordan.smith@example.com)",
-            "Custom / New Account..."
-        )
-        AlertDialog.Builder(requireContext())
-            .setTitle("Sign In (Firebase Auth Not Configured)")
-            .setMessage("Select an account to sign in with (Demo Multi-Account Mode):")
-            .setItems(accounts) { _, which ->
-                when (which) {
-                    0 -> {
-                        AuthSessionManager.setCurrentUserId(requireContext(), "alex_rivera")
-                        AuthSessionManager.setLoggedIn(requireContext(), true)
-                        updateAuthUi()
-                    }
-                    1 -> {
-                        AuthSessionManager.setCurrentUserId(requireContext(), "jordan_smith")
-                        AuthSessionManager.setLoggedIn(requireContext(), true)
-                        updateAuthUi()
-                    }
-                    2 -> {
-                        val customId = "user_" + System.currentTimeMillis()
-                        AuthSessionManager.setCurrentUserId(requireContext(), customId)
-                        AuthSessionManager.setLoggedIn(requireContext(), true)
-                        updateAuthUi()
-                    }
-                }
+        val context = requireContext()
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            val density = context.resources.displayMetrics.density
+            val pad = (20 * density).toInt()
+            setPadding(pad, pad, pad, 0)
+        }
+
+        val etEmail = EditText(context).apply {
+            hint = "Email Address"
+            inputType = android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        }
+
+        val etPassword = EditText(context).apply {
+            hint = "Password"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+
+        val tvForgotPassword = TextView(context).apply {
+            text = "Forgot Password?"
+            setTextColor(Color.parseColor("#1A73E8"))
+            textSize = 13f
+            setPadding(0, (12 * context.resources.displayMetrics.density).toInt(), 0, (8 * context.resources.displayMetrics.density).toInt())
+            setOnClickListener {
+                val currentEmail = etEmail.text.toString().trim()
+                showForgotPasswordDialog(currentEmail)
             }
+        }
+
+        layout.addView(etEmail)
+        layout.addView(etPassword)
+        layout.addView(tvForgotPassword)
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("Sign In or Register")
+            .setMessage("Enter your credentials to sign in or register with Firebase Auth:")
+            .setView(layout)
+            .setPositiveButton("Sign In", null)
+            .setNeutralButton("Register", null)
             .setNegativeButton("Cancel", null)
-            .show()
+            .create()
+
+        dialog.setOnShowListener {
+            val btnPositive = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            val btnNeutral = dialog.getButton(AlertDialog.BUTTON_NEUTRAL)
+
+            btnPositive.setOnClickListener {
+                val email = etEmail.text.toString().trim()
+                val password = etPassword.text.toString().trim()
+
+                if (email.isEmpty() || password.isEmpty()) {
+                    Toast.makeText(context, "Please enter email and password", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                btnPositive.isEnabled = false
+                btnNeutral.isEnabled = false
+
+                FirebaseAuth.getInstance().signInWithEmailAndPassword(email, password)
+                    .addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            val user = task.result?.user
+                            if (user != null) {
+                                AuthSessionManager.setCurrentUserId(context, user.uid)
+                                AuthSessionManager.setLoggedIn(context, true)
+                                Toast.makeText(context, "Signed in as ${user.email}", Toast.LENGTH_SHORT).show()
+                                updateAuthUi()
+                                dialog.dismiss()
+                            }
+                        } else {
+                            btnPositive.isEnabled = true
+                            btnNeutral.isEnabled = true
+                            val errorMsg = task.exception?.localizedMessage ?: "Sign in failed"
+                            Toast.makeText(context, "Error: $errorMsg", Toast.LENGTH_LONG).show()
+                        }
+                    }
+            }
+
+            btnNeutral.setOnClickListener {
+                val email = etEmail.text.toString().trim()
+                val password = etPassword.text.toString().trim()
+
+                if (email.isEmpty() || password.isEmpty()) {
+                    Toast.makeText(context, "Please enter email and password", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                if (password.length < 6) {
+                    Toast.makeText(context, "Password must be at least 6 characters", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                btnPositive.isEnabled = false
+                btnNeutral.isEnabled = false
+
+                FirebaseAuth.getInstance().createUserWithEmailAndPassword(email, password)
+                    .addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            val user = task.result?.user
+                            if (user != null) {
+                                AuthSessionManager.setCurrentUserId(context, user.uid)
+                                AuthSessionManager.setLoggedIn(context, true)
+
+                                val defaultDisplayName = email.substringBefore("@").replaceFirstChar { it.uppercase() }
+                                val prefs = context.getSharedPreferences("our_court_prefs_${user.uid}", Context.MODE_PRIVATE)
+                                if (!prefs.contains("profile_display_name")) {
+                                    prefs.edit().putString("profile_display_name", defaultDisplayName).apply()
+                                }
+
+                                UserProfileDataStore.saveProfileToFirestore(
+                                    uid = user.uid,
+                                    email = user.email ?: email,
+                                    displayName = defaultDisplayName,
+                                    skill = "NTRP 3.5 / UTR 5.2",
+                                    court = "Banneker Recreation Center Courts",
+                                    bio = ""
+                                )
+
+                                Toast.makeText(context, "Account created for ${user.email}", Toast.LENGTH_SHORT).show()
+                                updateAuthUi()
+                                dialog.dismiss()
+                            }
+                        } else {
+                            btnPositive.isEnabled = true
+                            btnNeutral.isEnabled = true
+                            val errorMsg = task.exception?.localizedMessage ?: "Registration failed"
+                            Toast.makeText(context, "Error: $errorMsg", Toast.LENGTH_LONG).show()
+                        }
+                    }
+            }
+        }
+
+        dialog.show()
+    }
+
+    private fun showForgotPasswordDialog(prefilledEmail: String = "") {
+        val context = requireContext()
+        val layout = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            val density = context.resources.displayMetrics.density
+            val pad = (20 * density).toInt()
+            setPadding(pad, pad, pad, 0)
+        }
+
+        val etResetEmail = EditText(context).apply {
+            hint = "Enter your account email"
+            inputType = android.text.InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+            if (prefilledEmail.isNotBlank()) {
+                setText(prefilledEmail)
+            }
+        }
+
+        layout.addView(etResetEmail)
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle("Reset Password")
+            .setMessage("Enter your email address to receive a password reset link:")
+            .setView(layout)
+            .setPositiveButton("Send Link", null)
+            .setNegativeButton("Cancel", null)
+            .create()
+
+        dialog.setOnShowListener {
+            val btnSend = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+            btnSend.setOnClickListener {
+                val email = etResetEmail.text.toString().trim()
+
+                if (email.isEmpty()) {
+                    Toast.makeText(context, "Please enter your email address.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                    Toast.makeText(context, "Please enter a valid email address.", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                btnSend.isEnabled = false
+
+                FirebaseAuth.getInstance().sendPasswordResetEmail(email)
+                    .addOnCompleteListener { task ->
+                        if (task.isSuccessful) {
+                            Toast.makeText(
+                                context,
+                                "Password reset email sent to $email. Please check your inbox.",
+                                Toast.LENGTH_LONG
+                            ).show()
+                            dialog.dismiss()
+                        } else {
+                            btnSend.isEnabled = true
+                            val errorMsg = task.exception?.localizedMessage ?: "Failed to send password reset email."
+                            Toast.makeText(context, "Error: $errorMsg", Toast.LENGTH_LONG).show()
+                        }
+                    }
+            }
+        }
+
+        dialog.show()
     }
 
     private fun updateAuthUi() {
@@ -147,11 +321,34 @@ class ProfileFragment : Fragment() {
     }
 
     private fun loadProfileData() {
-        val prefs = requireContext().getSharedPreferences(getPrefsName(), Context.MODE_PRIVATE)
-        val defaultName = if (AuthSessionManager.getCurrentUserId(requireContext()) == "jordan_smith") "Jordan Smith" else "Alex Rivera"
+        val firebaseUser = FirebaseAuth.getInstance().currentUser
+        val ctx = context ?: return
+
+        if (firebaseUser != null) {
+            UserProfileDataStore.fetchOrSyncProfile(ctx, firebaseUser.uid, firebaseUser.email ?: "") { success, _ ->
+                if (success && isAdded) {
+                    activity?.runOnUiThread {
+                        renderProfileFromPrefs()
+                    }
+                }
+            }
+        }
+        renderProfileFromPrefs()
+    }
+
+    private fun renderProfileFromPrefs() {
+        val ctx = context ?: return
+        val prefs = ctx.getSharedPreferences(getPrefsName(), Context.MODE_PRIVATE)
+        val firebaseUser = FirebaseAuth.getInstance().currentUser
+        val defaultName = if (firebaseUser != null) {
+            firebaseUser.displayName?.ifBlank { null }
+                ?: firebaseUser.email?.substringBefore("@")?.replaceFirstChar { it.uppercase() }
+                ?: "Tennis Player"
+        } else if (AuthSessionManager.getCurrentUserId(ctx) == "jordan_smith") "Jordan Smith" else "Alex Rivera"
+
         val name = prefs.getString("profile_display_name", defaultName) ?: defaultName
         val skill = prefs.getString("profile_skill", "NTRP 3.5 / UTR 5.2") ?: "NTRP 3.5 / UTR 5.2"
-        val court = prefs.getString("profile_court", "Dolores Park Courts") ?: "Dolores Park Courts"
+        val court = prefs.getString("profile_court", "Banneker Recreation Center Courts") ?: "Banneker Recreation Center Courts"
         val bio = prefs.getString("profile_bio", "") ?: ""
 
         tvProfileName.text = name

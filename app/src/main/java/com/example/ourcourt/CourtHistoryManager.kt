@@ -10,6 +10,7 @@ import java.util.Date
 import java.util.Locale
 
 data class CourtHistoryItem(
+    val visitId: String = System.currentTimeMillis().toString(),
     val courtId: String,
     val courtName: String,
     val lastViewedTimestamp: Long,
@@ -20,17 +21,17 @@ data class CourtHistoryItem(
 )
 
 object CourtHistoryManager {
-    private const val PREF_NAME = "court_history_prefs"
-    private const val KEY_HISTORY = "key_history_json"
+    private fun getPrefsName(context: Context): String {
+        val uid = AuthSessionManager.getCurrentUserId(context)
+        return "court_history_prefs_$uid"
+    }
 
-    /**
-     * Reusable method for recording a court view.
-     * Teammates should call this method when a user deliberately opens/selects a court
-     * from search results or the map:
-     * CourtHistoryManager.recordCourtView(context, courtId, courtName)
-     */
+    private fun getPrefs(context: Context): SharedPreferences {
+        return context.getSharedPreferences(getPrefsName(context), Context.MODE_PRIVATE)
+    }
+
     fun recordCourtView(context: Context, courtId: String, courtName: String) {
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        val prefs = getPrefs(context)
         val currentList = getHistory(context).toMutableList()
 
         val now = System.currentTimeMillis()
@@ -42,10 +43,8 @@ object CourtHistoryManager {
         val dateFormat = SimpleDateFormat("MMM d, yyyy · h:mm a", Locale.getDefault())
         val dateString = dateFormat.format(Date(now))
 
-        // Remove existing entry for this courtId if any (moves to top)
-        currentList.removeAll { it.courtId == courtId }
-
         val newItem = CourtHistoryItem(
+            visitId = "${courtId}_$now",
             courtId = courtId,
             courtName = courtName,
             lastViewedTimestamp = now,
@@ -60,8 +59,8 @@ object CourtHistoryManager {
     }
 
     fun getHistory(context: Context): List<CourtHistoryItem> {
-        val prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
-        val jsonStr = prefs.getString(KEY_HISTORY, null) ?: return emptyList()
+        val prefs = getPrefs(context)
+        val jsonStr = prefs.getString("key_history_json", null) ?: return emptyList()
         val list = mutableListOf<CourtHistoryItem>()
         try {
             val jsonArray = JSONArray(jsonStr)
@@ -69,6 +68,7 @@ object CourtHistoryManager {
                 val obj = jsonArray.getJSONObject(i)
                 list.add(
                     CourtHistoryItem(
+                        visitId = obj.optString("visitId", System.currentTimeMillis().toString()),
                         courtId = obj.getString("courtId"),
                         courtName = obj.getString("courtName"),
                         lastViewedTimestamp = obj.getLong("lastViewedTimestamp"),
@@ -82,18 +82,14 @@ object CourtHistoryManager {
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        // Remove known test simulation entry if present from previous testing, preserving real history
-        val cleanedList = list.filterNot { it.courtId == "dolores_park" && it.dateString.contains("2026") }
-        if (cleanedList.size != list.size) {
-            saveHistory(prefs, cleanedList)
-        }
-        return cleanedList.sortedByDescending { it.lastViewedTimestamp }
+        return list.sortedByDescending { it.lastViewedTimestamp }
     }
 
     private fun saveHistory(prefs: SharedPreferences, list: List<CourtHistoryItem>) {
         val jsonArray = JSONArray()
         for (item in list) {
             val obj = JSONObject().apply {
+                put("visitId", item.visitId)
                 put("courtId", item.courtId)
                 put("courtName", item.courtName)
                 put("lastViewedTimestamp", item.lastViewedTimestamp)
@@ -104,6 +100,6 @@ object CourtHistoryManager {
             }
             jsonArray.put(obj)
         }
-        prefs.edit().putString(KEY_HISTORY, jsonArray.toString()).apply()
+        prefs.edit().putString("key_history_json", jsonArray.toString()).apply()
     }
 }
