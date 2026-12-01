@@ -91,6 +91,9 @@ class SetTennisProfileActivity : AppCompatActivity() {
         val firebaseUser = try { FirebaseAuth.getInstance().currentUser } catch (_: Throwable) { null }
         val uid = firebaseUser?.uid ?: AuthSessionManager.getCurrentUserId(this)
 
+        AuthSessionManager.setCurrentUserId(this, uid)
+        AuthSessionManager.setLoggedIn(this, true)
+
         val prefs = getSharedPreferences("our_court_prefs_$uid", Context.MODE_PRIVATE)
 
         if (!skip) {
