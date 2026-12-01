@@ -108,7 +108,7 @@ class SignUpActivity : AppCompatActivity() {
         updateText(tvReqUppercase, hasUpper, "At least one uppercase letter (A-Z)")
         updateText(tvReqLowercase, hasLower, "At least one lowercase letter (a-z)")
         updateText(tvReqNumber, hasDigit, "At least one number (0-9)")
-        updateText(tvReqSpecial, hasSpecial, "At least one special character (!@#$%^&*)")
+        updateText(tvReqSpecial, hasSpecial, "At least one special character (!, @, #, $, etc.)")
 
         val isAllMet = hasMinLength && hasUpper && hasLower && hasDigit && hasSpecial
         btnContinue.isEnabled = isAllMet
