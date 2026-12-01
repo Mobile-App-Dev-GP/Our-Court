@@ -317,19 +317,43 @@ class CheckInFragment : Fragment() {
         val ampmSnap = LinearSnapHelper()
 
         recyclerHour.layoutManager = LinearLayoutManager(requireContext())
-        recyclerHour.adapter = TimeWheelAdapter(hours) {}
+        recyclerHour.adapter = TimeWheelAdapter(hours) { item ->
+            selectedHour = item.toInt()
+            val pos = hours.indexOf(item)
+            if (pos >= 0) recyclerHour.smoothScrollToPosition(pos)
+        }
         hourSnap.attachToRecyclerView(recyclerHour)
-        recyclerHour.scrollToPosition((selectedHour - 1).coerceIn(0, 11))
 
         recyclerMinute.layoutManager = LinearLayoutManager(requireContext())
-        recyclerMinute.adapter = TimeWheelAdapter(minutes) {}
+        recyclerMinute.adapter = TimeWheelAdapter(minutes) { item ->
+            selectedMinute = item.toInt()
+            val pos = minutes.indexOf(item)
+            if (pos >= 0) recyclerMinute.smoothScrollToPosition(pos)
+        }
         minuteSnap.attachToRecyclerView(recyclerMinute)
-        recyclerMinute.scrollToPosition(selectedMinute.coerceIn(0, 59))
 
         recyclerAmpm.layoutManager = LinearLayoutManager(requireContext())
-        recyclerAmpm.adapter = TimeWheelAdapter(ampmList) {}
+        recyclerAmpm.adapter = TimeWheelAdapter(ampmList) { item ->
+            selectedAmPm = item
+            val pos = ampmList.indexOf(item)
+            if (pos >= 0) recyclerAmpm.smoothScrollToPosition(pos)
+        }
         ampmSnap.attachToRecyclerView(recyclerAmpm)
-        recyclerAmpm.scrollToPosition(if (selectedAmPm == "AM") 0 else 1)
+
+        recyclerHour.post {
+            val targetPos = (selectedHour - 1).coerceIn(0, 11)
+            (recyclerHour.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(targetPos, 0)
+        }
+
+        recyclerMinute.post {
+            val targetPos = selectedMinute.coerceIn(0, 59)
+            (recyclerMinute.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(targetPos, 0)
+        }
+
+        recyclerAmpm.post {
+            val targetPos = if (selectedAmPm == "AM") 0 else 1
+            (recyclerAmpm.layoutManager as? LinearLayoutManager)?.scrollToPositionWithOffset(targetPos, 0)
+        }
 
         recyclerHour.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrollStateChanged(recyclerView: RecyclerView, newState: Int) {
