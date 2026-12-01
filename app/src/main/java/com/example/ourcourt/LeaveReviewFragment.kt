@@ -1,5 +1,6 @@
 package com.example.ourcourt
 
+import android.content.Context
 import android.os.Bundle
 import android.text.Editable
 import android.text.TextWatcher
@@ -66,7 +67,11 @@ class LeaveReviewFragment : Fragment() {
         starButtons.forEachIndexed { index, starView ->
             val rating = index + 1
             starView.setOnClickListener {
-                selectedRating = rating
+                if (selectedRating == rating) {
+                    selectedRating = 0
+                } else {
+                    selectedRating = rating
+                }
                 updateStars(selectedRating)
             }
         }
@@ -97,7 +102,7 @@ class LeaveReviewFragment : Fragment() {
             val courtId = courtItem?.id ?: "default_court"
 
             val userId = AuthSessionManager.getCurrentUserId(context)
-            val prefs = context.getSharedPreferences("our_court_prefs_$userId", android.content.Context.MODE_PRIVATE)
+            val prefs = context.getSharedPreferences("our_court_prefs_$userId", Context.MODE_PRIVATE)
 
             val authorName = prefs.getString("profile_display_name", null)?.ifBlank { null }
                 ?: firebaseUser.displayName?.ifBlank { null }

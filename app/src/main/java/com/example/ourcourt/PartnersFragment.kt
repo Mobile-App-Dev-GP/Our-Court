@@ -267,6 +267,28 @@ data class PartnerRequestItem(
     val playType: String
 )
 
+fun bindAcceptButton(btnAccept: com.google.android.material.button.MaterialButton, item: PartnerRequestItem) {
+    val context = btnAccept.context
+    val isAccepted = AcceptedMatchesManager.isMatchAccepted(context, item)
+    if (isAccepted) {
+        btnAccept.text = "Accepted"
+        btnAccept.setBackgroundColor(Color.parseColor("#FFFFFF"))
+        btnAccept.setTextColor(Color.parseColor("#272727"))
+        btnAccept.setStrokeColorResource(android.R.color.black)
+        btnAccept.strokeWidth = (1 * context.resources.displayMetrics.density).toInt()
+    } else {
+        btnAccept.text = "Accept Match"
+        btnAccept.setBackgroundColor(Color.parseColor("#272727"))
+        btnAccept.setTextColor(Color.parseColor("#FFFFFF"))
+        btnAccept.strokeWidth = 0
+    }
+
+    btnAccept.setOnClickListener {
+        AcceptedMatchesManager.toggleAcceptMatch(context, item)
+        bindAcceptButton(btnAccept, item)
+    }
+}
+
 class CombinedCommunityAdapter(
     private val posts: List<PostItem>,
     private val requests: List<PartnerRequestItem>,
@@ -362,9 +384,11 @@ class CombinedCommunityAdapter(
                 }
             }
 
+            bindAcceptButton(holder.btnAccept, item)
             holder.btnAccept.setOnClickListener {
                 onAuthActionRequired("accept match requests") {
-                    Toast.makeText(holder.itemView.context, "Match accepted with ${item.authorName}!", Toast.LENGTH_SHORT).show()
+                    AcceptedMatchesManager.toggleAcceptMatch(holder.itemView.context, item)
+                    bindAcceptButton(holder.btnAccept, item)
                 }
             }
         }
@@ -444,9 +468,11 @@ class PartnerRequestAdapter(
             }
         }
 
+        bindAcceptButton(holder.btnAccept, item)
         holder.btnAccept.setOnClickListener {
             onAuthActionRequired("accept match requests") {
-                Toast.makeText(holder.itemView.context, "Match accepted with ${item.authorName}!", Toast.LENGTH_SHORT).show()
+                AcceptedMatchesManager.toggleAcceptMatch(holder.itemView.context, item)
+                bindAcceptButton(holder.btnAccept, item)
             }
         }
     }

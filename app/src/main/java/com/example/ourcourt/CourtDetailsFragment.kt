@@ -250,6 +250,14 @@ class CourtDetailsFragment : Fragment() {
                     "Our Court: Unrated"
                 }
                 tvRating.text = ratingDisplay
+
+                tvRating.setOnClickListener {
+                    val reviewsFragment = CourtReviewsFragment.newInstance(placeId, courtName)
+                    parentFragmentManager.beginTransaction()
+                        .replace(R.id.fragment_container, reviewsFragment)
+                        .addToBackStack("CourtReviews")
+                        .commit()
+                }
             }
         }
     }
